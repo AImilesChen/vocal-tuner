@@ -1,0 +1,28 @@
+{
+  "title": "Vocal Tuner: Terms",
+  "description": "Read the terms for using Vocal Tuner and its paid practice features.",
+  "h1": "Terms of use",
+  "heroText": "These terms cover your use of Vocal Tuner and its practice features.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "use",
+      "title": "Using the tool",
+      "body": "Use the tool lawfully and only with material you have the right to use. Pitch readings are practice aids, not medical or professional advice."
+    },
+    {
+      "id": "plans",
+      "title": "Paid plans",
+      "body": "Paid features and billing periods are described on the [pricing page](/pricing/). Payment is required for the plan you choose."
+    },
+    {
+      "id": "questions",
+      "title": "Questions and refunds",
+      "body": "See the [refund policy](/refund/) for purchase questions, or use the [contact form](/contact/) to reach the owner."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

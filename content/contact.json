@@ -1,0 +1,28 @@
+{
+  "title": "Vocal Tuner: Contact",
+  "description": "Contact Vocal Tuner about a pitch result, a feature, billing or a privacy request.",
+  "h1": "Contact",
+  "heroText": "Use the form on this page to send Vocal Tuner a message.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "practice",
+      "title": "Results and features",
+      "body": "For a result that looks wrong, include what you sang or played, the result shown and what you expected. For a feature request, describe the practice task you want to complete."
+    },
+    {
+      "id": "account",
+      "title": "Billing and privacy",
+      "body": "For a billing question, include your plan and enough detail to identify the transaction, but never send card details. For a privacy or deletion request, describe the information involved; see the [privacy policy](/privacy/)."
+    },
+    {
+      "id": "scope",
+      "title": "What we cannot help with",
+      "body": "The site cannot provide medical advice or diagnose a voice condition. You can review [plan details](/pricing/) before sending a plan question."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Vocal Tuner: Refunds",
+  "description": "Ask Vocal Tuner about a purchase, a refund or cancelling a subscription.",
+  "h1": "Refunds and cancellation",
+  "heroText": "If a purchase does not meet your expectations, contact us to discuss a refund.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "request",
+      "title": "Request a refund",
+      "body": "Use the [contact form](/contact/) and include your plan, purchase date and reason for the request. Do not include card details."
+    },
+    {
+      "id": "cancellation",
+      "title": "Cancel a plan",
+      "body": "To ask about cancelling your subscription, include your account details in your message. Review the [pricing page](/pricing/) for plan and billing details."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

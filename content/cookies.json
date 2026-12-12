@@ -1,0 +1,23 @@
+{
+  "title": "Vocal Tuner: Cookie Policy",
+  "description": "Read about browser storage and privacy on Vocal Tuner.",
+  "h1": "Cookie policy",
+  "heroText": "Cookies and similar browser storage can help the site maintain your session and remember settings.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "storage",
+      "title": "Managing storage",
+      "body": "You can review or clear site data in your browser settings. Clearing it may sign you out or remove saved preferences on this device."
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy questions",
+      "body": "See the [privacy policy](/privacy/) for information about personal data, or send a request using the [contact form](/contact/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

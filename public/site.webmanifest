@@ -1,0 +1,16 @@
+{
+  "name": "Vocal Tuner",
+  "short_name": "Vocal Tuner",
+  "description": "See where your pitch drifts, hear a target note, and compare two takes of the same phrase in your browser.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f7faf5",
+  "theme_color": "#f7faf5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

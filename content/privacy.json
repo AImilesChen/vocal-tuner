@@ -1,0 +1,42 @@
+{
+  "title": "Vocal Tuner: Privacy",
+  "description": "How Vocal Tuner handles microphone audio, account information and support requests.",
+  "h1": "Privacy",
+  "heroText": "This page explains how information is used when you practice, manage an account or contact Vocal Tuner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "audio",
+      "title": "Practice audio",
+      "body": "The free tool processes live microphone audio locally on your device. Your browser asks for permission before it can access your microphone."
+    },
+    {
+      "id": "account",
+      "title": "Accounts and payments",
+      "body": "Account and purchase information is used to provide paid features and manage billing. Payment details are handled by the payment provider rather than collected through the contact form."
+    },
+    {
+      "id": "messages",
+      "title": "Messages and requests",
+      "body": "Information you send through the [contact form](/contact/) is kept for the owner to respond to your request. Use that form to ask about access to or deletion of your information."
+    },
+    {
+      "id": "related",
+      "title": "Related policies",
+      "body": "Read the [cookie policy](/cookies/) for information about browser storage and the [terms](/terms/) for conditions of use."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Privacy",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Vocal Tuner"
+        }
+      }
+    ]
+  }
+}

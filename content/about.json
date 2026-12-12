@@ -1,0 +1,53 @@
+{
+  "title": "Vocal Tuner: About",
+  "description": "About Vocal Tuner, a practice tool for singers who want to see and compare pitch.",
+  "h1": "About Vocal Tuner",
+  "heroText": "Vocal Tuner helps singers explore their pitch and compare a phrase across practice takes.",
+  "ctas": [
+    {
+      "label": "Try the vocal tuner",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "The free tool reads live microphone audio on your device and shows the note, octave and signed cents, a measure of pitch distance. It can play a reference tone and overlay two stopped phrase traces by elapsed time without stretching either take.",
+      "items": [
+        {
+          "title": "Using a microphone",
+          "body": "Your browser needs microphone permission, a compatible device and a secure connection."
+        },
+        {
+          "title": "Reading a phrase",
+          "body": "A line above a target note can indicate singing sharp; vibrato is the natural variation around a pitch. Background noise can make a reading harder to interpret."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "What it leaves out",
+      "body": "The tool shows pitch for practice; it does not alter or correct your singing."
+    },
+    {
+      "id": "ownership",
+      "title": "Who runs it",
+      "body": "Vocal Tuner is an independent site run by its owner. Send a message through the [contact form](/contact/) with questions or feedback."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "About Vocal Tuner",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Vocal Tuner"
+        }
+      }
+    ]
+  }
+}

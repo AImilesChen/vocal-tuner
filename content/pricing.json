@@ -1,0 +1,130 @@
+{
+  "title": "Vocal Tuner Pricing",
+  "description": "Compare Free and Review for vocal practice. Choose monthly or yearly billing for saved practice, cross-day comparisons, and downloadable reports.",
+  "h1": "Vocal Tuner Pricing",
+  "heroText": "Free is for working on a phrase today. Review is for singers who come back to the same phrase across practice days.",
+  "ctas": [
+    {
+      "label": "Practice free",
+      "href": "/",
+      "primary": false,
+      "product": "free"
+    },
+    {
+      "label": "Choose monthly Review",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "review",
+      "provider": "stripe"
+    },
+    {
+      "label": "Choose yearly Review",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "review-year",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Practice plans",
+      "body": "",
+      "items": [
+        {
+          "title": "Free",
+          "body": "Check your pitch as you sing, hear a reference note, and compare 2 traces from this session. No account needed."
+        },
+        {
+          "title": "Review",
+          "body": "$5 a month. Pick up a phrase where you left off. Compare 2 traces at a time, save 30 comparisons per month, keep up to 120 stored traces, and download 10 reports per month."
+        },
+        {
+          "title": "Review",
+          "body": "Save 30%. Billed $42 a year. Includes the same practice and report allowances as monthly Review."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare what’s included",
+      "body": "Review includes the free practice tool.",
+      "table": {
+        "columns": [
+          "Feature",
+          "Free",
+          "Review"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Find past practice by date",
+              "—",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Compare different days against the same target note",
+              "—",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Download practice reports without audio",
+              "—",
+              "Included"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "For help with a charge, [send a message](/contact/) with the date and amount shown on your receipt."
+    },
+    {
+      "id": "checkout-trust",
+      "title": "Checkout",
+      "body": "Secure card checkout. See [Privacy](/privacy/) for how payment details are handled."
+    }
+  ],
+  "faq": [
+    {
+      "question": "When do I pay and renew?",
+      "answer": "Your first payment is due at checkout. Review renews on your chosen billing schedule unless you cancel. Checkout shows any applicable tax and the delivery date for your Review features before you pay."
+    },
+    {
+      "question": "When do my allowances reset?",
+      "answer": "Saving and report allowances reset monthly from your subscription start date, including on yearly billing. Unused allowances don’t carry forward. If storage is full, you choose what to delete before saving more."
+    },
+    {
+      "question": "Can I cancel Review?",
+      "answer": "Yes. Cancel before your next renewal to stop the next charge. You keep access through the end of the paid period."
+    },
+    {
+      "question": "What if my Review features aren’t delivered?",
+      "answer": "If we can’t deliver what you paid for, we’ll refund you. See the [refund policy](/refund/) for how to request a refund."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "name": "Vocal Tuner Pricing",
+    "url": "https://site.example/pricing/",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can I cancel Review?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Cancel before your next renewal to stop the next charge. You keep access through the end of the paid period."
+        }
+      }
+    ]
+  }
+}
