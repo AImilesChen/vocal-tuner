@@ -1,0 +1,13 @@
+CREATE TABLE accounts (id TEXT PRIMARY KEY, google_sub TEXT NOT NULL UNIQUE, email TEXT NOT NULL, name TEXT, picture TEXT);
+CREATE TABLE sessions (digest TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK(kind IN ('session','buyer')), expires INTEGER NOT NULL);
+CREATE INDEX sessions_account ON sessions(account_id);
+CREATE INDEX sessions_expiry ON sessions(expires);
+CREATE TABLE oauth_states (digest TEXT PRIMARY KEY, browser_digest TEXT NOT NULL, verifier TEXT NOT NULL, next TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX oauth_expiry ON oauth_states(expires);
+CREATE TABLE orders (id TEXT PRIMARY KEY, account_id TEXT REFERENCES accounts(id) ON DELETE SET NULL, tier TEXT NOT NULL, stripe_session TEXT UNIQUE, status TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX orders_account ON orders(account_id);
+CREATE TABLE plans (account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, customer TEXT NOT NULL UNIQUE, subscription TEXT NOT NULL UNIQUE, tier TEXT NOT NULL, anchor INTEGER NOT NULL, paid_until INTEGER NOT NULL, status TEXT NOT NULL);
+CREATE TABLE payment_events (id TEXT PRIMARY KEY, processed_at INTEGER NOT NULL);
+CREATE TABLE review_items (account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, id TEXT NOT NULL, kind TEXT NOT NULL, window_start INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(account_id,id));
+CREATE INDEX review_window ON review_items(account_id,window_start,kind);
+CREATE TABLE private_config (key TEXT PRIMARY KEY, value TEXT NOT NULL);

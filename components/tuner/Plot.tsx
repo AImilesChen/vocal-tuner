@@ -1,0 +1,7 @@
+import {note,type Sample} from './pitch';
+export type Line={key:string;points:Sample[];stopped:boolean};
+export function Plot({lines,label}:{lines:Line[],label:string}){
+ let low=67,high=71,end=4;for(const l of lines)for(const p of l.points){end=Math.max(end,p.t);if(p.m!==null){low=Math.min(low,Math.floor(p.m));high=Math.max(high,Math.ceil(p.m))}}
+ const y=(m:number)=>175-150*(m-low)/(high-low),x=(t:number)=>65+865*t/end,step=Math.max(1,Math.ceil((high-low)/5));const ticks:number[]=[];for(let m=low;m<=high;m+=step)ticks.push(m);
+ return <svg className="pitch-plot" role="img" aria-label={label} viewBox="0 0 960 220"><title>{label}</title>{ticks.map(m=><g key={m}><path stroke="#cbdac8" d={`M65 ${y(m)}H930`}/><text x="12" y={y(m)+6}>{note(m)}</text></g>)}{[0,1,2,3,4].map(i=><g key={i}><path stroke="#cbdac8" d={`M${x(end*i/4)} 18V184`}/><text x={x(end*i/4)} textAnchor="middle" y="211">{+(end*i/4).toFixed(1)} s</text></g>)}{lines.map(l=>{let connected=false;const d=l.points.map(p=>{if(p.m===null){connected=false;return ''}const cmd=connected?'L':'M';connected=true;return `${cmd}${x(p.t).toFixed(1)} ${y(p.m).toFixed(1)}${cmd==='M'?'l0 0':''}`}).join(' ');return <path key={l.key} data-stopped-trace={l.stopped?l.key:undefined} d={d} fill="none" stroke={l.key==='1'?'#125750':'#923759'} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={l.key==='2'?'10 5':undefined}/>})}</svg>
+}

@@ -17,7 +17,11 @@
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
+  practiceLink:'Open the vocal tuner', policyNav:'On this page', helpContact:'Contact Vocal Tuner', nowPrice:'$0', reviewClosed:'Not for sale',
+
+  replyEmail: 'Email for a reply', supportMessage: 'Your message', sendSupport: 'Send message', sendingSupport: 'Sending message…', supportSent: 'Message received. We’ll use your email if we need to follow up.', supportFailed: 'Your message could not be confirmed. Keep it here and try again.', supportLimited: 'Too many messages in one hour. Please try again later.', openMonitor: 'Open the vocal tuner',
+
+  skip:'Skip to content', menu:'Menu', credit:'Built with ShipSite', faq:'Practice questions', monitor:'Pitch monitor', start:'Start microphone', retry:'Retry microphone', begin:'Start take', stop:'Stop take', cancel:'Cancel request', empty:'Start your microphone, then sing one phrase.', permission:'Allow microphone access in your browser.', ready:'Microphone ready. Start your take when you’re ready to sing.', listen:'Listening', silence:'No clear pitch yet. Sing closer to the microphone.', stopped:'Stopped', reference:'Play reference note', pause:'Pause reference note', refState:'Reference note playing. Not measuring.', example:'Try a recorded phrase', exampleStop:'Stop example', exampleRun:'Playing the recorded phrase', loading:'Opening the recorded phrase…', options:'More options', target:'Target note', nearest:'Nearest note', take:'Take', clear:'Clear selected take', pitchTime:'Pitch by elapsed time', cents:'cents', blocked:'Microphone blocked. Allow access in site settings, then retry.', noDevice:'No microphone found. Connect one, then retry or try the recorded phrase.', busy:'Microphone unavailable. Close other recording apps and retry.', detached:'Microphone disconnected. Reconnect it and retry.', unavailable:'Microphone access is unavailable. Open this page in a browser with microphone support, or try the recorded phrase.', silent:'No clear pitch in that take. Check the input level and sing closer to the microphone.', exampleError:'The example could not play. Try it again.', playError:'Playback could not start. Check your audio output and retry.',
   // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
 } satisfies Record<string, string>;
 
