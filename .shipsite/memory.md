@@ -20,4 +20,5 @@ _(none yet)_
 _(none yet)_
 
 ## Lessons
+- 2026-12-12 · Validate both stopped pitch traces with a licensed voiced input; do not manufacture a pitch trace for unpitched microphone frames. — why: With identical timings on Chromium, VocalSet retained two traces; Chromium’s default fake microphone produced no clear pitch on Take 2 and correctly retained only Take 1. (from run_f2b44a3b-9b9)
 - 2026-12-12 · 开麦是请求权限的可用动作；开始录次才需要已连接的麦克风。 — why: 把两个动作视为同一就绪状态会让首次来访者无法授权，或让无声输入看起来已有测量。 (from run_5f5f8fa6-142-design)
