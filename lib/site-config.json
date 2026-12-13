@@ -6,561 +6,302 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Vocal Tuner: Free Live Pitch and Two-Take Comparison",
-    "description": "Use Vocal Tuner free to see your live singing pitch, hear a reference note, and compare two takes of the same phrase.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Vocal Tuner",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "6dbcb834a245c168d09c01c3bcd8b211c51f55f74e65a999780e685c88e325e7",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:fa239e8f8599da44e0101aa736eb3b75bcd1ce31a1566b2db49681c8b5e823f7",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Vocal Tuner Pricing",
-    "description": "Compare Free and Review for vocal practice. Choose monthly or yearly billing for saved practice, cross-day comparisons, and downloadable reports.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "65c469bd13e42e8a285f326c85242a927db99fb52b5c5f3d5b510eacd50d90fd",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:6735851f5e1eaa0658d3948c862f74d83429700e5e18fe14f5a5edfb82358d4b",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/about/",
-    "contentKey": "about",
-    "title": "Vocal Tuner: About",
-    "description": "About Vocal Tuner, a practice tool for singers who want to see and compare pitch.",
-    "index": false,
-    "canonical": "/about/",
-    "navLabel": "About",
-    "role": "about",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/about/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "61adfb9072bdca07f6e26c559cb13a9acf21388a67a95e363dbe82ced09983cf",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:b7cbc080fc210fb80e6ffd7cc1e48fa7f04b41e94f2ed526511912e320f71646",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Vocal Tuner: Privacy",
-    "description": "How Vocal Tuner handles microphone audio, account information and support requests.",
-    "index": false,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "a59e4336532dbb0b2f1ed180921aa8ef58817786f28183963d5591b69834eca8",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:9719e776e20b76e239cbe59819c4d6cffe783ae6fb5908f3ebb7e2c0e7e7590d",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Vocal Tuner: Contact",
-    "description": "Contact Vocal Tuner about a pitch result, a feature, billing or a privacy request.",
-    "index": false,
-    "canonical": "/contact/",
-    "navLabel": "Vocal Tuner: Contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "641f5d10241adafa93ca05ba00893d402700bd0e8d9574af3351c62069c7ee39",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:a576d3d66d393024e23d66b65370dbb3f0e747f1e3dfee0c723275082869b364",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Vocal Tuner: Terms",
-    "description": "Read the terms for using Vocal Tuner and its paid practice features.",
-    "index": false,
-    "canonical": "/terms/",
-    "navLabel": "Vocal Tuner: Terms",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "b163eca0c123fb45b31b1391f0163ab1c5a431b1b780712085b5c9e695e08f6a",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:ce974031863fe22718f13137689a0bd84716bda62c925ee53d2a0834920d7ea6",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Vocal Tuner: Cookie Policy",
-    "description": "Read about browser storage and privacy on Vocal Tuner.",
-    "index": false,
-    "canonical": "/cookies/",
-    "navLabel": "Vocal Tuner: Cookie Policy",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "c04bd1f9dd56418951bf9cad4f63fd9c24a02b5f6b884150e74f6d2cac8422b5",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:de52af0149beafd02ce2e1aa37e3225fe639037b4cf540e27e80c433849b0158",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Vocal Tuner: Refunds",
-    "description": "Ask Vocal Tuner about a purchase, a refund or cancelling a subscription.",
-    "index": false,
-    "canonical": "/refund/",
-    "navLabel": "Vocal Tuner: Refunds",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "de538a9933101ec8a698af87c4c436fe6117a4ef50e3224a1c201f11f0b7acf0",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:619618536d9b3dc8889f6eb764997354cd17767ed017e7ab789308007fa77f6c",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Vocal Tuner: Free Live Pitch and Two-Take Comparison",
+      "description": "Use Vocal Tuner free to see your live singing pitch, hear a reference note, and compare two takes of the same phrase.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Vocal Tuner",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "6dbcb834a245c168d09c01c3bcd8b211c51f55f74e65a999780e685c88e325e7",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:fa239e8f8599da44e0101aa736eb3b75bcd1ce31a1566b2db49681c8b5e823f7",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Vocal Tuner Pricing",
+      "description": "Compare Free and Review for vocal practice. Choose monthly or yearly billing for saved practice, cross-day comparisons, and downloadable reports.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "65c469bd13e42e8a285f326c85242a927db99fb52b5c5f3d5b510eacd50d90fd",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:6735851f5e1eaa0658d3948c862f74d83429700e5e18fe14f5a5edfb82358d4b",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "Vocal Tuner: About",
+      "description": "About Vocal Tuner, a practice tool for singers who want to see and compare pitch.",
+      "index": false,
+      "canonical": "/about/",
+      "navLabel": "About",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/about/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "61adfb9072bdca07f6e26c559cb13a9acf21388a67a95e363dbe82ced09983cf",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:b7cbc080fc210fb80e6ffd7cc1e48fa7f04b41e94f2ed526511912e320f71646",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Vocal Tuner: Privacy",
+      "description": "How Vocal Tuner handles microphone audio, account information and support requests.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "a59e4336532dbb0b2f1ed180921aa8ef58817786f28183963d5591b69834eca8",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:9719e776e20b76e239cbe59819c4d6cffe783ae6fb5908f3ebb7e2c0e7e7590d",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Vocal Tuner: Contact",
+      "description": "Contact Vocal Tuner about a pitch result, a feature, billing or a privacy request.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Vocal Tuner: Contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "641f5d10241adafa93ca05ba00893d402700bd0e8d9574af3351c62069c7ee39",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:a576d3d66d393024e23d66b65370dbb3f0e747f1e3dfee0c723275082869b364",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Vocal Tuner: Terms",
+      "description": "Read the terms for using Vocal Tuner and its paid practice features.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Vocal Tuner: Terms",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "b163eca0c123fb45b31b1391f0163ab1c5a431b1b780712085b5c9e695e08f6a",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:ce974031863fe22718f13137689a0bd84716bda62c925ee53d2a0834920d7ea6",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Vocal Tuner: Cookie Policy",
+      "description": "Read about browser storage and privacy on Vocal Tuner.",
+      "index": false,
+      "canonical": "/cookies/",
+      "navLabel": "Vocal Tuner: Cookie Policy",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "c04bd1f9dd56418951bf9cad4f63fd9c24a02b5f6b884150e74f6d2cac8422b5",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:de52af0149beafd02ce2e1aa37e3225fe639037b4cf540e27e80c433849b0158",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Vocal Tuner: Refunds",
+      "description": "Ask Vocal Tuner about a purchase, a refund or cancelling a subscription.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Vocal Tuner: Refunds",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "de538a9933101ec8a698af87c4c436fe6117a4ef50e3224a1c201f11f0b7acf0",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:619618536d9b3dc8889f6eb764997354cd17767ed017e7ab789308007fa77f6c",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    }
+  ],
   "nav": [
-  {
-    "label": "Vocal Tuner",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "Vocal Tuner",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#f7faf5",
-  "surface": "#e2f38e",
-  "text": "#172b29",
-  "accent": "#125750",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "dataDisplay": "",
-  "sectionSequence": [],
-  "density": "comfortable",
-  "motion": "responsive",
-  "motionMotifs": [],
-  "typeScale": 1.35,
-  "headingWeight": 700,
-  "headingCase": "none",
-  "contentMeasure": 80,
-  "maxWidth": 1200,
-  "colors": {
     "background": "#f7faf5",
     "surface": "#e2f38e",
     "text": "#172b29",
     "accent": "#125750",
-    "secondary": "#923759",
-    "gradient": {
-      "angle": 180,
-      "from": "#dce6e1",
-      "to": "#b2c9c4"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "dataDisplay": "",
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "responsive",
+    "motionMotifs": [],
+    "typeScale": 1.35,
+    "headingWeight": 700,
+    "headingCase": "none",
+    "contentMeasure": 80,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#f7faf5",
+      "surface": "#e2f38e",
+      "text": "#172b29",
+      "accent": "#125750",
+      "secondary": "#923759",
+      "gradient": {
+        "angle": 180,
+        "from": "#dce6e1",
+        "to": "#b2c9c4"
+      },
+      "font": "'Public Sans', Arial, sans-serif",
+      "headingFont": "'Barlow Semi Condensed', Arial, sans-serif"
     },
-    "font": "'Public Sans', Arial, sans-serif",
-    "headingFont": "'Barlow Semi Condensed', Arial, sans-serif"
-  },
-  "variantDefaults": {},
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 0.85,
-      "group": 1.1,
-      "section": 1.1
+    "variantDefaults": {},
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 0.85,
+        "group": 1.1,
+        "section": 1.1
+      },
+      "headingTracking": "-0.02em",
+      "textureOpacity": 0
     },
-    "headingTracking": "-0.02em",
-    "textureOpacity": 0
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Where did the vowel drift?",
+      "lede": "Sing one phrase twice and see where your pitch changed against the note you meant to hold."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Where did the vowel drift?",
-    "lede": "Sing one phrase twice and see where your pitch changed against the note you meant to hold."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
   "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
-      },
-      {
-        "type": "group",
-        "children": [
-          {
-            "type": "hero"
-          },
-          {
-            "type": "tool",
-            "variant": "同轴绝对音高谱，首尾保持原位置",
-            "capability": "phrase-monitor"
-          }
-        ]
-      },
-      {
-        "type": "steps",
-        "source": "practice"
-      },
-      {
-        "type": "group",
-        "children": [
-          {
-            "type": "prose",
-            "source": "read-the-graph"
-          },
-          {
-            "type": "prose",
-            "source": "limits"
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "source": "next-session"
-      },
-      {
-        "type": "faq"
-      },
-      {
-        "type": "actions",
-        "source": "back-to-tool"
-      },
-      {
-        "type": "footer"
-      }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "cards",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "source": "comparison",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "faq",
-          "source": "faq"
-        },
-        {
-          "type": "prose",
-          "source": "checkout-trust"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/about/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "how-it-works"
-        },
-        {
-          "type": "actions"
-        },
-        {
-          "type": "prose",
-          "source": "scope"
-        },
-        {
-          "type": "prose",
-          "source": "ownership"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "actions",
-          "variant": "真实联系表单与提交回执"
-        },
-        {
-          "type": "prose",
-          "source": "practice"
-        },
-        {
-          "type": "prose",
-          "source": "account"
-        },
-        {
-          "type": "prose",
-          "source": "scope"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "audio"
-        },
-        {
-          "type": "prose",
-          "source": "account"
-        },
-        {
-          "type": "prose",
-          "source": "messages"
-        },
-        {
-          "type": "prose",
-          "source": "related"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "use"
-        },
-        {
-          "type": "prose",
-          "source": "plans"
-        },
-        {
-          "type": "prose",
-          "source": "questions"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "storage"
-        },
-        {
-          "type": "prose",
-          "source": "privacy"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "request"
-        },
-        {
-          "type": "prose",
-          "source": "cancellation"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
     "root": {
       "type": "shell",
       "children": [
@@ -613,272 +354,558 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "cards",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "prose",
+            "source": "checkout-trust"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/about/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "how-it-works"
+          },
+          {
+            "type": "actions"
+          },
+          {
+            "type": "prose",
+            "source": "scope"
+          },
+          {
+            "type": "prose",
+            "source": "ownership"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "actions",
+            "variant": "真实联系表单与提交回执"
+          },
+          {
+            "type": "prose",
+            "source": "practice"
+          },
+          {
+            "type": "prose",
+            "source": "account"
+          },
+          {
+            "type": "prose",
+            "source": "scope"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "audio"
+          },
+          {
+            "type": "prose",
+            "source": "account"
+          },
+          {
+            "type": "prose",
+            "source": "messages"
+          },
+          {
+            "type": "prose",
+            "source": "related"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "use"
+          },
+          {
+            "type": "prose",
+            "source": "plans"
+          },
+          {
+            "type": "prose",
+            "source": "questions"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "storage"
+          },
+          {
+            "type": "prose",
+            "source": "privacy"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "request"
+          },
+          {
+            "type": "prose",
+            "source": "cancellation"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "hero"
+              },
+              {
+                "type": "tool",
+                "variant": "同轴绝对音高谱，首尾保持原位置",
+                "capability": "phrase-monitor"
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "source": "practice"
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "prose",
+                "source": "read-the-graph"
+              },
+              {
+                "type": "prose",
+                "source": "limits"
+              }
+            ]
+          },
+          {
+            "type": "prose",
+            "source": "next-session"
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "actions",
+            "source": "back-to-tool"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "phrase-monitor",
-    "title": "Vocal Tuner",
-    "jtbd": "Measure live microphone pitch locally, show note, octave and signed cents, play a chosen reference note, and overlay two stopped phrase traces by elapsed time without stretching either take.",
-    "inputs": [
-      {
-        "id": "target",
-        "kind": "select",
-        "label": "Target note",
-        "options": [
-          {
-            "value": "nearest",
-            "label": "Nearest note"
-          },
-          {
-            "value": "A3",
-            "label": "A3"
-          },
-          {
-            "value": "A4",
-            "label": "A4"
-          },
-          {
-            "value": "C4",
-            "label": "C4"
-          }
-        ]
-      },
-      {
-        "id": "take",
-        "kind": "select",
-        "label": "Take",
-        "required": true,
-        "options": [
-          {
-            "value": "1",
-            "label": "Take 1"
-          },
-          {
-            "value": "2",
-            "label": "Take 2"
-          }
-        ]
-      }
-    ],
-    "output": {
-      "label": "Pitch by elapsed time",
-      "description": "带绝对八度与正负音分的实录点；能量或清晰度不足时断线。以 A4=440 Hz 的十二平均律按 1200 log2(f/ref) 计算。两遍从各自开唱起点按秒映射。"
-    },
-    "acceptance": [
-      {
-        "id": "hear-target",
-        "given": {
-          "target": "A4",
-          "take": "1"
+    {
+      "id": "phrase-monitor",
+      "title": "Vocal Tuner",
+      "jtbd": "Measure live microphone pitch locally, show note, octave and signed cents, play a chosen reference note, and overlay two stopped phrase traces by elapsed time without stretching either take.",
+      "inputs": [
+        {
+          "id": "target",
+          "kind": "select",
+          "label": "Target note",
+          "options": [
+            {
+              "value": "nearest",
+              "label": "Nearest note"
+            },
+            {
+              "value": "A3",
+              "label": "A3"
+            },
+            {
+              "value": "A4",
+              "label": "A4"
+            },
+            {
+              "value": "C4",
+              "label": "C4"
+            }
+          ]
         },
-        "expect": [],
-        "actions": [
-          {
-            "do": "click",
-            "target": "Play reference note"
-          },
-          {
-            "do": "expect-audio"
-          },
-          {
-            "do": "click",
-            "target": "Pause reference note"
-          },
-          {
-            "do": "assert-count",
-            "target": "[data-reference][aria-pressed=false]",
-            "min": 1
-          }
-        ]
+        {
+          "id": "take",
+          "kind": "select",
+          "label": "Take",
+          "required": true,
+          "options": [
+            {
+              "value": "1",
+              "label": "Take 1"
+            },
+            {
+              "value": "2",
+              "label": "Take 2"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "Pitch by elapsed time",
+        "description": "带绝对八度与正负音分的实录点；能量或清晰度不足时断线。以 A4=440 Hz 的十二平均律按 1200 log2(f/ref) 计算。两遍从各自开唱起点按秒映射。"
       },
-      {
-        "id": "two-phrases",
-        "given": {
-          "target": "A4",
-          "take": "1"
+      "acceptance": [
+        {
+          "id": "hear-target",
+          "given": {
+            "target": "A4",
+            "take": "1"
+          },
+          "expect": [],
+          "actions": [
+            {
+              "do": "click",
+              "target": "Play reference note"
+            },
+            {
+              "do": "expect-audio"
+            },
+            {
+              "do": "click",
+              "target": "Pause reference note"
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-reference][aria-pressed=false]",
+              "min": 1
+            }
+          ]
         },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Take 2"
-          }
-        ],
-        "actions": [
-          {
-            "do": "click",
-            "target": "Start microphone"
+        {
+          "id": "two-phrases",
+          "given": {
+            "target": "A4",
+            "take": "1"
           },
-          {
-            "do": "click",
-            "target": "Start take"
-          },
-          {
-            "do": "wait",
-            "ms": 1500
-          },
-          {
-            "do": "click",
-            "target": "Stop take"
-          },
-          {
-            "do": "select",
-            "target": "[name=take]",
-            "value": "2"
-          },
-          {
-            "do": "click",
-            "target": "Start microphone"
-          },
-          {
-            "do": "click",
-            "target": "Start take"
-          },
-          {
-            "do": "wait",
-            "ms": 2400
-          },
-          {
-            "do": "click",
-            "target": "Stop take"
-          },
-          {
-            "do": "assert-count",
-            "target": "[data-stopped-trace]",
-            "min": 2,
-            "max": 2
-          }
-        ]
-      }
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Take 2"
+            }
+          ],
+          "actions": [
+            {
+              "do": "click",
+              "target": "Start microphone"
+            },
+            {
+              "do": "click",
+              "target": "Start take"
+            },
+            {
+              "do": "wait",
+              "ms": 1500
+            },
+            {
+              "do": "click",
+              "target": "Stop take"
+            },
+            {
+              "do": "select",
+              "target": "[name=take]",
+              "value": "2"
+            },
+            {
+              "do": "click",
+              "target": "Start microphone"
+            },
+            {
+              "do": "click",
+              "target": "Start take"
+            },
+            {
+              "do": "wait",
+              "ms": 2400
+            },
+            {
+              "do": "click",
+              "target": "Stop take"
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-stopped-trace]",
+              "min": 2,
+              "max": 2
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "本地打包 Pitchy 读取设备实际采样率，不上传或回放麦克风声音；停止释放所有输入轨。"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Measure live microphone pitch locally, show note, octave and signed cents, play a chosen reference note, and overlay two stopped phrase traces by elapsed time without stretching either take."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "本地打包 Pitchy 读取设备实际采样率，不上传或回放麦克风声音；停止释放所有输入轨。"
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Measure live microphone pitch locally, show note, octave and signed cents, play a chosen reference note, and overlay two stopped phrase traces by elapsed time without stretching either take."],"requiresAuth":true,"requiresBilling":false},
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "1ad21a747a174bb041ccfdc8775f42fa8dcd0432fb7c672ab54869b87122b6ed",
   "assetPlan": [
-  {
-    "path": "/images/entities/find-past-practice-by-date.svg",
-    "subject": "Find past practice by date",
-    "purpose": "",
-    "alt": "Find past practice by date",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Find past practice by date",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/compare-different-days-against-the-same-target-note.svg",
-    "subject": "Compare different days against the same target note",
-    "purpose": "",
-    "alt": "Compare different days against the same target note",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Compare different days against the same target note",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/download-practice-reports-without-audio.svg",
-    "subject": "Download practice reports without audio",
-    "purpose": "",
-    "alt": "Download practice reports without audio",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Download practice reports without audio",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/entities/find-past-practice-by-date.svg",
+      "subject": "Find past practice by date",
+      "purpose": "",
+      "alt": "Find past practice by date",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Find past practice by date",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/compare-different-days-against-the-same-target-note.svg",
+      "subject": "Compare different days against the same target note",
+      "purpose": "",
+      "alt": "Compare different days against the same target note",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Compare different days against the same target note",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/download-practice-reports-without-audio.svg",
+      "subject": "Download practice reports without audio",
+      "purpose": "",
+      "alt": "Download practice reports without audio",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Download practice reports without audio",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#f7faf5;--surface:#e2f38e;--surface-alt:#f2f8d8;--text:#172b29;--accent:#125750;--on-accent:#ffffff;--line:#52695a;--radius:14px}body{background:var(--background);color:var(--text);font-family:'Public Sans',Arial,sans-serif;line-height:1.55}h1,h2,h3,.ss-brand{font-family:'Barlow Semi Condensed',Arial,sans-serif;text-wrap:balance}p{text-wrap:pretty}.ss-tool,.ss-plan-featured{background:var(--surface);border-radius:var(--radius)}.ss-tool-more{background:var(--surface-alt)}.ss-primary{background:var(--accent);color:var(--on-accent);border-radius:8px}.ss-primary:hover{background:#10463f}.ss-primary:active{background:#092f2a;transform:translateY(2px)}:focus-visible{outline:3px solid #172b29;outline-offset:3px}button:disabled,[aria-disabled=true]{background:#bdd0b5;color:#415346}select,input,textarea{border:2px solid var(--line);border-radius:8px}select{appearance:none}select:hover,select:active,.ss-secondary:hover{background:#d4e8ab}.ss-secondary:active{background:#bfd09d}summary{text-decoration:underline}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "phrase-monitor"
+    "executableCapabilityIds": [
+      "phrase-monitor"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;700&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;700&display=swap"],
   "ogImage": null,
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Practice",
-    "links": [
-      {
-        "label": "Vocal Tuner",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
+    {
+      "title": "Practice",
+      "links": [
+        {
+          "label": "Vocal Tuner",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Support",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Policies",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Pitch feedback for practice, not a medical assessment.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
     ]
   },
-  {
-    "title": "Support",
-    "links": [
-      {
-        "label": "About",
-        "href": "/about/"
-      },
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      }
-    ]
-  },
-  {
-    "title": "Policies",
-    "links": [
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Cookies",
-        "href": "/cookies/"
-      },
-      {
-        "label": "Refunds",
-        "href": "/refund/"
-      }
-    ]
+  "analyticsTags": {
+    "ga4": "G-GKS8RHJRXE",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "vocaltuner.net"
+    }
   }
-],
-  "footerNote": "Pitch feedback for practice, not a medical assessment."
 }

@@ -1,3 +1,4 @@
+import {events} from "./backend/events.mjs";
 import {contact} from "./backend/contact.mjs";
 import {account} from "./backend/account.mjs";
 import {billing, plan} from "./backend/billing.mjs";
@@ -166,6 +167,7 @@ export default {
     const path = new URL(request.url).pathname;
     let response;
     if (path === "/api/_site/contact") response = await contact(request, env);
+    else if (path === "/api/_site/events") response = await events(request, env);
     else if (path.startsWith("/api/auth/")) response = await account(request, env, plan);
     else if (path.startsWith("/api/pay/") || path === "/api/review/access") response = await billing(request, env);
     response ??= path.startsWith("/api/")
