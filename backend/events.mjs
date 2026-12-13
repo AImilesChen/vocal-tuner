@@ -38,3 +38,18 @@ export async function events(request, env) {
     return json({ error: "event_store_unavailable" }, 503);
   }
 }
+// Only anonymous totals leave the event store; QA probes and the example never count.
+export async function recentResults(request, env) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  try {
+    const { count } = await env.DB.prepare(`SELECT COUNT(*) AS count FROM shipsite_events
+      WHERE occurred_at >= ? AND name = 'task_complete' AND path = '/'
+        AND json_extract(props, '$.tool') = 'phrase-monitor'
+        AND json_extract(props, '$.source') = 'microphone'
+        AND json_extract(props, '$.probe') IS NULL`).bind(since).first();
+    return json({ count }, 200);
+  } catch {
+    return json({ error: "event_store_unavailable" }, 503);
+  }
+}
