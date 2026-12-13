@@ -18,5 +18,5 @@ export function RecentResults() {
     return () => controller.abort();
   }, []);
 
-  return <p aria-live="polite">Last 7 days: {count === undefined ? 'checking the result count…' : count === null ? 'result count unavailable.' : count === 0 ? 'no microphone pitch results recorded yet.' : `${count.toLocaleString('en')} microphone pitch ${count === 1 ? 'result' : 'results'} recorded.`}</p>;
+  return <p aria-live="polite">Last 7 days: {count === undefined ? 'checking the result count…' : count === null ? 'result count unavailable.' : count === 0 ? 'no microphone pitch results recorded.' : `${count.toLocaleString('en')} microphone pitch ${count === 1 ? 'result' : 'results'} recorded.`}</p>;
 }
