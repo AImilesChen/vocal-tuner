@@ -87,8 +87,12 @@
   ],
   "faq": [
     {
-      "question": "Why won’t my microphone start?",
-      "answer": "Check microphone permission for this site in the browser. If access is allowed but there’s no input, make sure your microphone is connected and isn’t muted. If a headset disconnects, reconnect it before trying again. See the [browser microphone access guide](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) for how permissions and missing devices affect access (read December 12, 2026)."
+      "question": "What should I check if the microphone doesn’t respond?",
+      "answer": "Open the browser’s site settings and allow microphone access for this page. Check that your mic is connected, unmuted, and selected as the input in your device settings. If you were using a headset that disconnected, reconnect it and reselect it. Then reload the page, select Start microphone, and sing a steady vowel to see whether the live pitch monitor draws a line. See the [browser microphone access guide](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) for more about permissions and missing devices."
+    },
+    {
+      "question": "Still no line? How can I read the pitch graph without a microphone?",
+      "answer": "In the [vocal tuner](/#tool), select Try a recorded phrase. The example works without microphone access. Follow its pitch line from left to right: a rise means the voice goes higher, a fall means it goes lower, and a level stretch shows a steady pitch. When your microphone works again, use the live monitor and overlay two takes of the same phrase to compare where you land and where you drift."
     },
     {
       "question": "Does my singing leave my device?",
