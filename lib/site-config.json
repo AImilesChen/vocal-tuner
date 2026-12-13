@@ -895,6 +895,7 @@
     }
   ],
   "footerNote": "Pitch feedback for practice, not a medical assessment.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -904,6 +905,7 @@
   },
   "analyticsTags": {
     "ga4": "G-GKS8RHJRXE",
+    "clarity": "zs81r42v0p",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "vocaltuner.net"
