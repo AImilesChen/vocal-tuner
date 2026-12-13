@@ -2,6 +2,7 @@
   "title": "Vocal Tuner",
   "description": "See where your pitch drifts, hear a target note, and compare two takes of the same phrase in your browser.",
   "brandName": "Vocal Tuner",
+  "contactEmail": "support@vocaltuner.net",
   "domain": "vocal-tuner.shipsite-preview.dev",
   "language": "en",
   "locales": [],

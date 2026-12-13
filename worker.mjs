@@ -162,6 +162,15 @@ export function cacheControlFor(pathname, status) {
 
 export default {
   async fetch(request, env) {
+    const incoming = new URL(request.url);
+    if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
+      const canonical = new URL(env.NEXT_PUBLIC_SITE_URL);
+      if (canonical.protocol === "https:" && canonical.hostname !== incoming.hostname) {
+        canonical.pathname = incoming.pathname;
+        canonical.search = incoming.search;
+        return Response.redirect(canonical.href, 301);
+      }
+    }
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const path = new URL(request.url).pathname;
