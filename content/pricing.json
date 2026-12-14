@@ -19,11 +19,11 @@
       "items": [
         {
           "title": "Free",
-          "body": "Check your pitch as you sing, hear a reference note, and compare 2 traces from this session. No account needed."
+          "body": "Check your pitch as you sing, hear a reference note, and compare up to two pitch traces at a time in the same session. No account needed."
         },
         {
           "title": "Review",
-          "body": "Review is planned for comparing practice across days and downloading reports. Neither is needed to compare two takes in this session."
+          "body": "Review is planned for revisiting practice by date, comparing takes across days, and downloading reports without audio. The planned limits are 30 saved two-take comparisons per month, up to 120 stored traces, and 10 reports per month."
         }
       ]
     },
@@ -40,23 +40,30 @@
         "rows": [
           {
             "cells": [
+              "Compare pitch traces in the same session",
+              "Up to 2 at a time",
+              "Up to 2 at a time (planned)"
+            ]
+          },
+          {
+            "cells": [
               "Find past practice by date",
               "—",
-              "Included"
+              "Planned"
             ]
           },
           {
             "cells": [
               "Compare different days against the same target note",
               "—",
-              "Included"
+              "Planned"
             ]
           },
           {
             "cells": [
               "Download practice reports without audio",
               "—",
-              "Included"
+              "Planned"
             ]
           }
         ]
