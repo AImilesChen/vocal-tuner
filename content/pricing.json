@@ -19,11 +19,11 @@
       "items": [
         {
           "title": "Free",
-          "body": "Check your pitch as you sing, hear a reference note, and compare 2 traces from this session. No account needed."
+          "body": "Check your pitch as you sing, hear a reference note, and compare up to two pitch traces from the same session. No account needed."
         },
         {
           "title": "Review",
-          "body": "Review is planned for comparing practice across days and downloading reports. Neither is needed to compare two takes in this session."
+          "body": "Review is planned for saving comparisons, finding past practice by date, comparing practice across days, and downloading reports without audio."
         }
       ]
     },
@@ -41,22 +41,36 @@
           {
             "cells": [
               "Find past practice by date",
-              "—",
-              "Included"
+              "Not available",
+              "Planned"
             ]
           },
           {
             "cells": [
               "Compare different days against the same target note",
-              "—",
-              "Included"
+              "Not available",
+              "Planned"
             ]
           },
           {
             "cells": [
               "Download practice reports without audio",
-              "—",
-              "Included"
+              "Not available",
+              "Up to 10 reports per month"
+            ]
+          },
+          {
+            "cells": [
+              "Save two-take comparisons",
+              "Not available",
+              "Up to 30 comparisons per month"
+            ]
+          },
+          {
+            "cells": [
+              "Store pitch traces across sessions",
+              "Not available",
+              "Up to 120 traces"
             ]
           }
         ]
