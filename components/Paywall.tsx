@@ -37,6 +37,8 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
 
+import { reviewOfferPrices } from "../lib/review-offer";
+
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
 /** The entry offer, every field from the pricing contract. */
@@ -78,6 +80,7 @@ function checkoutOffer(offer: PaywallOffer | null | undefined): PaywallOffer | n
   const plans = [...url.searchParams.getAll("plan"), ...url.searchParams.getAll("product")];
   const offers = url.searchParams.getAll("offer");
   if (plans.length !== 1 || plans[0] !== offer.tierId || offers.length > 1 || (offers.length === 1 && offers[0] !== offer.id)) return null;
+  if (!reviewOfferPrices(offer.tierId)) return null;
   const tier = offer.tierId.toLowerCase();
   if (offers.length || (offer.id !== tier + "-intro" && offer.id !== tier + "-trial")) return offer;
   url.searchParams.set("offer", offer.id);
@@ -217,9 +220,21 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
   return <Tag id={id} style={look.title}>{children}</Tag>;
 }
 
-function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
+function Checkout({ moment, offer, marks, inline = false }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks; inline?: boolean }) {
+  const prices = reviewOfferPrices(offer.tierId);
+  if (!prices) return null;
+  if (inline) return (
+    <>
+      <span>Entry plan: {prices.entry}</span>
+      {prices.selected ? <span>This checkout: {prices.selected}</span> : null}
+      <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={look.link}>{offer.button}</a>
+      {offer.terms ? <span>{offer.terms}</span> : null}
+    </>
+  );
   return (
     <>
+      <p style={look.terms}>Entry plan: {prices.entry}</p>
+      {prices.selected ? <p style={look.terms}>This checkout: {prices.selected}</p> : null}
       <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
@@ -311,8 +326,7 @@ export function WaitCompare({ offer: source, title, freeSeconds, paidSeconds, fr
     return (
       <p id={titleId} {...cardMarks("wait", offer, marks)} style={look.line}>
         <span>{title} · {freeLabel} {say(free)} · {paidLabel} {say(paid)}</span>
-        <a href={offer.href} rel="nofollow" {...ctaMarks("wait", offer, marks)} style={look.link}>{offer.button}</a>
-        {offer.terms ? <span>{offer.terms}</span> : null}
+        <Checkout moment="wait" offer={offer} marks={marks} inline />
         {dismissLabel ? <button type="button" style={look.close} aria-label={dismissLabel} onClick={hide}>×</button> : null}
       </p>
     );

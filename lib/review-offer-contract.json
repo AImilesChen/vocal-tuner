@@ -1,0 +1,15 @@
+{
+  "entryTierId": "review",
+  "tiers": {
+    "review": {
+      "name": "Review",
+      "priceUsd": 5,
+      "period": "month"
+    },
+    "review-year": {
+      "name": "Review",
+      "priceUsd": 42,
+      "period": "year"
+    }
+  }
+}
