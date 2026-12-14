@@ -39,7 +39,7 @@
         },
         {
           "title": "Read the sign",
-          "body": "Cents measure distance in pitch: 100 cents make one semitone. A negative reading is flat relative to the displayed note, a positive reading is sharp, and zero is on that note."
+          "body": "Cents measure pitch distance: 100 cents make one semitone. A minus sign means you’re below the note you’re comparing against, a plus sign means you’re above it, and zero means you match it. Try the same sung A4 in the [vocal pitch monitor](/#tool): with Nearest note, it reads 0 cents against A4; with A3 selected, it reads +1,200 cents because A4 is an octave higher. Choose Nearest note to see which note you’re closest to, or a fixed target to see how far you are from the note you meant to sing."
         },
         {
           "title": "Compare by elapsed time",
