@@ -16,7 +16,7 @@
         },
         {
           "title": "Listen to the note",
-          "body": "Choose the target note for the part you want to check and listen to its reference tone. Let the tone finish before singing so the microphone hears your voice on its own."
+          "body": "Open More options, pick the note you want to check under Target note, then click Play reference note to hear it and Pause reference note when you’re ready to stop it. Let the tone finish before singing so the microphone hears your voice on its own."
         },
         {
           "title": "Change one thing",
@@ -39,7 +39,7 @@
         },
         {
           "title": "Read the sign",
-          "body": "Cents measure pitch distance: 100 cents make one semitone. A minus sign means you’re below the note you’re comparing against, a plus sign means you’re above it, and zero means you match it. Try the same sung A4 in the [vocal pitch monitor](/#tool): with Nearest note, it reads 0 cents against A4; with A3 selected, it reads +1,200 cents because A4 is an octave higher. Choose Nearest note to see which note you’re closest to, or a fixed target to see how far you are from the note you meant to sing."
+          "body": "Cents measure pitch distance: 100 cents make one semitone. A minus sign means you’re below the note you’re comparing against, a plus sign means you’re above it, and zero means you match it. Try the same sung A4 in the [vocal pitch monitor](/#tool): with Nearest note, it reads 0 cents against A4; with A3 selected, it reads +1,200 cents because A4 is an octave higher. With Nearest note, the note you’re comparing against can change as your pitch moves. With a fixed target, the cents reading stays relative to the note you selected."
         },
         {
           "title": "Compare by elapsed time",
