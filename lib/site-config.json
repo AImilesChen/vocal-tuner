@@ -906,6 +906,7 @@
   "analyticsTags": {
     "ga4": "G-GKS8RHJRXE",
     "clarity": "zs81r42v0p",
+    "cloudflare": "ab6709d241204fb2a52f4604da0c0fd5",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "vocaltuner.net"
