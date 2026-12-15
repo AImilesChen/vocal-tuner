@@ -2,13 +2,14 @@
   "title": "Vocal Tuner: Free Live Pitch and Two-Take Comparison",
   "description": "Use Vocal Tuner free to see your live singing pitch, hear a reference note, and compare two takes of the same phrase.",
   "h1": "Vocal Tuner",
-  "heroText": "Vocal Tuner helps you find the part of a phrase that went high or low and check what changed on the next take. The full two-take practice is free, with no account needed.",
+  "heroText": "Use this vocal tuner to see where your singing goes high or low on the real-time pitch chart. Compare two takes of the same lyric phrase to see what changed. The full two-take practice is free, with no account needed.",
+  "toolHint": "Pick a phrase you can sing comfortably in one breath. A short line with a held vowel gives you a clear spot to work on without having to rethink the whole melody.",
   "ctas": [],
   "sections": [
     {
       "id": "practice",
       "title": "Practice one phrase",
-      "body": "Pick a phrase you can sing comfortably in one breath. A short line with a held vowel gives you a clear spot to work on without having to rethink the whole melody.",
+      "body": "",
       "steps": [
         {
           "title": "Sing the first take",
