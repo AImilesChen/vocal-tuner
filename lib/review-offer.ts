@@ -2,6 +2,10 @@ import contract from './review-offer-contract.json';
 import config from './site-config.json';
 
 // The site's approved pricing.md conversion ladder and tier terms, not CTA copy.
+// A tier belongs here only when the Worker supports its checkout, paid benefits,
+// renewal and cancellation. A contracted price alone does not make it sellable.
+const implementedSalesTiers: ReadonlySet<string> = new Set();
+
 type Tier = { name?: string; priceUsd?: number; period?: string };
 type OfferContract = { entryTierId?: string; tiers?: Record<string, Tier> };
 
@@ -18,6 +22,7 @@ export function reviewOfferPrices(
   terms: OfferContract = contract,
 ) {
   if (release.publicSalesAllowed !== true || release.runtimeRequirements?.requiresBilling !== true) return null;
+  if (!terms.entryTierId || !implementedSalesTiers.has(terms.entryTierId) || !implementedSalesTiers.has(tierId)) return null;
   const entry = terms.entryTierId && recurringPrice(terms.tiers?.[terms.entryTierId]);
   const selected = recurringPrice(terms.tiers?.[tierId]);
   if (!entry || !selected) return null;

@@ -24,10 +24,8 @@
 // nothing (variants of one split test share the moment, since lib/experiments.ts shows only the assigned one). Wrap the
 // tool in <PaywallMoments> when a card renders on the server; in the browser the page's own registry is used.
 //
-// Every word is a prop (lib/ui-strings.ts and the contract), never a literal here, and every price comes from the
-// pricing contract's entry offer: offer.button, offer.terms and offer.href are the contract's own (Shipsite's brief
-// gives them). The button links /api/pay/checkout only, rel="nofollow" (a crawler that follows it opens a real
-// checkout). There is no slot for counts, reviews or deadlines.
+// Checkout links and prices come from the implemented offer, not card copy.
+// There is no slot for counts, reviews or deadlines.
 //
 // Funnel and experiment marks (selling funnel contract): each card carries data-shipsite-paywall with
 // data-shipsite-moment, data-shipsite-offer and, when given, data-shipsite-variant; its button carries
@@ -41,18 +39,11 @@ import { reviewOfferPrices } from "../lib/review-offer";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
-/** The entry offer, every field from the pricing contract. */
-export type PaywallOffer = {
-  /** The offer's id for the funnel (data-shipsite-offer): short, no spaces, such as "studio-intro". */
-  id: string;
-  /** The plan's tier id (data-product). */
-  tierId: string;
-  /** The button's words with today's price: "Get Studio — $2 first month". */
-  button: string;
-  /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
-  terms: string | null;
-  /** Straight to the plan's checkout: "/api/pay/checkout?plan=studio". */
+/** Identifies the offer for the funnel and its contracted tier. */
+export type PaywallOffer = { id: string; tierId: string };
+type CheckoutOffer = PaywallOffer & {
   href: string;
+  prices: NonNullable<ReturnType<typeof reviewOfferPrices>>;
 };
 
 export type PaywallExperiment = { id: string; variant: string };
@@ -66,25 +57,16 @@ type Marks = {
 
 const TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
 
-/** Whether an offer can be shown: words for its button, a funnel id, and a link straight to checkout. */
+/** Whether the configured offer has an implemented purchase path. */
 export function offerIsShowable(offer: PaywallOffer | null | undefined): offer is PaywallOffer {
   return checkoutOffer(offer) !== null;
 }
 
-// The entry contract supplies a plan URL and a separate offer id. Carry
-// introductory terms through a plain link even without analytics or JS.
-function checkoutOffer(offer: PaywallOffer | null | undefined): PaywallOffer | null {
-  if (!offer || typeof offer.id !== "string" || !TAG.test(offer.id) || !TAG.test(offer.tierId)
-    || typeof offer.button !== "string" || !offer.button.trim() || !/^\/api\/pay\/checkout\/?\?/.test(offer.href)) return null;
-  const url = new URL(offer.href, "https://site.invalid");
-  const plans = [...url.searchParams.getAll("plan"), ...url.searchParams.getAll("product")];
-  const offers = url.searchParams.getAll("offer");
-  if (plans.length !== 1 || plans[0] !== offer.tierId || offers.length > 1 || (offers.length === 1 && offers[0] !== offer.id)) return null;
-  if (!reviewOfferPrices(offer.tierId)) return null;
-  const tier = offer.tierId.toLowerCase();
-  if (offers.length || (offer.id !== tier + "-intro" && offer.id !== tier + "-trial")) return offer;
-  url.searchParams.set("offer", offer.id);
-  return { ...offer, href: url.pathname + url.search + url.hash };
+function checkoutOffer(offer: PaywallOffer | null | undefined): CheckoutOffer | null {
+  if (!offer || typeof offer.id !== "string" || !TAG.test(offer.id)) return null;
+  const prices = reviewOfferPrices(offer.tierId);
+  if (!prices) return null;
+  return { id: offer.id, tierId: offer.tierId, prices, href: `/api/pay/checkout?${new URLSearchParams({plan: offer.tierId})}` };
 }
 
 // ---- One offer per moment: the page-level registry ----
@@ -177,7 +159,6 @@ function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Re
 
 function ctaMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
   const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-shipsite-checkout": "", "data-product": offer.tierId };
-  if (/[?&]offer=/.test(offer.href)) out["data-offer"] = offer.id;
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   return out;
 }
@@ -220,23 +201,19 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
   return <Tag id={id} style={look.title}>{children}</Tag>;
 }
 
-function Checkout({ moment, offer, marks, inline = false }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks; inline?: boolean }) {
-  const prices = reviewOfferPrices(offer.tierId);
-  if (!prices) return null;
-  if (inline) return (
+function Checkout({ moment, offer, marks, inline = false }: { moment: PaywallMoment; offer: CheckoutOffer; marks: Marks; inline?: boolean }) {
+  const { entry, selected } = offer.prices;
+  const text = `Get ${selected ?? entry}`;
+  const link = <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={inline ? look.link : look.button}>{text}</a>;
+  return inline ? (
     <>
-      <span>Entry plan: {prices.entry}</span>
-      {prices.selected ? <span>This checkout: {prices.selected}</span> : null}
-      <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={look.link}>{offer.button}</a>
-      {offer.terms ? <span>{offer.terms}</span> : null}
+      {selected ? <span>Entry plan: {entry}</span> : null}
+      {link}
     </>
-  );
-  return (
+  ) : (
     <>
-      <p style={look.terms}>Entry plan: {prices.entry}</p>
-      {prices.selected ? <p style={look.terms}>This checkout: {prices.selected}</p> : null}
-      <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
-      {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
+      {selected ? <p style={look.terms}>Entry plan: {entry}</p> : null}
+      {link}
     </>
   );
 }
