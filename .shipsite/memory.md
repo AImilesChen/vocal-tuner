@@ -14,7 +14,7 @@ _(none yet)_
 _(none yet)_
 
 ## Product decisions
-_(none yet)_
+- 2026-12-17 · Review 维持免费先行；不能仅凭启售配置显示购买卡，需先核实对应套餐的结账、权益、续费与取消均受支持。 — why: 本轮只读核对未找到站点匹配的 Stripe 测试价格，现有 Worker 的权益读取也不能证明订阅全流程可用。 (from run_8231a0eb-cfc)
 
 ## Open issues
 _(none yet)_
