@@ -25,7 +25,7 @@
         },
         {
           "title": "Sing again and compare",
-          "body": "Overlay the two stopped takes and find the same vowel in the same word on both curves. If you started singing later in one take, compare that vowel where it appears on each curve, not at the same second on the graph. Check where you land and whether your pitch drifts as you hold it."
+          "body": "Overlay the two stopped takes. If you started singing later in one take, find where the same vowel in the same word begins on each curve and compare where the pitch lands and whether it drifts during the hold, rather than lining up the same timestamp."
         }
       ]
     },
