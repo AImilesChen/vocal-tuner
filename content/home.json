@@ -3,13 +3,13 @@
   "description": "Use Vocal Tuner free to see your live singing pitch, hear a reference note, and compare two takes of the same phrase.",
   "h1": "Vocal Tuner",
   "heroText": "This voice tuner is free to use, with no account needed.",
-  "toolHint": "Open the recording example to see a pitch plot without the microphone. Or start the microphone for live pitch, then sing the same phrase twice to overlay and compare the curves. Pick a phrase you can sing comfortably in one breath. A short line with a held vowel gives you a clear spot to work on without having to rethink the whole melody.",
+  "toolHint": "Start the microphone to see your live pitch, or try the recording example.",
   "ctas": [],
   "sections": [
     {
       "id": "practice",
       "title": "Practice one phrase",
-      "body": "",
+      "body": "Pick a phrase you can sing comfortably in one breath. A short line with a held vowel gives you a clear spot to work on without having to rethink the whole melody.",
       "steps": [
         {
           "title": "Sing the first take",
