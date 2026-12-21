@@ -5,7 +5,7 @@ import {practices} from "./backend/practices.mjs";
 import practiceSchema from "./migrations/0005_practices.sql";
 import authSchema from "./migrations/0004_auth_ready.sql";
 import {billing, plan} from "./backend/billing.mjs";
-import {stripeSubscriptions} from "./backend/stripe-subscriptions.mjs";
+import {stripeSubscriptions,billingMailSchedule} from "./backend/stripe-subscriptions.mjs";
 import billingSchema from "./migrations/0006_stripe_subscriptions.sql";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -167,9 +167,9 @@ export function cacheControlFor(pathname, status) {
 
 export default {
   async scheduled(event,env){
-    if(event.cron==='*/10 * * * *')await retrySupportMail(env);
+    if(event.cron==='*/10 * * * *')await Promise.all([retrySupportMail(env),billingMailSchedule(env,authSchema,billingSchema)]);
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const incoming = new URL(request.url);
     if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
       const canonical = new URL(env.NEXT_PUBLIC_SITE_URL);
@@ -192,7 +192,7 @@ export default {
     else if (detail && ["GET","HEAD"].includes(request.method)) response = await env.ASSETS.fetch(new Request(new URL("/history/",incoming),request));
     else if (path.startsWith("/api/auth/")) response = await account(request, env, plan, authSchema);
     else if (path.startsWith("/api/pay/") || path === "/api/review/access") {
-      response = await stripeSubscriptions(request, env, authSchema, billingSchema) ?? await billing(request, env);
+      response = await stripeSubscriptions(request, env, authSchema, billingSchema, ctx) ?? await billing(request, env);
     }
     response ??= path.startsWith("/api/")
       ? Response.json({ error: "not_found" }, { status: 404, headers: { "Cache-Control": "no-store" } })

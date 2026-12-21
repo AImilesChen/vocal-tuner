@@ -18,7 +18,7 @@
     {
       "id": "account",
       "title": "Sign-in and subscriptions",
-      "body": "Google provides your account identifier and email to sign you in. We store account and session records to authenticate you and link your plan. Stripe collects payment details on its pages. We keep customer and subscription references, payment events, plan status and access dates for billing, disputes and service delivery. We do not store full card numbers."
+      "body": "Google provides your account identifier and email to sign you in. We store account and session records to authenticate you and link your plan. Stripe collects payment details on its pages. We keep customer and subscription references, payment events, plan status and access dates for billing, disputes and service delivery. We send subscription confirmations, renewal reminders, cancellation notices and refund updates to your verified Google account email through Cloudflare. We keep delivery status and message references to avoid duplicates and retry failed deliveries. We do not store full card numbers."
     },
     {
       "id": "support",
