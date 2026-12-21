@@ -6,7 +6,7 @@ import type {Route,SiteConfig} from '@/lib/content';
 import {uiStringsFor} from '@/lib/ui-strings';
 type Props={config:SiteConfig;route?:Route;currentPath?:string};
 function Brand({config}:{config:SiteConfig}){return <a className="ss-brand" href="/"><img src={config.brandLogo ?? undefined} width="34" height="34" alt=""/>{config.brandName}</a>}
-export function SiteHeader({config,currentPath}:Props){
+export function SiteHeader({config,currentPath,route}:Props){
   const pathname=usePathname();
   const path=currentPath ?? pathname;
   const t=uiStringsFor(config.language);
@@ -19,7 +19,9 @@ export function SiteHeader({config,currentPath}:Props){
   links.push(<AccountArea key="account" auth={auth} path={path}/>);
   return <>
     <a className="skip" href="#main">{t.skip}</a>
-    <Header brand={<Brand config={config}/>} links={links} menuLabel={t.menu}/>
+    <Header brand={<Brand config={config}/>} links={links} menuLabel={t.menu}
+      className={route?.path==='/pricing/'?'price-header':undefined}
+      toolLink={route?.path==='/pricing/'?<a href="/">Pitch Tuner</a>:null}/>
     {auth.notice && <div role="status" className="vt-notice">{auth.notice}
       <button type="button" aria-label="Dismiss" onClick={()=>auth.notify('')}>×</button>
     </div>}

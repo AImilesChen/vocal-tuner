@@ -87,8 +87,8 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Vocal Tuner Pricing",
-      "description": "Compare free Vocal Tuner tools with planned Pro monthly and yearly pricing. Practice pitch, compare two takes and test your vocal range without signing up.",
+      "title": "Vocal Tuner Pricing – Free vs. Pro Monthly & Yearly",
+      "description": "Compare the free vocal tuner and vocal range test with Pro at $7.99/month or $49.90/year. Save pitch history, compare practice days and export PDF reports.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",

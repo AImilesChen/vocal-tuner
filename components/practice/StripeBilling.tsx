@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {createContext,useContext,useEffect,useState} from 'react';
+import {ArrowRight} from 'lucide-react';
 import {signInPath,useAccount} from '../AccountArea';
 
 type Tier='review'|'review-year';
@@ -14,13 +15,13 @@ const messages:Record<string,string>={
 };
 
 export function useStripeStatus(){
-  const [active,setActive]=useState<StripeStatus|null>(null);
+  const [active,setActive]=useState<StripeStatus|null|undefined>(undefined);
   useEffect(()=>{
     const controller=new AbortController();
     fetch('/api/pay/status',{cache:'no-store',signal:controller.signal}).then(r=>r.json()).then(value=>{
-      if(!controller.signal.aborted&&value.keysBound===true&&(value.mode==='test'||value.mode==='live'))
-        setActive({mode:value.mode,checkoutEnabled:value.checkoutEnabled===true});
-    }).catch(()=>{});
+      if(!controller.signal.aborted)setActive(value.keysBound===true&&(value.mode==='test'||value.mode==='live')
+        ? {mode:value.mode,checkoutEnabled:value.checkoutEnabled===true} : null);
+    }).catch(()=>{if(!controller.signal.aborted)setActive(null)});
     return ()=>controller.abort();
   },[]);
   return active;
@@ -36,11 +37,19 @@ async function billing(path:string,body:object={}){
   return result;
 }
 
-export function SubscribeButton({tier}:{tier:Tier}){
+const PricingStatus=createContext<ReturnType<typeof useStripeStatus>>(undefined);
+export function PricingProvider({children}:{children:React.ReactNode}){
   const active=useStripeStatus();
+  return <PricingStatus.Provider value={active}>{children}</PricingStatus.Provider>;
+}
+
+export function SubscribeButton({tier}:{tier:Tier}){
+  const active=useContext(PricingStatus);
   const {state}=useAccount();
   const [pending,setPending]=useState(false);
   const [failure,fail]=useState('');
+  const cycle=tier==='review-year'?'yearly':'monthly';
+  if(active===undefined||state==='loading')return <div className="price-status" aria-busy="true" aria-label="Checking subscription"/>;
   if(!active?.checkoutEnabled)return <p className="price-status">Checkout unavailable</p>;
   const test=active.mode==='test';
   const paid=typeof state==='object'&&(state.plan==='review'||state.plan==='review-year');
@@ -53,10 +62,13 @@ export function SubscribeButton({tier}:{tier:Tier}){
     }catch(err){fail((err as Error).message);setPending(false)}
   }
   return <div className="price-actions">
-    {paid?<a href="/account/">Manage subscription</a>:
+    {paid?<a href="/account/">Manage subscription<ArrowRight aria-hidden="true"/></a>:
       typeof state==='object'?<button type="button" disabled={pending} onClick={subscribe}>
-        {pending?'Opening Stripe…':test?'Start test checkout':'Subscribe'}
-      </button>:<a href={signInPath('/pricing/')}>{test?'Sign in to test checkout':'Sign in to subscribe'}</a>}
+        {pending?'Opening Stripe…':test?'Start test checkout':'Subscribe '+cycle}
+        {!pending&&<ArrowRight aria-hidden="true"/>}
+      </button>:<a href={signInPath('/pricing/')} aria-label={test?'Sign in to test checkout':'Sign in to subscribe '+cycle}>
+        {test?'Sign in to test checkout':'Sign in to subscribe'}<ArrowRight aria-hidden="true"/>
+      </a>}
     {failure&&<p role="alert">{failure}</p>}
   </div>;
 }

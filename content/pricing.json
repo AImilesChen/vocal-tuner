@@ -1,8 +1,8 @@
 {
-  "title": "Vocal Tuner Pricing",
-  "description": "Compare free Vocal Tuner tools with Pro monthly and yearly pricing. Practice pitch, compare two takes and test your vocal range without signing up.",
+  "title": "Vocal Tuner Pricing – Free vs. Pro Monthly & Yearly",
+  "description": "Compare the free vocal tuner and vocal range test with Pro at $7.99/month or $49.90/year. Save pitch history, compare practice days and export PDF reports.",
   "h1": "Vocal Tuner Pricing",
-  "heroText": "Start free. Save your practice with Pro.",
+  "heroText": "Practice for free. Track your progress with Pro.",
   "ctas": [
     {
       "label": "Open tuner",
@@ -25,22 +25,22 @@
       "items": [
         {
           "title": "Free",
-          "body": "Live pitch, two takes and range test."
+          "body": "Live pitch, two takes and [vocal range test](/vocal-range-test/)."
         },
         {
           "title": "Pro Monthly",
-          "body": "Practice history, comparisons and reports."
+          "body": "Save takes, compare days, export PDFs."
         },
         {
           "title": "Pro Yearly",
-          "body": "Practice history, comparisons and reports."
+          "body": "Save takes, compare days, export PDFs."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "Compare what’s included",
-      "body": "Both Pro plans include the same features. All prices are in USD.",
+      "title": "Free vs. Pro features",
+      "body": "Both Pro plans include every free tool. Monthly and yearly subscribers get the same limits for saved practice and PDF reports.",
       "table": {
         "columns": [
           "Feature",
@@ -64,72 +64,104 @@
           },
           {
             "cells": [
-              "Vocal range test with microphone or manual input",
+              "Vocal range test by voice or manual input",
               "Included",
               "Included"
             ]
           },
           {
             "cells": [
-              "Find past practice by date",
-              "Not available",
-              "Included"
+              "Save two-take sessions",
+              "—",
+              "30 per month"
             ]
           },
           {
             "cells": [
-              "Compare different days against the same target note",
-              "Not available",
-              "Included"
-            ]
-          },
-          {
-            "cells": [
-              "Download practice reports without audio",
-              "Not available",
-              "Up to 10 reports per month"
-            ]
-          },
-          {
-            "cells": [
-              "Save two-take comparisons",
-              "Not available",
-              "Up to 30 comparisons per month"
-            ]
-          },
-          {
-            "cells": [
-              "Store pitch traces across sessions",
-              "Not available",
+              "Pitch history",
+              "This tab only",
               "Up to 120 traces"
+            ]
+          },
+          {
+            "cells": [
+              "Compare the same note on different days",
+              "—",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "PDF practice reports",
+              "—",
+              "10 per month"
             ]
           }
         ]
       }
     },
     {
+      "id": "choose",
+      "title": "Which plan fits your practice?",
+      "body": "",
+      "items": [
+        {
+          "title": "Free for a quick pitch check",
+          "body": "Open the [vocal tuner](/) and sing a line twice. Compare the two pitch traces while the tab is open. To find the lowest and highest notes you can sing comfortably, try the [vocal range test](/vocal-range-test/). Neither tool requires an account or a card."
+        },
+        {
+          "title": "Monthly for a short project",
+          "body": "Preparing for an audition? Pick a target note, save two takes, then sing the same note on another day. Open History to see where your pitch changed. Pro Monthly costs $7.99 for a month and renews until you cancel."
+        },
+        {
+          "title": "Yearly for regular practice",
+          "body": "If you practice throughout the year, Pro Yearly costs $49.90 upfront. Twelve monthly payments total $95.88, so you save $45.98, or about 48%. The yearly plan costs less than seven monthly payments."
+        }
+      ]
+    },
+    {
       "id": "faq",
-      "title": "Billing questions",
-      "body": "For help with a charge, [send a message](/contact/) with the date and amount shown on your receipt."
+      "title": "Pricing and subscription FAQ",
+      "body": ""
     },
     {
       "id": "checkout-trust",
-      "title": "Checkout",
-      "body": "Free practice needs no account or payment details. Pro renews monthly or yearly until canceled. Manage renewal in My account. [Read the refund policy](/refund/)."
+      "title": "Need help with a charge?",
+      "body": "Check the receipt for the payment date and amount, then [contact support](/contact/). Please leave out your card details. See the [refund policy](/refund/) for eligibility and exceptions."
     }
   ],
   "faq": [
     {
-      "question": "Can I compare two takes without signing in?",
-      "answer": "Yes. Stop the first take, start the second, then stop to see both traces. They remain in this tab until you reset them or leave."
+      "question": "Is Vocal Tuner free to use?",
+      "answer": "Yes. You can check your pitch in real time, play a reference tone and compare two takes without signing in. Your free comparison disappears when you reset the tuner, reload or leave the page."
     },
     {
-      "question": "How do I subscribe to Pro?",
-      "answer": "Sign in with Google and choose Pro Monthly or Pro Yearly. Stripe handles checkout. You can manage your subscription from My account."
+      "question": "How do I subscribe to Vocal Tuner Pro?",
+      "answer": "Sign in with the Google account you want to use for practice. Choose monthly or yearly billing and complete checkout on Stripe. After payment is confirmed, use that same Google account to access Pro."
     },
     {
-      "question": "How are the yearly savings calculated?",
-      "answer": "We compare one yearly payment with twelve monthly payments for the same Pro features. The percentage is rounded to the nearest whole number."
+      "question": "Is the yearly plan billed monthly?",
+      "answer": "No. You pay $49.90 USD once a year. That works out to about $4.16 per month. If you prefer to pay one month at a time, choose Pro Monthly at $7.99 USD."
+    },
+    {
+      "question": "How much practice history can I save?",
+      "answer": "You can save 30 two-take sessions per month. Each session uses two of your 120 pitch traces, so you can keep up to 60 sessions at once. Deleting a session frees storage space without restoring a monthly save."
+    },
+    {
+      "question": "How do I compare two practice days?",
+      "answer": "Choose the same fixed target note on both days, such as A4. Save each session, then select one take from each date in History. Free singing takes have no fixed target, so they cannot be used for this comparison."
+    },
+    {
+      "question": "What counts toward the PDF report limit?",
+      "answer": "You can export up to 10 different comparisons per month. Downloading a report again for the same pair of takes within that allowance period uses no extra credit."
+    },
+    {
+      "question": "Does Vocal Tuner store my voice?",
+      "answer": "Microphone audio stays on your device. When you save a session, Pro stores pitch data so you can revisit your takes. The PDF report contains no audio."
+    },
+    {
+      "question": "How do I cancel my subscription?",
+      "answer": "Open [My account](/account/), choose Manage billing and cancel renewal in Stripe. Your plan renews automatically until you cancel. You keep Pro access through the end of the period you have paid for."
     }
   ],
   "schema": {

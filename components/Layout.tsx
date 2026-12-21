@@ -423,7 +423,8 @@ function repeatsBrand(link: ReactNode, brandText: string): boolean {
  * into one drawer and the actions stay on the row. Each link is the site's own <a> (with its aria-current); every
  * inner page is listed in the Footer, so a link left out of the row is still one click away.
  */
-export function Header({ brand, links, group, actions, menuLabel = "Menu", className }: {
+export function Header({ brand, links, group, actions, menuLabel = "Menu", className, toolLink }: {
+  toolLink?: ReactNode;
   brand: ReactNode;
   links?: ReactNode;
   group?: HeaderGroup;
@@ -443,7 +444,7 @@ export function Header({ brand, links, group, actions, menuLabel = "Menu", class
         {brand}
         {row.length || (group && more.length) ? (
           <nav className="ss-header-nav">
-            {row}
+            {toolLink}{row}
             {group && more.length ? (
               <details className="ss-header-group">
                 <summary>{group.label}</summary>
@@ -459,7 +460,7 @@ export function Header({ brand, links, group, actions, menuLabel = "Menu", class
               <summary aria-label={menuLabel}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
               </summary>
-              <nav className="ss-header-drawer" aria-label={menuLabel}>{all}{Children.toArray(group?.links)}</nav>
+              <nav className="ss-header-drawer" aria-label={menuLabel}>{toolLink}{all}{Children.toArray(group?.links)}</nav>
             </details>
           ) : null}
         </div>
