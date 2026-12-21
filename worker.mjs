@@ -1,5 +1,5 @@
 import {events, recentResults} from "./backend/events.mjs";
-import {contact} from "./backend/contact.mjs";
+import {contact,retrySupportMail} from "./backend/contact.mjs";
 import {account} from "./backend/account.mjs";
 import {practices} from "./backend/practices.mjs";
 import practiceSchema from "./migrations/0005_practices.sql";
@@ -166,6 +166,9 @@ export function cacheControlFor(pathname, status) {
 }
 
 export default {
+  async scheduled(event,env){
+    if(event.cron==='*/10 * * * *')await retrySupportMail(env);
+  },
   async fetch(request, env) {
     const incoming = new URL(request.url);
     if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {

@@ -52,6 +52,13 @@ SHIPSITE_ENVIRONMENT = "preview"
 name = "vocal-tuner"
 workers_dev = true
 
+[[env.production.send_email]]
+name = "SUPPORT_EMAIL"
+allowed_sender_addresses = ["support@vocaltuner.net"]
+
+[env.production.triggers]
+crons = ["*/10 * * * *"]
+
 [env.production.assets]
 directory = "dist"
 binding = "ASSETS"

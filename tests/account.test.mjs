@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {stripeSubscriptions} from '../backend/stripe-subscriptions.mjs';
-import {contact} from '../backend/contact.mjs';
+import {contact,retrySupportMail} from '../backend/contact.mjs';
 import {practices} from '../backend/practices.mjs';
 import {account,digest,ensureAccountTables} from '../backend/account.mjs';
 import {billing,plan} from '../backend/billing.mjs';
@@ -283,4 +283,45 @@ test('support receipts are durable and repeated requests do not create another m
     assert.equal((await send({...body,topic,request_id:crypto.randomUUID()})).status,200);
   assert.equal((await send({...body,request_id:crypto.randomUUID()})).status,429);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM shipsite_contact_messages').get().n,5);
+});
+
+test('production contact mail is fixed to the support inbox and retried without duplicate receipts',async t=>{
+  const {env,db}=fixture(t),sent=[];
+  const send=async data=>contact(new Request(host+'/api/_site/contact',{
+    method:'POST',headers:{origin:host,'Content-Type':'application/json'},body:JSON.stringify(data)
+  }),env);
+  const data={topic:'billing',email:'example+test@example.invalid',message:'Test',
+    request_id:crypto.randomUUID(),to:'untrusted@example.invalid'};
+  env.SHIPSITE_ENVIRONMENT='production';
+  env.SUPPORT_EMAIL={send:async mail=>{
+    sent.push(mail);
+    if(sent.length===1)throw Object.assign(Error('private error'),{code:'E_RATE_LIMITED'});
+    return {messageId:'accepted-id'};
+  }};
+  for(const email of ['a@b.com,b@c.com','a@b.com\r\nBcc: a@example.org','user@other.com;'])
+    assert.equal((await send({...data,email})).status,400);
+  const saved=await (await send(data)).json();
+  assert.equal(saved.notification,'queued');
+  assert.equal((await (await send(data)).json()).id,saved.id);
+  await retrySupportMail(env);
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].from.email,'support@vocaltuner.net');
+  assert.equal(sent[0].to,'support@vocaltuner.net');
+  assert.equal(sent[0].replyTo,data.email);
+  assert.match(sent[0].subject,/Billing/);
+  assert.ok(sent[0].subject.includes(saved.id));
+  db.exec('UPDATE support_outbox SET next_try=0');
+  await Promise.all([retrySupportMail(env),retrySupportMail(env)]);
+  await retrySupportMail(env);
+  assert.equal(sent.length,2);
+  const row=db.prepare('SELECT * FROM support_outbox').get();
+  assert.equal(row.provider_id,'accepted-id');
+  assert.equal(row.failure,null);
+  assert.ok(row.accepted_at);
+  const ok=await (await send({...data,topic:'delete',request_id:crypto.randomUUID()})).json();
+  assert.equal(ok.notification,'accepted');
+  assert.equal(sent.length,3);
+  env.SHIPSITE_ENVIRONMENT='preview';
+  await send({...data,request_id:crypto.randomUUID()});
+  assert.equal(sent.length,3);
 });
