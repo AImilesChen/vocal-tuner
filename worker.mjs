@@ -239,6 +239,17 @@ export default {
       const manifest = await loadCspManifest(env, request.url);
       headers.set("Content-Security-Policy", withMeasurementHosts(policy, Array.isArray(manifest?.hosts) ? manifest.hosts : []));
     }
+    if (headers.get("Content-Type")?.toLowerCase().includes("text/html")) {
+      // Prohibit the edge from appending automatic analytics before consent.
+      // Keep private/no-store responses private, including practice history.
+      const cache = headers.get("Cache-Control") || "public, max-age=0, must-revalidate";
+      if (!cache.includes("no-transform")) headers.set("Cache-Control", cache + ", no-transform");
+      const csp = headers.get("Content-Security-Policy");
+      if (!enforceScriptSrc) {
+        const allowed = privatePage || path.startsWith("/contact") ? "" : " https://www.googletagmanager.com";
+        headers.set("Content-Security-Policy", csp + "; script-src-elem 'self' 'unsafe-inline'" + allowed);
+      }
+    }
     const status = permanentRedirectStatus(response.status);
     return new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
   },
