@@ -1,111 +1,90 @@
 {
-  "title": "Vocal Tuner: Free Live Pitch and Two-Take Comparison",
-  "description": "Use Vocal Tuner free to see your live singing pitch, hear a reference note, and compare two takes of the same phrase.",
+  "title": "Vocal Tuner Online – Free Singing Pitch Monitor",
+  "description": "Check your singing pitch live with a free online vocal tuner. See notes and cents, hear a reference tone, and compare two takes without signing up.",
   "h1": "Vocal Tuner",
-  "heroText": "This voice tuner is free to use, with no account needed.",
-  "toolHint": "Start the microphone to see your live pitch, or try the recording example.",
+  "heroText": "Compare two takes for free. Traces stay in this tab until you leave or reload.",
+  "toolHint": "See your singing pitch live. Sing the same line twice to compare your takes.",
   "ctas": [],
   "sections": [
     {
-      "id": "practice",
-      "title": "Practice one phrase",
-      "body": "Pick a phrase you can sing comfortably in one breath. A short line with a held vowel gives you a clear spot to work on without having to rethink the whole melody.",
+      "id": "how-to",
+      "title": "How to use the vocal tuner",
+      "body": "Start with one comfortable note in a quiet room. Use headphones if you’re singing along to music.",
       "steps": [
         {
-          "title": "Sing the first take",
-          "body": "Begin at the same word you intend to use on the retry. Stop when the phrase ends so you can study the pitch graph without having to watch it while you sing."
+          "title": "Start the microphone",
+          "body": "Allow microphone access, then sing a steady vowel. Live preview shows your note, frequency in Hz and pitch difference in cents."
         },
         {
-          "title": "Listen to the note",
-          "body": "Open More options, pick the note you want to check under Target note, then select Play reference note to hear it and Pause reference note to stop it. Let the tone finish before singing so the microphone hears your voice on its own."
+          "title": "Choose a target",
+          "body": "Leave Nearest note on for a melody. To match one pitch, choose a fixed target and play it first. Pause the tone before you sing."
         },
         {
-          "title": "Change one thing",
-          "body": "If the vowel settles below the intended note, try hearing that note in your head before you reach the word. Keep the key and phrasing familiar so the retry answers one question."
-        },
-        {
-          "title": "Sing again and compare",
-          "body": "Overlay the two stopped takes. If you started singing later in one take, find where the same vowel in the same word begins on each curve and compare where the pitch lands and whether it drifts during the hold, rather than lining up the same timestamp."
+          "title": "Record a pitch trace",
+          "body": "Select Start take, sing your line, then select Stop take. The graph keeps the pitch trace in this tab without saving audio."
         }
       ]
     },
     {
       "id": "read-the-graph",
-      "title": "Read the pitch graph",
-      "body": "The graph reads like a piano roll: time moves left to right, and higher notes sit higher. Follow the line through an entire syllable instead of judging the phrase by the last number you saw.",
+      "title": "Am I singing sharp or flat?",
+      "body": "Flat means below the comparison note. Sharp means above it. With A4 set as your target, 440 Hz is in tune, 435 Hz is about 20 cents flat and 445 Hz is about 20 cents sharp.",
       "items": [
         {
-          "title": "Check the register",
-          "body": "The tuner shows the note name and octave. A3 and A4 are both A, but A4 is an octave higher. When your line jumps that far, the graph keeps the two pitches separate."
+          "title": "Read the difference",
+          "body": "One semitone is 100 cents. The monitor marks a pitch within 10 cents of the comparison note as in tune. The meter stops at either edge at 50 cents, but the number keeps counting."
         },
         {
-          "title": "Read the sign",
-          "body": "Cents measure pitch distance: 100 cents make one semitone. A minus sign means you’re below the note you’re comparing against, a plus sign means you’re above it, and zero means you match it. Try the same sung A4 in the [vocal pitch monitor](/#tool): with Nearest note, it reads 0 cents against A4; with A3 selected, it reads +1,200 cents because A4 is an octave higher. With Nearest note, the comparison note can change as your pitch moves. If you select a fixed Target note, the cents reading stays relative to that note even when your pitch is closer to another one."
-        },
-        {
-          "title": "Compare by elapsed time",
-          "body": "If you reach a word sooner after starting the retry, it appears farther left on the shared timeline. Neither take is stretched, so use the shape of the phrase to locate the word."
-        },
-        {
-          "title": "Read changes within a note",
-          "body": "A line that starts below the target and rises to it describes a different problem from one that lands on the target and falls away. Decide which part of the sound you want to change."
+          "title": "Check the octave",
+          "body": "A3 and A4 are both A. Singing A3 at 220 Hz reads 0 cents in Nearest note mode and −1200 cents against a fixed A4."
         }
       ]
     },
     {
-      "id": "limits",
-      "title": "Know what to ignore",
-      "body": "Vocal Tuner measures pitch. It does not edit your voice or grade how well you sang. Use the trace as feedback on a specific sound, not as a verdict on a performance.",
+      "id": "practice",
+      "title": "Compare two takes of the same phrase",
+      "body": "Repeat a short line with a held vowel. The vocal pitch monitor selects the empty take for your next attempt. Keep the target and key the same so the traces are easy to compare.",
       "items": [
         {
-          "title": "Gaps are not low notes",
-          "body": "The line breaks when the input is silent or the pitch is uncertain. A breath between words or an unvoiced consonant such as the S in ‘see’ does not need a note."
+          "title": "Follow the same word",
+          "body": "Take 1 uses a solid line and Take 2 a dashed line. Time runs from left to right, starting at the first clear pitch. Find the same vowel on both lines, even if it starts later on one."
         },
         {
-          "title": "Vibrato has a shape",
-          "body": "A regular wave around a steady center can be vibrato. Look at the center of several swings rather than using the highest or lowest point to judge the held note."
+          "title": "Check the ending",
+          "body": "The ending shows the median pitch from the last continuous voiced segment, up to 0.3 seconds. Listen for a steady center rather than chasing every wave of vibrato."
         },
         {
-          "title": "Other sounds can intrude",
-          "body": "Background noise or a second voice can make the reading hard to interpret. Try a pass without accompaniment before treating a sudden jump as something your own voice did."
-        },
-        {
-          "title": "A reference is one note",
-          "body": "A target for the end of a phrase is not a target for every note before it. Vocal Tuner does not infer the melody or decide which notes you intended to sing."
+          "title": "Try again",
+          "body": "Choose which take to replace under Record to. Undo restores the previous trace after a replacement or a clear. Reloading or leaving the page clears this session."
         }
       ]
-    },
-    {
-      "id": "next-session",
-      "title": "Plan the next session",
-      "body": "Write down the word you worked on and what you tried. At the next practice, start with the same phrase before moving to a new one. See [Review pricing](/pricing/) if you want to revisit saved work."
     },
     {
       "id": "back-to-tool",
-      "title": "Check one note first",
-      "body": "Hold a vowel comfortably on one note. In the [Vocal Tuner pitch monitor](/#tool), start the microphone and watch the middle of the trace after your voice settles: does it gradually rise or fall?"
+      "title": "Try one note",
+      "body": "Play A4, pause it and sing the same sound. Watch the middle of the trace to see whether you settle above or below the target."
     }
   ],
   "faq": [
     {
-      "question": "What should I check if the microphone doesn’t respond?",
-      "answer": "Open the browser’s site settings and allow microphone access for this page. Check that your mic is connected, unmuted, and selected as the input in your device settings. If you were using a headset that disconnected, reconnect it and reselect it. Then reload the page, select Start microphone, and sing a steady vowel to see whether the live pitch monitor draws a line. See the [browser microphone access guide](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) for more about permissions and missing devices."
+      "question": "Can I use the voice tuner without a microphone?",
+      "answer": "Yes. Select Try a demo to follow a recorded singer on the pitch graph. Back to practice restores your own takes."
     },
     {
-      "question": "Still no line? How can I read the pitch graph without a microphone?",
-      "answer": "In the [vocal tuner](/#tool), select Try a recorded phrase. The example works without microphone access. Follow its pitch line from left to right: a rise means the voice goes higher, a fall means it goes lower, and a level stretch shows a steady pitch. When your microphone works again, use the live monitor and overlay two takes of the same phrase to compare where you land and where you drift."
+      "question": "What if the microphone doesn’t respond?",
+      "answer": "Allow microphone access in the browser’s site settings, check your input device and close other apps using it. Select Retry microphone. If no line appears, choose Start take and sing one clear vowel close to the mic."
     },
     {
       "question": "Does my singing leave my device?",
-      "answer": "No. The free pitch measurement runs in your browser without uploading microphone audio. See the [privacy policy](/privacy/) for what happens when you choose to save practice data."
+      "answer": "Microphone audio is measured locally in your browser. The two pitch traces stay in this tab. See the [privacy policy](/privacy/) for details."
     },
     {
-      "question": "What if the note name changes while I hold a sound?",
-      "answer": "If your pitch hovers between neighboring notes, the nearest note name can change even when the voice moves only a little. Use the trace to see whether the movement is small or whether you actually moved to a different note. Read [how the tuner measures pitch](/about/) for more on interpreting a reading."
+      "question": "Why does the note change or the line break?",
+      "answer": "Near a boundary between notes, a small pitch change can switch the nearest note. Vibrato can make the line wave. A breath, a consonant or uncertain pitch leaves a gap, not a low note."
     },
     {
-      "question": "Can I start on a different note from the original song?",
-      "answer": "Yes. For a solo exercise, choose a key that puts the phrase in a comfortable part of your range. If you plan to sing with a backing track later, check the key of that version before using your practice result as a reference."
+      "question": "Does Vocal Tuner change my voice?",
+      "answer": "No. Vocal Tuner gives live pitch feedback. It does not apply auto-tune, edit a recording or infer which melody you meant to sing."
     }
   ],
   "schema": {
@@ -128,18 +107,42 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Does my singing leave my device?",
+            "name": "Can I use the voice tuner without a microphone?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The free pitch measurement runs in your browser without uploading microphone audio. See the privacy policy for what happens when you choose to save practice data."
+              "text": "Yes. Select Try a demo to follow a recorded singer on the pitch graph. Back to practice restores your own takes."
             }
           },
           {
             "@type": "Question",
-            "name": "Can I start on a different note from the original song?",
+            "name": "What if the microphone doesn’t respond?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. For a solo exercise, choose a key that puts the phrase in a comfortable part of your range. If you plan to sing with a backing track later, check the key of that version before using your practice result as a reference."
+              "text": "Allow microphone access in the browser’s site settings, check your input device and close other apps using it. Select Retry microphone. If no line appears, choose Start take and sing one clear vowel close to the mic."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my singing leave my device?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Microphone audio is measured locally in your browser. The two pitch traces stay in this tab. See the privacy policy for details."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the note change or the line break?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Near a boundary between notes, a small pitch change can switch the nearest note. Vibrato can make the line wave. A breath, a consonant or uncertain pitch leaves a gap, not a low note."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Vocal Tuner change my voice?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Vocal Tuner gives live pitch feedback. It does not apply auto-tune, edit a recording or infer which melody you meant to sing."
             }
           }
         ]

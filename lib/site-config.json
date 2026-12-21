@@ -10,8 +10,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Vocal Tuner: Free Live Pitch and Two-Take Comparison",
-      "description": "Use Vocal Tuner free to see your live singing pitch, hear a reference note, and compare two takes of the same phrase.",
+      "title": "Vocal Tuner Online – Free Singing Pitch Monitor",
+      "description": "Check your singing pitch live with a free online vocal tuner. See notes and cents, hear a reference tone, and compare two takes without signing up.",
       "index": true,
       "canonical": "/",
       "navLabel": "Vocal Tuner",
@@ -43,7 +43,7 @@
       "copyContractRef": "copy:fa239e8f8599da44e0101aa736eb3b75bcd1ce31a1566b2db49681c8b5e823f7",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-17"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/pricing/",
@@ -72,7 +72,7 @@
       "copyContractRef": "copy:6735851f5e1eaa0658d3948c862f74d83429700e5e18fe14f5a5edfb82358d4b",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/about/",

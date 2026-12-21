@@ -1,0 +1,91 @@
+/* Keep the instrument legible at phone widths, independent of the page type scale. */
+.vocal-home .ss-hero {padding-block:clamp(18px,3vw,36px) clamp(32px,5vw,72px);row-gap:14px}
+.vocal-home .ss-hero-head h1 {font-weight:650;font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.025em;line-height:1.05;margin:0}
+.vocal-home .ss-hero-tool {width:min(100%,1080px);justify-self:center;margin:0}
+.vocal-home .ss-hero-intro {text-align:center;align-items:center;justify-content:center;font-size:15px;color:#435952}
+.vt-hint {text-align:center;margin:0 auto 22px;line-height:1.5;color:#35514c}
+.vocal-home .monitor {background:white;border:1px solid #ccdcd2;border-radius:20px;box-shadow:0 8px 30px #1e483310;padding:clamp(14px,2.6vw,32px);gap:20px;overflow:visible;scroll-margin-block-start:12px}
+.vt-head,.vt-options,.vt-actions,.vt-controls,.vt-history,.vt-results,.vt-results>div {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vt-head,.vt-controls {justify-content:space-between}
+.vt-head h2 {font-size:1.45rem;font-weight:600;line-height:1.15}
+.vt-options label {display:flex;align-items:center;gap:10px;font-size:14px;color:#3d5751;font-weight:550}
+.monitor select,.monitor button {min-height:46px;min-block-size:46px;line-height:1.25;font-size:16px;font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid #b2c9be;transition:background-color .15s}
+.monitor select {appearance:auto;padding:8px 10px;color:#143e38;min-width:0}
+.monitor select:hover {background:#f0f6ee}
+.monitor button:not(.ss-primary) {background:#f3f8f4;color:#16493f}
+.monitor button:not(.ss-primary):hover {background:#e6f2df}
+.monitor button[aria-pressed=true],.monitor button[aria-pressed=true]:hover {background:#20483b;color:white}
+.monitor button:disabled,.monitor select:disabled {opacity:1;cursor:not-allowed;background:#f4f5f3;color:#64746e;border-color:#dbe4dc}
+.monitor button.ss-primary {font-size:17px;min-block-size:50px;padding-inline:24px;border-color:transparent}
+.vt-instrument {display:grid;grid-template-columns:clamp(220px,25%,270px) minmax(0,1fr);align-items:stretch;gap:16px}
+.vt-reading {background:#ebf5d9;color:#143f37;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.vt-caption {font-weight:600;color:#465f50;font-size:14px}
+.monitor .reading {padding:0;display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums;line-height:1.25;gap:4px;margin:6px 0}
+.reading strong {font:650 56px/1 'Barlow Semi Condensed',Arial,sans-serif;letter-spacing:-.02em}
+.reading span {font-size:16px;color:#43594a}
+.reading b {font-size:18px;margin-top:6px;color:#155d44}
+.reading[data-tone=flat] b {color:#214f99}
+.reading[data-tone=sharp] b {color:#93410a}
+.monitor .vt-gauge {position:relative;width:100%;height:8px;border-radius:8px;margin:12px 0 4px;background:linear-gradient(to right,#b0cce7 40%,#66a385 40% 60%,#eec89c 60%)}
+.vt-gauge::before,.vt-gauge i {content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:8px;width:1px;height:14px;background:#173631}
+.vt-gauge i {width:7px;height:20px;outline:2px solid white}
+.vt-scale {display:flex;justify-content:space-between;width:100%;font-size:13px;color:#42594e}
+.monitor .plot {min-width:0;background:#f7faf8;border:1px solid #dce7e0;border-radius:14px;display:grid;align-items:center;overflow:hidden;container-type:inline-size}
+.monitor .pitch-plot {background:transparent;display:block;width:100%;height:auto}
+.monitor .pitch-plot text {font:500 14px 'Public Sans',Arial,sans-serif;fill:#425c52}
+.monitor .target-row text {font-weight:750;fill:#125750}
+.vt-controls {border-top:1px solid #e1eae4;padding-top:18px}
+.vt-controls p {font-size:15px;line-height:1.5;color:#3a554b;flex:1 1 230px;max-width:42ch}
+.monitor[data-state=error] .vt-controls p {color:#9c3520;font-weight:600}
+.vt-results {justify-content:center;gap:10px 26px;font-size:15px}
+.vt-results>div {gap:5px 10px}
+.vt-results b {display:flex;align-items:center;gap:8px;color:#125750}
+.vt-results b:before {content:"";width:24px;border-top:3px solid}
+.vt-results [data-result="2"] b {color:#9c3057}
+.vt-results [data-result="2"] b:before {border-top-style:dashed}
+.vt-history {gap:10px}
+.monitor .vt-history button {font-size:14px;padding:8px 12px;min-block-size:42px}
+.vocal-home .ss-section h2 {font-weight:600;letter-spacing:-.015em}
+.vocal-home figure svg {max-width:100%;height:auto;margin-inline:auto}
+.vocal-home figcaption {text-align:center;font-size:15px;color:#496358}
+.vocal-home .ss-section p,.vocal-home .ss-section li {line-height:1.65}
+@container ss-tool (max-width:760px){
+  .vt-head,.vt-controls {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .vt-head h2 {font-size:20px}
+  .vt-options {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px}
+  .vt-options label {display:grid;grid-template-columns:minmax(0,1fr);gap:3px;font-size:13px}
+  .vt-options select {width:100%;padding-inline:7px;min-block-size:44px}
+  .vt-instrument {display:contents}
+  .vt-controls {order:1;border-top:0;padding-top:0}
+  .monitor .plot {order:2}
+  .vt-results {order:3}
+  .vt-history {order:4}
+  .vt-reading {padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:3px 12px}
+  .vt-caption {grid-column:2;grid-row:1;font-size:13px}
+  .monitor .reading {display:contents}
+  .reading strong {grid-column:1;grid-row:1/4;font-size:46px}
+  .reading span {grid-column:2;grid-row:2;font-size:14px}
+  .reading b {grid-column:2;grid-row:3;font-size:16px;margin:0}
+  .vt-gauge,.vt-scale {grid-column:1/-1}
+  .monitor .vt-gauge {margin:8px 0 2px}
+  .monitor .pitch-plot text {font-size:13px}
+  .vt-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .monitor .vt-actions button {padding-inline:6px}
+  .vt-actions .ss-primary,.vt-actions button:nth-child(2):last-child {grid-column:1/-1}
+  .vt-controls p {max-width:none;text-align:center;font-size:14px}
+  .vt-results {justify-content:flex-start;font-size:14px}
+  .vt-results>div {width:100%}
+}
+@media(max-width:760px){
+  .vocal-home .monitor {gap:12px;border-radius:16px}
+  .vocal-home .ss-hero {row-gap:10px;padding-top:14px}
+  .vt-hint {font-size:15px;margin-bottom:14px;text-wrap:balance}
+  .vt-head h2 {font-size:18px}
+  .vocal-home .ss-hero-intro {font-size:14px}
+}
+@media(max-width:360px){
+  .vocal-home .monitor {padding:10px}
+  .vt-options select {font-size:16px;padding-inline:2px}
+  .vt-reading {padding-inline:10px}
+  .reading strong {font-size:40px}
+}
