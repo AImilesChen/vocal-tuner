@@ -424,10 +424,6 @@
             "source": "faq"
           },
           {
-            "type": "prose",
-            "source": "checkout-trust"
-          },
-          {
             "type": "footer"
           }
         ]
