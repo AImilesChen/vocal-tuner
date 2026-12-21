@@ -290,7 +290,8 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // was made at all: QA advises on an SVG, and fails a page with no og:image.
   const ogCard = shareCard(content.hero?.src) ?? shareCard(config.ogImage) ?? shareCard(config.brandLogo);
   const ogImage = ogCard?.src ?? config.brandLogo ?? null;
-  const fontLinks = normalizeRoutePath(route.path)==='/' ? [] : config.fontLinks ?? [];
+  const tunerTheme = ['/', '/vocal-range-test'].includes(normalizeRoutePath(route.path));
+  const fontLinks = tunerTheme ? [] : config.fontLinks ?? [];
   // The site's recipe as a cached file (scripts/emit-static-assets.mjs,
   // lib/static-assets.ts). Inlined, it rode every page three times: once in
   // <head> and twice more in the React data, the page's and the 404
@@ -392,7 +393,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <meta name="theme-color" content={isHome ? '#0b1017' : v?.colors?.background ?? "#0f141a"} />
+        <meta name="theme-color" content={tunerTheme ? '#0b1017' : v?.colors?.background ?? "#0f141a"} />
         {fontLinks.length ? <link rel="preconnect" href="https://fonts.googleapis.com" /> : null}
         {fontLinks.length ? <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /> : null}
         {/* W6-2: preload the font stylesheets so discovery does not wait for
@@ -420,7 +421,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             styles its engineer writes. */}
         {recipeStyles ? (recipeStylesHref ? <link rel="stylesheet" href={recipeStylesHref} /> : <style data-shipsite-sheet="recipe" dangerouslySetInnerHTML={{ __html: recipeStyles }} />) : null}
       </head>
-      <body data-composition="native-authored" className={isHome?'tuner-site':undefined}>
+      <body data-composition="native-authored" className={tunerTheme?'tuner-site':undefined}>
         {/* Nothing is stamped around the page: the skip link, the preview
             notice, sign-in, checkout, analytics and ads are the site's own
             code (owner 2026-11-20); QA measures each outcome. */}

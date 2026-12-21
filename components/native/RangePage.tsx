@@ -1,4 +1,4 @@
-import { HeroTool, Section, Faq, Points } from '@/components/Layout';
+import { Section, Faq, Points } from '@/components/Layout';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 import { RangeTest } from '@/components/range/RangeTest';
 import { Text } from './HomePage';
@@ -8,11 +8,9 @@ export function RangePage({route, content, config}: NativeRouteProps) {
   return <>
     <SiteHeader route={route} config={config}/>
     <main id="main" className="vocal-home range-page">
-      <HeroTool title={content.h1} intro={content.heroText}>
-        <p className="vt-hint">{content.toolHint}</p>
-        <RangeTest/>
-      </HeroTool>
+      <RangeTest title={content.h1}/>
       {content.sections.map((section,i) => <Section key={section.id} id={section.id} title={section.title} band={i===1}>
+        {i===0 && <p>{content.toolHint} {content.heroText}</p>}
         {section.body && <p><Text value={section.body}/></p>}
         <Points items={(section.steps??section.items??[]).map(item=>({
           title:item.title, text:<Text value={item.body}/>

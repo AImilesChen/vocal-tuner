@@ -9,7 +9,7 @@
   src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2')
 }
 
-/* Shared editorial layout. The range test keeps its original light theme. */
+/* Shared editorial layout. */
 .vocal-home .ss-hero {padding-block:clamp(18px,3vw,36px) clamp(32px,5vw,72px);row-gap:14px}
 .vocal-home .ss-hero-head h1 {font-weight:650;font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.025em;line-height:1.05;margin:0}
 .vocal-home .ss-hero-tool {width:min(100%,1080px);justify-self:center;margin:0}

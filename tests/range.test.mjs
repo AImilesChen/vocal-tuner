@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {makeHoldTracker,spanText,LOW,HIGH} from '../components/range/measurement.ts';
+import {makeHoldTracker,spanText,LOW,HIGH,pitches,whiteKeys,keyCenter} from '../components/range/measurement.ts';
 import {makeDetector,note,hz} from '../components/tuner/pitch.ts';
 
 function stream(segments) {
@@ -44,4 +44,20 @@ test('span counts intervals, not keys',()=>{
   assert.equal(spanText(12),'1 octave');
   assert.equal(spanText(19),'1 octave + 7 semitones');
   assert.equal(spanText(24),'2 octaves');
+});
+
+test('keyboard centers, black-key groups and octave labels from A1 through G6',()=>{
+  assert.equal(pitches.length,59);
+  assert.equal(whiteKeys.length,35);
+  const naturals = whiteKeys.map(note).map(n=>n[0]).join('');
+  assert.equal(naturals,'ABCDEFG'.repeat(5));
+  assert.deepEqual(whiteKeys.filter(m=>m%12===0).map(note),['C2','C3','C4','C5','C6']);
+  let column = 0;
+  for (const midi of pitches) {
+    const sharp = note(midi).includes('♯');
+    assert.equal(keyCenter(midi), (sharp ? column : column+.5)/35);
+    if (!sharp) column++;
+  }
+  assert.equal(keyCenter(45),7.5/35); // A2
+  assert.equal(keyCenter(64),18.5/35); // E4
 });

@@ -3,6 +3,16 @@ export const HIGH = 91; // G6
 export const HOLD = 0.5;
 export const pitches = Array.from({length: HIGH - LOW + 1}, (_, i) => LOW + i);
 
+// Natural keys occupy equal columns. A sharp sits on the boundary after
+// its natural, so a linear semitone scale would misplace both markers.
+const blackClasses = new Set([1, 3, 6, 8, 10]);
+export const whiteKeys = pitches.filter(m => !blackClasses.has(m % 12));
+export function keyCenter(midi: number) {
+  const black = blackClasses.has(midi % 12);
+  const column = whiteKeys.indexOf(black ? midi - 1 : midi);
+  return (column + (black ? 1 : .5)) / whiteKeys.length;
+}
+
 export function spanText(distance: number) {
   const octaves = Math.floor(distance / 12);
   const steps = distance % 12;
