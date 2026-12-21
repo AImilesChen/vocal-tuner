@@ -1,0 +1,78 @@
+{
+  "title": "Vocal Range Test – Find Your Lowest & Highest Notes Free",
+  "description": "Take a free vocal range test online. Sing into your microphone or enter two notes to find your lowest note, highest note and range in octaves and semitones.",
+  "h1": "Vocal Range Test",
+  "toolHint": "Find your lowest and highest notes and your range in octaves.",
+  "heroText": "Free, no sign-up. Microphone audio stays on your device.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "how-to",
+      "title": "How to test your vocal range",
+      "steps": [
+        {
+          "title": "Start in the middle",
+          "body": "Choose Microphone and start the test. In a quiet room, sing a comfortable “ah” and hold it steady for half a second."
+        },
+        {
+          "title": "Find the low and high notes",
+          "body": "Move down in small steps. Pause for a breath, then work upward from the middle. Use only notes you can repeat comfortably."
+        },
+        {
+          "title": "Check your result",
+          "body": "Finish the test to see the span. Remove any stray note or continue singing to extend the range. Copy your result before leaving the page."
+        }
+      ]
+    },
+    {
+      "id": "understand",
+      "title": "How many octaves can I sing?",
+      "body": "Count the semitones between your lowest and highest notes. Twelve semitones make one octave. For example, A2 to E4 spans 19 semitones, or 1 octave and 7 semitones. The display rounds that to 1.58 octaves.",
+      "items": [
+        {
+          "title": "Read the keyboard",
+          "body": "Each white or black key adds one semitone. The highlighted endpoints mark the notes used in your result. The keys between them show the span, even if you skipped some notes."
+        },
+        {
+          "title": "Check a tricky note",
+          "body": "The Hz values show the reference frequency for each note, with A4 at 440 Hz. Open the [Vocal Tuner](/) to see your exact pitch and how many cents sharp or flat you sing."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I take the vocal range test without a microphone?",
+      "answer": "Yes. Switch to Manual, select your low and high notes and play each reference tone. Match the notes you can sing comfortably. Manual mode calculates the interval from your selections."
+    },
+    {
+      "question": "Does this test tell me my voice type?",
+      "answer": "The result describes the notes you held during this test. Voice type also depends on where your voice feels most comfortable, how it sounds and how it changes across registers."
+    },
+    {
+      "question": "Why didn’t the test count a note?",
+      "answer": "Very short sounds, gliding pitches and background music can prevent a stable reading. Try singing one note at a time for a full second. The test covers A1 through G6."
+    },
+    {
+      "question": "Should I include falsetto?",
+      "answer": "For your full range, include notes you can repeat in falsetto. For a song, try a separate test using only the register you plan to sing in."
+    },
+    {
+      "question": "Is my voice recorded or uploaded?",
+      "answer": "The test analyzes microphone input in your browser. It does not save or upload audio. Your range stays on this page until you reset or leave. See our [privacy policy](/privacy/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Vocal Range Test",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web browser",
+    "url": "https://site.example/vocal-range-test/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}

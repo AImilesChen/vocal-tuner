@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {makeHoldTracker,spanText,LOW,HIGH} from '../components/range/measurement.ts';
+import {makeDetector,note,hz} from '../components/tuner/pitch.ts';
+
+function stream(segments) {
+  const tracker=makeHoldTracker();
+  const accepted=new Set();
+  let tick=0;
+  for(const [midi,count] of segments){
+    for(let i=0;i<count;i++){
+      const {held}=tracker(tick++ / 40,typeof midi==='function'?midi(i):midi);
+      if(held!==null)accepted.add(held);
+    }
+  }
+  return [...accepted].sort((a,b)=>a-b);
+}
+test('no phantom endpoints from silence, a short pitch spike, gaps or a fast slide',()=>{
+  assert.deepEqual(stream([[null,50],[46,12],[null,2],[46,14],[i=>55+.14*i,100]]),[]);
+  assert.deepEqual(stream([[48,28],[83,5],[null,20],[60,40],[60,50],[36,9]]),[48,60]);
+  assert.deepEqual(stream([[69,20]]),[]);
+  assert.deepEqual(stream([[69,21]]),[69]);
+  assert.equal(makeHoldTracker()(0,null).progress,0);
+});
+test('high-to-low singing, vibrato and accepted bounds',()=>{
+  assert.deepEqual(stream([[76,32],[null,5],[i=>50+.28*Math.sin(i),32],[60,50]]),[50,60,76]);
+  assert.deepEqual(stream([[LOW-1,40],[LOW,40],[HIGH,40],[HIGH+1,40]]),[LOW,HIGH]);
+  const tracker=makeHoldTracker();
+  for(let i=0;i<10;i++)tracker(i*.025,64);
+  assert.equal(tracker(1,64).held,null);
+});
+test('microphone frequencies through the same detector at two sample rates',()=>{
+  for(const rate of [44100,48000]) {
+    const detect=makeDetector(4096, hz(LOW - .5));
+    const segments=[33,45,64,69,91].map(m=>{
+      const signal=Float32Array.from({length:4096},(_,i)=>.3*Math.sin(2*Math.PI*hz(m)*i/rate));
+      return [detect(signal,rate),25];
+    });
+    assert.deepEqual(stream(segments).map(note),['A1','A2','E4','A4','G6']);
+  }
+});
+test('span counts intervals, not keys',()=>{
+  assert.equal(spanText(1),'1 semitone');
+  assert.equal(spanText(12),'1 octave');
+  assert.equal(spanText(19),'1 octave + 7 semitones');
+  assert.equal(spanText(24),'2 octaves');
+});

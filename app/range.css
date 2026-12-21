@@ -1,0 +1,98 @@
+.range-page .ss-hero-tool {max-width:940px}
+.range-page .ss-hero-intro {justify-self:center;text-align:center}
+.range-page .ss-section a:not(.ss-primary) {color:#125750;text-decoration:underline;text-underline-offset:.18em}
+.range-page .ss-section .ss-primary {align-self:flex-start;padding:14px 24px}
+.range-tool {
+  margin-inline:auto; display:grid; gap:18px; padding:24px;
+  background:#fff; border:1px solid #cadbd1; border-radius:22px;
+  box-shadow:0 10px 32px #143f3110; scroll-margin-top:14px;
+}
+.range-tool button,.range-tool select {
+  cursor:pointer; font-size:16px; font-weight:600; line-height:1.3;
+  border-radius:10px; min-height:46px; padding:10px 18px; border:1px solid #b5cdc1;
+  color:#123e36; background:#f5faf6;
+}
+.range-tool button:hover {background:#e6f1e8}
+.range-tool button:disabled {cursor:not-allowed;background:#f1f4f2;color:#64756e;border-color:#dce3de}
+.range-tool .ss-primary {color:#fff;background:#125750;min-width:220px;min-height:50px;border:0;font-size:17px}
+.range-tool .ss-primary:hover {background:#0a463f}
+.range-switch {
+  display:grid;grid-template-columns:1fr 1fr;background:#edf3ed;
+  padding:4px;border-radius:13px;justify-self:center;width:min(100%,354px)
+}
+.range-switch button {min-height:44px;background:transparent;border:1px solid transparent;color:#466057}
+.range-switch button[aria-pressed=true] {background:white;color:#134e43;border-color:#d3e2d9;box-shadow:0 2px 5px #15383310}
+.range-display {
+  background:#113f39; color:#fff; border-radius:15px; padding:24px 30px 16px;
+  font-variant-numeric:tabular-nums;
+}
+.range-endpoints {display:grid;grid-template-columns:1fr 1fr 1fr;margin-bottom:22px;text-align:center;align-items:center}
+.range-endpoints>div {display:grid;justify-items:center;gap:2px}
+.range-endpoints span,.range-endpoints small,.range-axis {font-size:15px;color:#cfdfd9;line-height:1.45}
+.range-endpoints strong {font:600 clamp(36px,5vw,54px)/1.14 'Barlow Semi Condensed',Arial,sans-serif;letter-spacing:-.02em}
+.range-span {border-inline:1px solid #50746b;color:#ddf499}
+.range-keys {display:flex;gap:1px;height:100px;isolation:isolate}
+.range-keys .natural {
+  position:relative; flex:1; min-width:0; background:#f7faf7; color:#38514c;
+  border-radius:2px 2px 4px 4px; box-shadow:inset 0 -4px #c3d4cd;
+}
+.range-keys .natural span {position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font:600 12px Arial,sans-serif}
+.range-keys .accidental {
+  position:absolute; z-index:1; top:0; left:70%; width:65%; height:60%;
+  background:#132e2b; border-radius:0 0 3px 3px; box-shadow:inset 0 -4px #061d19;
+}
+.range-keys .natural.inside {background:#a7d9cc}
+.range-keys .accidental.inside {background:#237165}
+.range-keys :is(.natural,.accidental).end {background:#d8f579;box-shadow:inset 0 -4px #a3c646}
+.range-keys :is(.natural,.accidental).current {background:#ffc876;box-shadow:inset 0 -4px #ed9a3e}
+.range-axis {display:flex;justify-content:space-between;margin-top:9px;font-size:13px}
+.range-axis span:nth-child(2) {font-weight:600;color:#ecf4df}
+.range-feedback,.range-summary {margin:0;text-align:center;line-height:1.5;text-wrap:balance;font-size:16px;color:#33554c}
+.range-tool[data-state=error] .range-feedback {color:#8b320a}
+.range-actions,.range-correct,.range-pickers,.range-live {display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.range-actions:empty {display:none}
+.range-live {gap:36px}
+.range-live>div,.range-picker label {display:grid;font-size:14px;gap:5px;font-weight:600;color:#33564c}
+.range-live strong {font-size:28px;line-height:1;color:#123f37}
+.range-progress {width:min(42%,240px)}
+.range-progress progress {width:100%;height:16px;accent-color:#176353}
+.range-summary {display:grid;gap:6px;color:#164a3c;background:#eff7de;padding:14px;border-radius:12px;user-select:all}
+.range-correct button {border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.range-picker {display:flex;align-items:end;gap:8px}
+.range-picker select {appearance:auto;background:#fff;min-width:120px}
+.range-pickers {column-gap:30px}
+@media(max-width:650px) {
+  .range-tool {padding:12px;gap:14px;border-radius:17px}
+  .range-display {padding:18px 10px 10px;border-radius:12px}
+  .range-endpoints {margin-bottom:16px;grid-template-columns:1fr .9fr 1fr}
+  .range-endpoints span,.range-endpoints small {font-size:clamp(12px,3.45vw,15px)}
+  .range-endpoints strong {font-size:clamp(30px,9.5vw,42px)}
+  .range-keys {height:76px}
+  .range-keys .natural span {display:none}
+  .range-keys .accidental {width:79%}
+  .range-switch button {padding-inline:5px}
+  .range-actions .ss-primary {width:100%;min-width:0}
+  .range-feedback,.range-summary {font-size:15px}
+  .range-pickers {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .range-picker {display:grid;grid-template-columns:minmax(0,1fr)}
+  .range-picker select {min-width:0;width:100%;padding-inline:8px}
+  .range-live {gap:16px}
+  .range-correct button {padding-inline:8px}
+}
+@media(max-width:360px) {
+  .range-display {padding-inline:6px}
+  .range-endpoints span {font-size:12px}
+  .range-actions button {padding-inline:12px}
+}
+@media(max-width:650px) and (max-height:710px) {
+  .range-page .ss-hero {padding-top:8px;row-gap:6px}
+  .range-page .vt-hint {line-height:1.35;margin-bottom:10px}
+  .range-tool {padding-block:8px;gap:9px}
+  .range-display {padding-block:10px 6px}
+  .range-keys {height:50px}
+  .range-endpoints {margin-bottom:10px}
+  .range-axis {margin-top:5px}
+  .range-live {gap:12px}
+  .range-feedback {line-height:1.35}
+  .range-page .ss-hero-tool:has(.range-live) .vt-hint {display:none}
+}

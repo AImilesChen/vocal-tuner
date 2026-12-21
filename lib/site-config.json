@@ -46,6 +46,21 @@
       "lastModified": "2026-12-21"
     },
     {
+      "path": "/vocal-range-test/",
+      "contentKey": "vocal-range-test",
+      "title": "Vocal Range Test – Find Your Lowest & Highest Notes Free",
+      "description": "Take a free vocal range test online. Sing into your microphone or enter two notes to find your lowest note, highest note and range in octaves and semitones.",
+      "index": true,
+      "canonical": "/vocal-range-test/",
+      "navLabel": "Vocal Range Test",
+      "role": "tool",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "coverageMode": "direct_screen",
+      "publicExposure": true,
+      "lastModified": "2026-12-21"
+    },
+    {
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Vocal Tuner Pricing",
@@ -243,6 +258,10 @@
     {
       "label": "Vocal Tuner",
       "href": "/"
+    },
+    {
+      "label": "Vocal Range Test",
+      "href": "/vocal-range-test/"
     },
     {
       "label": "Pricing",
@@ -852,6 +871,10 @@
         {
           "label": "Vocal Tuner",
           "href": "/"
+        },
+        {
+          "label": "Vocal Range Test",
+          "href": "/vocal-range-test/"
         },
         {
           "label": "Pricing",
