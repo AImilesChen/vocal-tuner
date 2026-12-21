@@ -9,6 +9,7 @@ import "./frame.css";
 import "./globals.css";
 import "./tuner.css";
 import "./range.css";
+import "./pricing.css";
 import AnalyticsTags from "../components/AnalyticsTags";
 
 export const metadata = {

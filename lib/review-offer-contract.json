@@ -2,13 +2,13 @@
   "entryTierId": "review",
   "tiers": {
     "review": {
-      "name": "Review",
-      "priceUsd": 5,
+      "name": "Pro",
+      "priceUsd": 7.99,
       "period": "month"
     },
     "review-year": {
-      "name": "Review",
-      "priceUsd": 42,
+      "name": "Pro",
+      "priceUsd": 49.90,
       "period": "year"
     }
   }

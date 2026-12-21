@@ -1,12 +1,18 @@
 {
   "title": "Vocal Tuner Pricing",
-  "description": "See what you can practice for free and what is planned for Review. No card or account is needed.",
+  "description": "Compare free Vocal Tuner tools with planned Pro monthly and yearly pricing. Practice pitch, compare two takes and test your vocal range without signing up.",
   "h1": "Vocal Tuner Pricing",
-  "heroText": "The live pitch display and two-take comparison are free. Review subscriptions are not currently for sale.",
+  "heroText": "Start free. Pro is coming soon.",
   "ctas": [
     {
-      "label": "Practice free",
+      "label": "Open tuner",
       "href": "/",
+      "primary": false,
+      "product": "free"
+    },
+    {
+      "label": "Test vocal range",
+      "href": "/vocal-range-test/",
       "primary": false,
       "product": "free"
     }
@@ -19,25 +25,50 @@
       "items": [
         {
           "title": "Free",
-          "body": "Check your pitch as you sing, hear a reference note, and compare up to two pitch traces from the same session. No account needed."
+          "body": "Live pitch, two takes and range test."
         },
         {
-          "title": "Review",
-          "body": "Review is planned for saving comparisons, finding past practice by date, comparing practice across days, and downloading reports without audio."
+          "title": "Pro Monthly",
+          "body": "Practice history, comparisons and reports."
+        },
+        {
+          "title": "Pro Yearly",
+          "body": "Practice history, comparisons and reports."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare what’s included",
-      "body": "Only the free plan is available today.",
+      "body": "Only Free is available today. Both planned Pro options include the same features. All prices are in USD.",
       "table": {
         "columns": [
           "Feature",
           "Free",
-          "Planned Review"
+          "Pro (planned)"
         ],
         "rows": [
+          {
+            "cells": [
+              "Live pitch, target notes and reference tones",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Compare two takes in one session",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Vocal range test with microphone or manual input",
+              "Included",
+              "Included"
+            ]
+          },
           {
             "cells": [
               "Find past practice by date",
@@ -84,7 +115,7 @@
     {
       "id": "checkout-trust",
       "title": "Checkout",
-      "body": "There is no public checkout while Review sales are paused. No payment details are needed to practice."
+      "body": "Pro subscriptions are not open yet. Free practice needs no account or payment details. [Read the refund policy](/refund/)."
     }
   ],
   "faq": [
@@ -93,24 +124,18 @@
       "answer": "Yes. Stop the first take, start the second, then stop to see both traces. They remain in this tab until you reset them or leave."
     },
     {
-      "question": "Can I subscribe to Review today?",
-      "answer": "No. Review is not on sale. Use the free tool for your current practice session."
+      "question": "Can I subscribe to Pro today?",
+      "answer": "No. Monthly and yearly prices are a preview. Both options are planned, and checkout is closed."
+    },
+    {
+      "question": "How are the yearly savings calculated?",
+      "answer": "We compare one yearly payment with twelve monthly payments for the same Pro features. The percentage is rounded to the nearest whole number."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "name": "Vocal Tuner Pricing",
-    "url": "https://site.example/pricing/",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Can I cancel Review?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Review is not currently for sale. The free tool has no subscription to cancel."
-        }
-      }
-    ]
+    "url": "https://site.example/pricing/"
   }
 }

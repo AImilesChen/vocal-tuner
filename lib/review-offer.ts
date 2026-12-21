@@ -12,7 +12,7 @@ type OfferContract = { entryTierId?: string; tiers?: Record<string, Tier> };
 function recurringPrice(tier: Tier | undefined) {
   if (!tier?.name?.trim() || typeof tier.priceUsd !== 'number' || !Number.isFinite(tier.priceUsd)
     || tier.priceUsd <= 0 || (tier.period !== 'month' && tier.period !== 'year')) return null;
-  const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(tier.priceUsd);
+  const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(tier.priceUsd);
   return `${tier.name} — ${amount}/${tier.period} (USD)`;
 }
 
