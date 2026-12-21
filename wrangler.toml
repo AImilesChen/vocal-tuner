@@ -6,7 +6,7 @@ workers_dev = true
 
 [[rules]]
 type = "Text"
-globs = ["**/0004_auth_ready.sql"]
+globs = ["**/0004_auth_ready.sql", "**/0005_practices.sql"]
 fallthrough = true
 
 [assets]

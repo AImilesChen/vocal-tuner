@@ -2,7 +2,7 @@
   "title": "Vocal Tuner Online – Free Singing Pitch Monitor",
   "description": "Check your singing pitch live with a free online vocal tuner. See notes and cents, hear a reference tone, and compare two takes without signing up.",
   "h1": "Vocal Tuner",
-  "heroText": "Compare two takes for free. Traces stay in this tab until you leave or reload.",
+  "heroText": "Compare two takes for free. Unsaved traces stay in this tab until you leave or reload.",
   "toolHint": "See your singing pitch live. Sing the same line twice to compare your takes.",
   "ctas": [],
   "sections": [
@@ -76,7 +76,7 @@
     },
     {
       "question": "Does my singing leave my device?",
-      "answer": "Microphone audio is measured locally in your browser. The two pitch traces stay in this tab. See the [privacy policy](/privacy/) for details."
+      "answer": "Microphone audio is measured locally in your browser. Traces stay in this tab unless you choose Save practice with Pro access. See the [privacy policy](/privacy/) for details."
     },
     {
       "question": "Why does the note change or the line break?",
@@ -126,7 +126,7 @@
             "name": "Does my singing leave my device?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Microphone audio is measured locally in your browser. The two pitch traces stay in this tab. See the privacy policy for details."
+              "text": "Microphone audio is measured locally in your browser. Traces stay in this tab unless you choose Save practice with Pro access. See the privacy policy for details."
             }
           },
           {

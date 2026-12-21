@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {account,ensureAccountTables} from '../backend/account.mjs';
+import {practices} from '../backend/practices.mjs';
+import {account,digest,ensureAccountTables} from '../backend/account.mjs';
 import {billing,plan} from '../backend/billing.mjs';
 
 const migration=name=>readFileSync(new URL('../migrations/'+name+'.sql', import.meta.url),'utf8');
@@ -93,4 +94,92 @@ test('unconfigured sign-in, rate limit and expiry',async t=>{
   assert.equal((await call('google/start')).status,429);
   delete env.GOOGLE_CLIENT_SECRET;
   assert.equal((await call('google/start')).status,409);
+});
+
+async function libraryFixture(t){
+  const {db,env}=fixture(t);
+  db.exec(schema);
+  const now=Math.floor(Date.now()/1000),grant={start:now-600,end:now+86400};
+  env.PRO_BETA_GRANTS=JSON.stringify({A:grant,B:grant});
+  for(const id of ['A','B','F']){
+    db.prepare('INSERT INTO accounts(id,google_sub,email) VALUES(?,?,?)').run(id,id,id+'@example.invalid');
+    db.prepare("INSERT INTO sessions VALUES(?,?,'session',?)").run(await digest(id.repeat(43)),id,now+3600);
+  }
+  const practiceSchema=migration('0005_practices');
+  const api=(method='GET',path='',body=undefined,id='A',extra={})=>practices(
+    new Request(host+'/api/practices'+path,{method,headers:{
+      Cookie:'shipsite_session='+id.repeat(43),Origin:host,'X-Practice-Account':id,
+      'Content-Type':'application/json','X-Requested-With':'fetch',...extra
+    },body:JSON.stringify(body)}),env,practiceSchema);
+  const sample=()=>({name:'A4 warm-up',id:crypto.randomUUID(),takes:['A4','G♯4'].map(target=>({
+    target,points:Array.from({length:201},(_,i)=>[i*20,i===100?null:6850+i%12])
+  }))});
+  return {db,env,api,sample};
+}
+
+test('practice requests require matching session, access and same-origin writes',async t=>{
+  const {api,sample,db,env}=await libraryFixture(t);
+  assert.equal((await api('GET','',undefined,'')).status,401);
+  assert.equal((await api('GET','',undefined,'F')).status,403);
+  assert.equal((await api('POST','',sample(),'F')).status,403);
+  assert.equal((await api('POST','',sample(),'B',{'X-Practice-Account':'A'})).status,409);
+  assert.equal((await api('POST','',sample(),'A',{Origin:'https://other.invalid'})).status,403);
+  const rec=sample(),path='/'+rec.id;
+  assert.equal((await api('POST','',rec)).status,201);
+  assert.equal((await api('POST','',rec)).status,200);
+  const list=await api();
+  assert.equal(list.headers.get('Cache-Control'),'no-store');
+  const items=(await list.json()).items;
+  assert.equal(items.length,1);
+  assert.ok(items[0].takes[0].points.length<100);
+  assert.deepEqual((await (await api('GET',path)).json()).takes,rec.takes);
+  assert.deepEqual((await (await api('GET','',undefined,'B')).json()).items,[]);
+  for(const method of ['GET','PATCH','DELETE']){
+    assert.equal((await api(method,path,method==='PATCH'?{name:'renamed'}:undefined,'B')).status,404);
+  }
+  assert.equal((await api('PATCH',path,{name:'   '})).status,400);
+  assert.equal((await api('PATCH',path,{name:' New name '})).status,200);
+  assert.equal((await (await api('GET',path)).json()).name,'New name');
+  const grants=env.PRO_BETA_GRANTS;
+  delete env.PRO_BETA_GRANTS;
+  assert.equal((await api('GET',path)).status,403);
+  assert.equal((await api('DELETE',path)).status,200);
+  env.PRO_BETA_GRANTS=grants;
+  assert.equal((await api('POST','',rec)).status,409);
+  assert.equal(db.prepare('SELECT count(*) n FROM practice_sessions').get().n,0);
+  assert.equal((await plan('A',env)).remaining.saves,29);
+  assert.equal((await plan('A',env)).remaining.trace_slots,120);
+});
+
+test('only valid pairs are stored, with no extra audio or arbitrary metadata',async t=>{
+  const {api,sample,db}=await libraryFixture(t);
+  for(const change of [
+    {points:[[0,6900],[300001,6900]]},{points:[[0,null],[10,null]]},
+    {points:[[0,6900],[40,6900],[20,6900]]},{points:[[0,99999],[20,6900]]},
+    {target:'B♯5'},{target:'A6'}
+  ]){
+    const rec=sample();Object.assign(rec.takes[0],change);
+    assert.equal((await api('POST','',rec)).status,400);
+  }
+  const rec=sample();
+  assert.equal((await api('POST','',{...rec,takes:rec.takes.slice(0,1)})).status,400);
+  rec.takes[0].audio='unwanted';
+  assert.equal((await api('POST','',{...rec,extra:'unwanted'})).status,201);
+  assert.doesNotMatch(JSON.stringify(db.prepare('SELECT * FROM practice_sessions').all()),/unwanted/);
+});
+
+test('30 saves each month and 60 stored pairs are independent limits',async t=>{
+  const {api,sample,db,env}=await libraryFixture(t);
+  const save=()=>api('POST','',sample());
+  for(let month=0;month<2;month++){
+    for(let i=0;i<30;i++)assert.equal((await save()).status,201);
+    if(!month)assert.equal((await (await save()).json()).error,'monthly_limit');
+    db.exec('UPDATE review_items SET window_start=0');
+  }
+  assert.equal((await (await save()).json()).error,'storage_full');
+  const id=(await (await api()).json()).items[0].id;
+  assert.equal((await api('DELETE','/'+id)).status,200);
+  assert.equal((await plan('A',env)).remaining.trace_slots,2);
+  assert.equal((await save()).status,201);
+  assert.equal((await plan('A',env)).remaining.trace_slots,0);
 });

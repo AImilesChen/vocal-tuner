@@ -9,6 +9,7 @@ import { shareCard } from "../lib/share-card";
 // default), so a static export can resolve it at build time. The native
 // authoring agent registers its route components there; this platform file
 // stays pinned and only reads the map.
+import { AccountProvider } from "./AccountArea";
 import { nativeRoutes } from "./native/registry";
 
 // One reload when a hashed chunk from the page's deploy is gone. The next deploy keeps those files; this covers the open tab.
@@ -290,7 +291,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // was made at all: QA advises on an SVG, and fails a page with no og:image.
   const ogCard = shareCard(content.hero?.src) ?? shareCard(config.ogImage) ?? shareCard(config.brandLogo);
   const ogImage = ogCard?.src ?? config.brandLogo ?? null;
-  const tunerTheme = ['/', '/vocal-range-test', '/pricing'].includes(normalizeRoutePath(route.path));
+  const tunerTheme = ['/', '/vocal-range-test', '/pricing', '/account', '/history'].includes(normalizeRoutePath(route.path));
   const fontLinks = tunerTheme ? [] : config.fontLinks ?? [];
   // The site's recipe as a cached file (scripts/emit-static-assets.mjs,
   // lib/static-assets.ts). Inlined, it rode every page three times: once in
@@ -425,7 +426,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {/* Nothing is stamped around the page: the skip link, the preview
             notice, sign-in, checkout, analytics and ads are the site's own
             code (owner 2026-11-20); QA measures each outcome. */}
-        {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
+        <AccountProvider>{NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}</AccountProvider>
       </body>
     </html>
   );

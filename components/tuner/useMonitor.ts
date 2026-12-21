@@ -12,6 +12,10 @@ export function useMonitor(){
   const firstTraceReported=useRef(false);
   const [mode,setMode]=useState<Mode>('idle'), [error,setError]=useState('');
   const [take,setTake]=useState('1'), [target,setTarget]=useState('nearest');
+  useEffect(()=>{
+    const requested=new URLSearchParams(location.search).get('target');
+    if(requested && Object.hasOwn(targets,requested))setTarget(requested);
+  },[]);
   const [traces,setTraces]=useState<Traces>({}), [undo,setUndo]=useState<{traces:Traces;take:string}|null>(null);
   const [reading,setReading]=useState<number|null>(null), [live,setLive]=useState<Sample[]>([]);
   const [demo,setDemo]=useState<Trace|null>(null);

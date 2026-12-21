@@ -12,7 +12,7 @@ const sessionCookie='shipsite_session', buyerCookie='vocal_buyer', oauthCookie='
 const active = env => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.DB);
 export const sameOrigin = request => request.headers.get('Origin')===new URL(request.url).origin || (!request.headers.has('Origin') && !request.headers.has('Sec-Fetch-Site'));
 const failure = code => redirect('/?sign_in='+code,[cookie(oauthCookie,'',0)]);
-const safeNext = value => /^\/(?:pricing\/|vocal-range-test\/|about\/|privacy\/|contact\/|terms\/|cookies\/|refund\/|\?sign_in=complete)?$/.test(value||'') ? value : '/';
+const safeNext = value => /^\/(?:pricing\/|history\/(?:[a-f0-9-]{36}\/)?|account\/|vocal-range-test\/|about\/|privacy\/|contact\/|terms\/|cookies\/|refund\/|\?sign_in=complete)?$/.test(value||'') ? value : '/';
 
 // Only run the additive migration once per DB binding per isolate, before OAuth writes.
 // Do not cache in-flight D1 promises across Worker request contexts.
@@ -61,8 +61,8 @@ async function handleAccount(request,env,plan,schema){
   if(method==='GET'&&path==='/api/auth/me'){
     const user=await identity(request,env);
     if(!user) return json({user:null,sign_in_ready:active(env)});
-    const {tier,remaining,reset_at,beta_until}=await plan(user.id,env);
-    return json({user:{id:user.id,email:user.email},plan:tier,remaining,reset_at,beta_until,
+    const {tier,remaining,reset_at,beta_until,limits}=await plan(user.id,env);
+    return json({user:{id:user.id,email:user.email},plan:tier,remaining,reset_at,beta_until,limits,
       subscription:tier==='review'||tier==='review-year'});
   }
   if(method==='POST'&&path==='/api/auth/logout'){

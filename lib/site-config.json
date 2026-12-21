@@ -61,6 +61,30 @@
       "lastModified": "2026-12-21"
     },
     {
+      "path": "/history/",
+      "contentKey": "history",
+      "title": "Practice history – Vocal Tuner",
+      "description": "Review your saved pitch traces.",
+      "index": false,
+      "canonical": "/history/",
+      "navLabel": "History",
+      "role": "tool",
+      "indexPolicy": "noindex",
+      "publicExposure": false
+    },
+    {
+      "path": "/account/",
+      "contentKey": "account",
+      "title": "My account – Vocal Tuner",
+      "description": "Your Vocal Tuner account and usage.",
+      "index": false,
+      "canonical": "/account/",
+      "navLabel": "Account",
+      "role": "tool",
+      "indexPolicy": "noindex",
+      "publicExposure": false
+    },
+    {
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Vocal Tuner Pricing",

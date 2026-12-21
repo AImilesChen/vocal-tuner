@@ -1,6 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import {CheckCircle2,ChevronDown,Circle,Mic,MicOff,Pause,Play,Settings,Square,Trash2,Undo2,Volume2,X} from 'lucide-react';
+import {SavePractice} from '../practice/SavePractice';
 import {useMonitor} from './useMonitor';
 import {Plot,type Line} from './Plot';
 import {Dial} from './Dial';
@@ -98,7 +99,8 @@ export function Monitor({t,title}:{t:UiStrings;title:string}){
           <button type="button" className="primary" onClick={m.reset}><MicOff/>Stop mic</button>
           <button type="button" data-tool-run onClick={()=>m.capture(false,next)}><Circle/>{two?t.replace+' '+take:t.begin}</button>
         </>:results?<>
-          {two?<button type="button" className="primary" data-tool-run aria-haspopup="dialog" onClick={()=>show('retake')}><Mic/>Retake<ChevronDown/></button>
+          {two&&<SavePractice traces={traces}/>}
+          {two?<button type="button" data-tool-run aria-haspopup="dialog" onClick={()=>show('retake')}><Mic/>Retake<ChevronDown/></button>
           :<button type="button" className="primary" data-tool-run onClick={()=>start(next)}><Mic/>Sing again to compare</button>}
           <button type="button" aria-label={'Clear take '+selected} title={'Clear take '+selected} onClick={()=>m.clear(selected)}><Trash2/>Clear</button>
         </>:<>
@@ -106,7 +108,7 @@ export function Monitor({t,title}:{t:UiStrings;title:string}){
           {preview}{!ref&&sample}
           {!!selected&&<button type="button" onClick={m.reset}>Back to takes</button>}
         </>}
-        {m.undo&&(results||mode==='idle')&&<button type="button" onClick={m.restore}><Undo2/>{t.undo}</button>}
+        {m.undo&&(results||mode==='idle')&&<button type="button" aria-label={t.undo} onClick={m.restore}><Undo2/><span className={two&&results?'sr-practice':''}>{t.undo}</span></button>}
       </div>
       {hint&&<p role={mode==='error'?'alert':'status'}>{hint}</p>}
     </div>

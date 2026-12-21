@@ -13,6 +13,9 @@ export function SiteHeader({config,currentPath}:Props){
   const auth=useAccount();
   const links=config.nav.map(link=><a key={link.href} href={link.href}
     aria-current={link.href.replace(/\/$/,'')===path?.replace(/\/$/,'')?'page':undefined}>{link.label}</a>);
+  if(typeof auth.state==='object'){
+    links.splice(links.length-1,0,<a key="history" href="/history/" aria-current={path.startsWith('/history')?'page':undefined}>History</a>);
+  }
   links.push(<AccountArea key="account" auth={auth} path={path}/>);
   return <>
     <a className="skip" href="#main">{t.skip}</a>

@@ -1,15 +1,19 @@
 'use client';
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {createContext,useContext,useCallback,useEffect,useRef,useState} from 'react';
 import {ChevronDown, LogOut, UserRound} from 'lucide-react';
 
-type Profile = {
-  user:{email:string};
+export type Profile = {
+  user:{id:string;email:string};
+  limits:{saved_comparisons_per_month:number;stored_traces:number};
+  reset_at:number|null;
   plan:string;
   beta_until?:number;
   remaining:{saves:number;exports:number;trace_slots:number};
 };
 type State = Profile | 'loading' | 'retry' | 'guest' | 'off';
 const endpoint='/api/auth/';
+export const signInPath=(next:string)=>endpoint+'google/start?next='+encodeURIComponent(next);
+export const practiceLogin=signInPath('/?sign_in=complete');
 const errors:Record<string,string>={
   cancelled:'Google sign-in canceled.',
   invalid_state:'Sign-in expired. Please try again.',
@@ -17,7 +21,12 @@ const errors:Record<string,string>={
   exchange_failed:'Could not verify your Google account. Try again.',
 };
 
-export function useAccount(){
+const Session=createContext<ReturnType<typeof useSession>|null>(null);
+export function AccountProvider({children}:{children:React.ReactNode}){
+  return <Session.Provider value={useSession()}>{children}</Session.Provider>;
+}
+export function useAccount(){return useContext(Session)!}
+function useSession(){
   const [state,set]=useState<State>('loading');
   const [notice,notify]=useState('');
   const [busy,setBusy]=useState(false);
@@ -78,6 +87,12 @@ export function useAccount(){
       document.removeEventListener('keydown',dismiss);
     };
   },[refresh]);
+  const until=typeof state==='object'?state.beta_until:null;
+  useEffect(()=>{
+    if(!until)return;
+    const timer=setTimeout(()=>void refresh(),Math.max(1000,Math.min(86400000,until*1000-Date.now()+500)));
+    return ()=>clearTimeout(timer);
+  },[until,refresh,state]);
   async function logout(){
     setBusy(true);
     try{
@@ -129,14 +144,14 @@ export function AccountArea({auth,path}:{auth:ReturnType<typeof useAccount>;path
   if(state==='loading')return <span aria-hidden="true" className="vt-account pending"/>;
   if(state==='retry')return <div className="vt-account"><button type="button" onClick={()=>void refresh()}>Retry account</button></div>;
   if(state==='guest'){
-    const next=path.endsWith('/')?path:path+'/';
+    const next=location.pathname.endsWith('/')?location.pathname:path+'/';
     return <div className="vt-account">
       <a className="vt-google" data-shipsite-google-login href={endpoint+'google/start?next='+encodeURIComponent(next)}
         onClick={e=>{
           notify('');
           if(document.querySelector('[data-keep-practice="true"]')){
             e.preventDefault();
-            window.open(endpoint+'google/start?next='+encodeURIComponent('/?sign_in=complete'),'_blank','noopener');
+            window.open(practiceLogin,'_blank','noopener');
             notify('Finish signing in on the new tab. Your practice stays here.');
           }
         }}><GoogleMark/>Sign in with Google</a>
@@ -154,8 +169,9 @@ export function AccountArea({auth,path}:{auth:ReturnType<typeof useAccount>;path
       <strong>{state.user.email}</strong>
       {beta && state.beta_until && <>
         <span>Access through {new Date(state.beta_until*1000).toLocaleDateString('en',{dateStyle:'medium'})}</span>
-        <span>Preview limits · {state.remaining.saves} saves and {state.remaining.exports} reports left this month</span>
+        <span>{state.remaining.saves} saves left this month</span>
       </>}
+      <a className="vt-my-account" href="/account/">My account</a>
       <button type="button" disabled={busy} onClick={()=>{toggle(false);void logout()}}>
         <LogOut size={17}/>{busy?'Signing out…':'Sign out'}
       </button>

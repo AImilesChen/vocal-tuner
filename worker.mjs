@@ -1,6 +1,8 @@
 import {events, recentResults} from "./backend/events.mjs";
 import {contact} from "./backend/contact.mjs";
 import {account} from "./backend/account.mjs";
+import {practices} from "./backend/practices.mjs";
+import practiceSchema from "./migrations/0005_practices.sql";
 import authSchema from "./migrations/0004_auth_ready.sql";
 import {billing, plan} from "./backend/billing.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
@@ -175,10 +177,14 @@ export default {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const path = new URL(request.url).pathname;
+    const detail = /^\/history\/[0-9a-f-]{36}\/$/.test(path);
+    const privatePage = detail || /^\/(history|account)\/?$/.test(path);
     let response;
     if (path === "/api/_site/contact") response = await contact(request, env);
     else if (path === "/api/_site/recent-results") response = await recentResults(request, env);
     else if (path === "/api/_site/events") response = await events(request, env);
+    else if (path === "/api/practices" || path.startsWith("/api/practices/")) response = await practices(request,env,practiceSchema);
+    else if (detail && ["GET","HEAD"].includes(request.method)) response = await env.ASSETS.fetch(new Request(new URL("/history/",incoming),request));
     else if (path.startsWith("/api/auth/")) response = await account(request, env, plan, authSchema);
     else if (path.startsWith("/api/pay/") || path === "/api/review/access") response = await billing(request, env);
     response ??= path.startsWith("/api/")
@@ -202,7 +208,11 @@ export default {
     if (!preview) headers.set("X-Frame-Options", "DENY");
     else headers.delete("X-Frame-Options");
     headers.set("Referrer-Policy", path.startsWith("/api/auth/") ? "no-referrer" : referrerPolicyFor(request.url));
-    if (preview || path.startsWith("/api/")) headers.set("X-Robots-Tag", "noindex, nofollow");
+    if (privatePage) {
+      headers.set("Cache-Control","private, no-store");
+      headers.set("Referrer-Policy","no-referrer");
+    }
+    if (preview || privatePage || path.startsWith("/api/")) headers.set("X-Robots-Tag", "noindex, nofollow");
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
     const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
@@ -210,7 +220,7 @@ export default {
       const manifest = await loadCspManifest(env, request.url);
       // Unknown paths serve the exported 404 page, so its hashes are the
       // right ones for every 404 response regardless of the requested path.
-      const routeKey = response.status === 404 ? "/404" : cspRouteKey(new URL(request.url).pathname);
+      const routeKey = response.status === 404 ? "/404" : cspRouteKey(detail ? "/history/" : path);
       const hashes = manifest?.routes?.[routeKey];
       if (Array.isArray(hashes)) {
         const hosts = Array.isArray(manifest.hosts) ? manifest.hosts : [];

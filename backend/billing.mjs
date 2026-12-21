@@ -45,7 +45,7 @@ export async function plan(id,env) {
     COUNT(CASE WHEN kind='save' AND deleted=0 THEN 1 END) AS groups_kept,
     COUNT(CASE WHEN kind='export' AND deleted=0 THEN 1 END) AS reports_kept
     FROM review_items WHERE account_id=?`).bind(windowStart,windowStart,id).first();
-  return {tier:row.tier,beta_until:row.tier==='pro-beta'?row.paid_until:undefined,limits:review,remaining:{saves:Math.max(0,30-result.saves),exports:Math.max(0,10-result.exports),trace_slots:Math.max(0,120-result.groups_kept*2),report_slots:Math.max(0,10-result.reports_kept)},reset_at:Math.min(row.paid_until,monthFrom(row.anchor,offset+1))};
+  return {tier:row.tier,window_start:windowStart,beta_until:row.tier==='pro-beta'?row.paid_until:undefined,limits:review,remaining:{saves:Math.max(0,30-result.saves),exports:Math.max(0,10-result.exports),trace_slots:Math.max(0,120-result.groups_kept*2),report_slots:Math.max(0,10-result.reports_kept)},reset_at:Math.min(row.paid_until,monthFrom(row.anchor,offset+1))};
 }
 
 // Free-first launch: do not initiate new orders. Existing accounts retain their
@@ -72,8 +72,8 @@ export async function billing(request,env) {
     try { body=await request.json(); } catch { return error('invalid_request',400); }
     if(typeof body?.id!=='string'||!uuid.test(body.id)||!['open','delete','save','export'].includes(body.action)) return error('invalid_request',400);
     if(body.action==='delete') {
-      const result=await env.DB.prepare('UPDATE review_items SET deleted=1 WHERE account_id=? AND id=?').bind(owner.id,body.id).run();
-      return result.meta.changes ? json({ok:true}) : error('not_owned',404);
+      // Practice deletion must also remove the saved pitch data.
+      return error('use_practices_endpoint',410);
     }
     if((await plan(owner.id,env)).tier==='free') return error('review_required',403);
     if(body.action==='open') {
