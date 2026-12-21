@@ -23,19 +23,20 @@ export function Sheet({title,close,children,busy=false}:{title:string;close:()=>
   </dialog>,document.body);
 }
 
-export function Access({close,keep=false}:{close?:()=>void;keep?:boolean}){
+export function Access({close,keep=false,page}:{page?:string;close?:()=>void;keep?:boolean}){
   const auth=useAccount(), free=typeof auth.state==='object';
+  const Heading=page?'h1':'h2';
   const paidPlans=useStripeStatus()?.checkoutEnabled;
   return <div className="pc-access">
     <img src="/practice/notice.webp" alt=""/>
     <div className="pc-body">
-      <h2>{free?'Save with Pro':'Sign in to continue'}{free&&!paidPlans&&<span>Checkout unavailable</span>}</h2>
+      <Heading>{page||(free?'Save with Pro':'Sign in to continue')}{free&&!paidPlans&&<span>Checkout unavailable</span>}</Heading>
       {free?<><ul>
         <li><History/>Save practice history</li>
         <li><ChartNoAxesColumnIncreasing/>Compare across days</li>
         <li><FileText/>Download reports</li>
       </ul>{paidPlans&&<a className="pc-btn" href="/pricing/">View Pro plans</a>}</>:<>
-        <p>{keep?'Use Google in a new tab and return here. Saving requires Pro access.':'Sign in with Google to view your account.'}</p>
+        <p>{keep?'Use Google in a new tab and return here. Saving requires Pro access.':page==='Practice history'?'Sign in with Google to open your saved Pro practice sessions.':'Sign in with Google to view your account.'}</p>
         {auth.state==='retry'?<button className="pc-btn" onClick={()=>void auth.refresh()}>Retry</button>:
           auth.state==='off'?<p>Sign-in is currently unavailable.</p>:
           <a className="pc-btn main" href={keep?practiceLogin:signInPath(location.pathname)}

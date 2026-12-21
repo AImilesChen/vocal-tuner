@@ -50,7 +50,7 @@ function PricingHero({content}: Pick<NativeRouteProps, 'content'>) {
           </p>
           {period==='year' && <span className="price-badge">Save {percent}%</span>}
           <p className="price-caption">
-            {period==='year' ? 'Save '+usd(savings)+' a year' : period ? 'Billed monthly' : 'No account needed'}
+            {period==='year' ? 'Save '+usd(savings)+' a year · Tax included' : period ? 'Billed monthly · Tax included' : 'No account needed'}
           </p>
           <SoundWave name={wave}/>
           <ul>{(period ? proBenefits : freeBenefits).map(label=>
@@ -61,7 +61,8 @@ function PricingHero({content}: Pick<NativeRouteProps, 'content'>) {
             </a></li>}
           </ul>
           <p className="price-compact"><Text value={plan.body}/></p>
-          {period ? <SubscribeButton tier={period==='year'?'review-year':'review'}/> :
+          {period ? <><small className="vt-cycle"><span>Tax included · </span>Auto-renews {period==='year'?'yearly':'monthly'} · Cancel anytime</small>
+            <SubscribeButton tier={period==='year'?'review-year':'review'}/></> :
             <div className="price-actions">
               <a href={content.ctas[0].href}>{content.ctas[0].label}<ArrowRight aria-hidden="true"/></a>
             </div>}
@@ -70,7 +71,7 @@ function PricingHero({content}: Pick<NativeRouteProps, 'content'>) {
     </section>
     </PricingProvider>
     <div className="price-foot">
-      <p>Prices in USD. Pro renews automatically until canceled.</p>
+      <p>USD prices include applicable tax. <a href="/terms/#billing">Subscription terms</a></p>
       <nav aria-label="Pricing sections">
         <a href="#comparison">Compare plans <ArrowDown aria-hidden="true"/></a>
         <a href="#faq">Pricing FAQ <ArrowDown aria-hidden="true"/></a>

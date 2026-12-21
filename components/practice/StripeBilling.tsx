@@ -73,6 +73,20 @@ export function SubscribeButton({tier}:{tier:Tier}){
   </div>;
 }
 
+function RenewalReminder({end,yearly}:{end:number;yearly:boolean}){
+  const stamp=(ms:number)=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const now=Date.now(),renew=end*1000;
+  if(renew<=now+60000)return null;
+  const event=Math.max(renew-3*86400000,now+30000);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vocal Tuner//Renewal//EN','BEGIN:VEVENT',
+    'UID:pro-'+end+'@vocaltuner.net','DTSTAMP:'+stamp(now),'DTSTART:'+stamp(event),
+    'DTEND:'+stamp(Math.min(event+900000,renew)),'SUMMARY:Review Vocal Tuner Pro renewal',
+    'DESCRIPTION:Review '+(yearly?'US$49.90 yearly':'US$7.99 monthly')+' renewal before '+stamp(renew),
+    'URL:https://vocaltuner.net/account/','BEGIN:VALARM','ACTION:DISPLAY',
+    'DESCRIPTION:Review Vocal Tuner renewal','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\\r\\n');
+  return <p><a download="vocal-tuner-renewal.ics" href={'data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}>Add a renewal reminder to your calendar</a></p>;
+}
+
 export function StripeAccountBilling(){
   const active=useStripeStatus();
   const {state,refresh}=useAccount();
@@ -120,6 +134,10 @@ export function StripeAccountBilling(){
       {' · '+(profile.cancel_at_period_end?'Access ends ':'Paid through ')}
       {new Date(profile.paid_until*1000).toLocaleDateString('en-US',{timeZone:'UTC'})} UTC
     </>}</p>}
+    {paid&&!profile.cancel_at_period_end&&<p>Renews automatically at {profile.plan==='review-year'?'US$49.90 per year':'US$7.99 per month'}, tax included. Choose Manage billing to cancel before renewal.</p>}
+    {paid&&profile.paid_until&&!profile.cancel_at_period_end&&<RenewalReminder end={profile.paid_until} yearly={profile.plan==='review-year'}/>}
+    {paid&&profile.cancel_at_period_end&&<p>Renewal is off. You keep access through the date above.</p>}
+    {paid&&<p><a href="/contact/?topic=withdrawal">Withdraw from contract here</a></p>}
     {!paid&&returned&&<p>Waiting for Stripe to confirm your subscription. Your Pro access will appear here after payment is confirmed.</p>}
     <div className="pc-row">
       <button type="button" className="pc-btn" disabled={pending} onClick={()=>void action('refresh')}>Refresh subscription</button>

@@ -39,10 +39,10 @@ export function attemptId(): string {
   return attempt;
 }
 
-/** The site's consent control calls this once the visitor agrees (measurement mode "session"). */
+/** Both aggregate and session reporting require consent. */
 export function allowMeasurement(allowed = true): void {
   const w = win();
-  if (!w || measurementMode !== "session" || w.__shipsiteConsent === allowed) return;
+  if (!w || measurementMode === "none" || w.__shipsiteConsent === allowed) return;
   w.__shipsiteConsent = allowed;
   delete w.__shipsitePricingVisible;
   pending.clear();
@@ -83,8 +83,7 @@ export function automated(nav: any = win()?.navigator): boolean {
 /** Anonymous counts and linking a visit to an order have separate permissions. */
 export function mayReport(): boolean {
   if (measurementMode === "none" || privacySignal()) return false;
-  if (measurementMode === "session") return win()?.__shipsiteConsent === true;
-  return true;
+  return win()?.__shipsiteConsent === true;
 }
 
 function mayLink(): boolean {

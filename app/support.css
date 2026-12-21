@@ -1,0 +1,53 @@
+.vt-info,.vt-consent {width:min(1060px,calc(100% - 2 * var(--inset)));margin:auto;overflow-wrap:anywhere}
+.vt-info {padding:clamp(30px,5vw,64px) 0 72px}
+.vt-info header {border-bottom:1px solid #30404e;padding-bottom:28px;margin-bottom:36px}
+.vt-info h1,.vt-info h2,.vt-dialog h2,.pc-gate .pc-access h1 {font:700 clamp(38px,5vw,56px)/1.04 var(--display);letter-spacing:-.015em;margin:0}
+.vt-info h2,.vt-dialog h2,.pc-gate .pc-access h1 {font-size:clamp(26px,3vw,32px)}
+.vt-info p,.vt-dialog p,.vt-consent p,.vt-support pre {font:400 16px/1.7 Inter,sans-serif;color:var(--muted);margin:12px 0 0}
+.vt-info header p {max-width:66ch;font-size:clamp(16px,2vw,19px);line-height:1.55}
+.vt-info header :is(small,.vt-solid) {display:inline-flex;margin-top:18px}
+.vt-info small {font-size:14px;color:var(--muted);line-height:1.5;gap:.35em}
+.vt-info a,.vt-dialog a,.vt-consent a,.vt-choices,.pc-sandbox a {color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.vt-info .vt-solid,.vt-dialog button,.vt-consent button:not(.vt-choices) {display:inline-flex;align-items:center;justify-content:center;background:var(--surface);color:var(--text);font:600 15px/1.25 Inter,sans-serif;border:1px solid #576d81;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none}
+.vt-info .vt-solid {background:var(--accent);color:var(--on-accent);border-color:transparent}
+.vt-info :is(button,a):hover,.vt-consent button:hover,.vt-dialog button:hover {filter:brightness(1.15);border-color:var(--accent)}
+.vt-columns {display:grid;grid-template-columns:minmax(185px,1fr) minmax(0,2.7fr);gap:clamp(26px,6vw,90px);align-items:start}
+.vt-columns nav {display:grid;border-left:2px solid #2f4357;position:sticky;top:85px;max-height:calc(100dvh - 110px);overflow:auto}
+.vt-columns nav a {color:var(--muted);text-decoration:none;padding:9px 16px;font-size:15px;line-height:1.4}
+.vt-columns nav a:hover {color:var(--accent);background:var(--surface)}
+.vt-columns section {scroll-margin-top:92px;margin-bottom:32px}
+.vt-columns section:target h2 {color:var(--accent)}
+.vt-support {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.vt-support form,.vt-support form label {display:grid;min-width:0;gap:9px;font-size:15px;font-weight:600}
+.vt-support form,.vt-support>section,.vt-dialog {gap:18px;background:var(--surface-alt);border:1px solid #374757;border-radius:18px;padding:clamp(16px,2.5vw,30px)}
+.vt-support form :is(input,textarea,select){display:block;width:100%;min-width:0;font:400 16px/1.5 Inter,sans-serif;border:1px solid #54687a;border-radius:9px;padding:11px;color:var(--text);background:var(--background)}
+.vt-support form p {margin:0;font-size:15px}
+.vt-support pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-bottom:16px}
+.vt-support [role=alert]{color:#ffb395}
+.vt-choices {background:none;border:0;cursor:pointer;font:inherit;min-height:44px;padding:0 4px}
+.vt-info .vt-choices {margin-left:10px}
+.vt-dialog {width:min(460px,93%);color:var(--text);margin:auto;max-height:90dvh}
+.vt-dialog::backdrop {background:#030810cb}
+.vt-dialog label {display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;font-weight:600}
+.vt-dialog input {width:20px;height:20px;accent-color:var(--accent)}
+.vt-dialog p,.vt-consent p {margin:6px 0;font-size:15px;line-height:1.5}
+.vt-consent,.vt-dialog>div,.vt-consent>div {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.vt-dialog>div {margin-top:20px}
+.vt-consent {border-top:1px solid #30404e;padding:18px 0;justify-content:space-between;font-size:14px}
+.vt-consent p {max-width:62ch}
+.vt-saved:not(:empty) {padding:12px;text-align:center;color:var(--accent)}
+.vt-cycle {text-align:center;color:#cedbe6;font-size:13px;margin:auto 0 10px;line-height:1.5}
+.vt-cycle span {display:none}
+.price-card .vt-cycle + :is(.price-actions,.price-status) {margin-top:0}
+.price-foot p a {display:inline;color:var(--accent);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:800px){
+  .vt-columns {grid-template-columns:minmax(0,1fr)}
+  .vt-columns nav {display:none}
+  .vt-info header {margin-bottom:24px;padding-bottom:20px}
+  .vt-info header small {display:block}
+  .vt-info header .vt-choices {margin:8px 0 0;padding:0}
+  .vt-info,.vt-consent {width:calc(100% - 36px)}
+  .vt-info p {font-size:15px}
+  .vt-cycle span {display:inline}
+  .vt-cycle {font-size:12px}
+}

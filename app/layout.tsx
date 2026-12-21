@@ -13,7 +13,7 @@ import "./pricing.css";
 import "./account.css";
 import "./practice.css";
 import "./compare.css";
-import AnalyticsTags from "../components/AnalyticsTags";
+import "./support.css";
 
 export const metadata = {
   title: "Shipsite Generated Site",
@@ -21,5 +21,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <><AnalyticsTags />{children}</>;
+  return children;
 }

@@ -116,8 +116,8 @@
     {
       "path": "/about/",
       "contentKey": "about",
-      "title": "Vocal Tuner: About",
-      "description": "About Vocal Tuner, a practice tool for singers who want to see and compare pitch.",
+      "title": "About Vocal Tuner",
+      "description": "Learn how Vocal Tuner measures pitch, who runs it and where the singing demo comes from.",
       "index": false,
       "canonical": "/about/",
       "navLabel": "About",
@@ -139,13 +139,13 @@
       "copyContractRef": "copy:b7cbc080fc210fb80e6ffd7cc1e48fa7f04b41e94f2ed526511912e320f71646",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "Vocal Tuner: Privacy",
-      "description": "How Vocal Tuner handles microphone audio, account information and support requests.",
+      "title": "Privacy Policy — Vocal Tuner",
+      "description": "Learn what stays on your device, how Google sign-in and Stripe billing work, and how to access or delete Vocal Tuner data.",
       "index": false,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
@@ -167,13 +167,13 @@
       "copyContractRef": "copy:9719e776e20b76e239cbe59819c4d6cffe783ae6fb5908f3ebb7e2c0e7e7590d",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/contact/",
       "contentKey": "contact",
-      "title": "Vocal Tuner: Contact",
-      "description": "Contact Vocal Tuner about a pitch result, a feature, billing or a privacy request.",
+      "title": "Contact Vocal Tuner",
+      "description": "Get help with pitch readings, Pro billing, Vocal Tuner account deletion or a privacy request.",
       "index": false,
       "canonical": "/contact/",
       "navLabel": "Vocal Tuner: Contact",
@@ -194,13 +194,13 @@
       "copyContractRef": "copy:a576d3d66d393024e23d66b65370dbb3f0e747f1e3dfee0c723275082869b364",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/terms/",
       "contentKey": "terms",
-      "title": "Vocal Tuner: Terms",
-      "description": "Read the terms for using Vocal Tuner and its paid practice features.",
+      "title": "Terms of Service — Vocal Tuner",
+      "description": "Terms for free practice, Vocal Tuner Pro pricing, automatic renewal, cancellation, account access and use of saved pitch data.",
       "index": false,
       "canonical": "/terms/",
       "navLabel": "Vocal Tuner: Terms",
@@ -221,13 +221,13 @@
       "copyContractRef": "copy:ce974031863fe22718f13137689a0bd84716bda62c925ee53d2a0834920d7ea6",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/cookies/",
       "contentKey": "cookies",
-      "title": "Vocal Tuner: Cookie Policy",
-      "description": "Read about browser storage and privacy on Vocal Tuner.",
+      "title": "Cookie Policy — Vocal Tuner",
+      "description": "Review essential login cookies and optional analytics storage, change preferences and learn how browser privacy signals work.",
       "index": false,
       "canonical": "/cookies/",
       "navLabel": "Vocal Tuner: Cookie Policy",
@@ -248,13 +248,13 @@
       "copyContractRef": "copy:de52af0149beafd02ce2e1aa37e3225fe639037b4cf540e27e80c433849b0158",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/refund/",
       "contentKey": "refund",
-      "title": "Vocal Tuner: Refunds",
-      "description": "Ask Vocal Tuner about a purchase, a refund or cancelling a subscription.",
+      "title": "Refund Policy — Vocal Tuner",
+      "description": "How to stop Vocal Tuner Pro renewals, contact support about an unused charge and exercise applicable withdrawal rights.",
       "index": false,
       "canonical": "/refund/",
       "navLabel": "Vocal Tuner: Refunds",
@@ -275,7 +275,7 @@
       "copyContractRef": "copy:619618536d9b3dc8889f6eb764997354cd17767ed017e7ab789308007fa77f6c",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-21"
     }
   ],
   "nav": [
@@ -800,7 +800,7 @@
   "publicSalesAllowed": false,
   "runtimePrivacy": {
     "analytics": "aggregate",
-    "requiresConsent": false
+    "requiresConsent": true
   },
   "demandSelectionHash": "1ad21a747a174bb041ccfdc8775f42fa8dcd0432fb7c672ab54869b87122b6ed",
   "assetPlan": [

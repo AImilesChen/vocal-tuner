@@ -1,4 +1,5 @@
 'use client';
+import AnalyticsTags,{CookieButton} from '../AnalyticsTags';
 import {AccountArea, useAccount} from '../AccountArea';
 import { Header, Footer } from '@/components/Layout';
 import { usePathname } from 'next/navigation';
@@ -27,4 +28,22 @@ export function SiteHeader({config,currentPath,route}:Props){
     </div>}
   </>;
 }
-export function SiteFooter({config}:Props){const t=uiStringsFor(config.language);return <Footer smallprint={<>{config.footerNote} {config.contactEmail && <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>} <a href="https://shipsite.ai">{t.credit}</a></>}><div className="footer-grid"><Brand config={config}/>{config.footerGroups?.map(g=><div key={g.title}><strong>{g.title}</strong>{g.links.map(l=><a key={l.href} href={l.href}>{l.label}</a>)}</div>)}</div></Footer>}
+export function SiteFooter({config}:Props){
+  const t=uiStringsFor(config.language);
+  const info=<>
+    {config.footerNote} <a href="/about/#ownership">mileschen</a> · <CookieButton/> ·{' '}
+    {config.contactEmail && <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>}{' '}
+    <a href="https://shipsite.ai">{t.credit}</a>
+  </>;
+  return <>
+    <AnalyticsTags/>
+    <Footer smallprint={info}>
+      <div className="footer-grid"><Brand config={config}/>
+        {config.footerGroups?.map(g=><div key={g.title}>
+          <strong>{g.title}</strong>
+          {g.links.map(l=><a key={l.href} href={l.href}>{l.label}</a>)}
+        </div>)}
+      </div>
+    </Footer>
+  </>;
+}

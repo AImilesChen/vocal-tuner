@@ -20,7 +20,7 @@ export function LibraryPage({config,route}:NativeRouteProps){
       {state==='loading'?<p role="status">Loading…</p>:
         typeof state==='object'&&account?<Account profile={state}/>:
         typeof state==='object'&&state.plan!=='free'?<Library key={state.user.id} owner={state.user.id}/>:
-        <div className="pc-gate"><Access/></div>}
+        <div className="pc-gate"><Access page={account?'My account':'Practice history'}/></div>}
     </main>
     <SiteFooter config={config} route={route}/>
   </>;
@@ -56,6 +56,7 @@ function Account({profile:p}:{profile:Profile}){
       </section>
       <nav aria-label="Account links">
         <a href="/history/"><History/>Practice history<ChevronRight/></a>
+        <a href="/contact/?topic=delete"><Trash2/>Request data deletion<ChevronRight/></a>
         <a href="/privacy/"><ShieldCheck/>Privacy policy<ChevronRight/></a>
         <button type="button" disabled={busy} onClick={()=>void logout()}><LogOut/>{busy?'Signing out…':'Sign out'}<ChevronRight/></button>
       </nav>

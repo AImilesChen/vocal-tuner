@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
+import {stripeSubscriptions} from '../backend/stripe-subscriptions.mjs';
+import {contact} from '../backend/contact.mjs';
 import {practices} from '../backend/practices.mjs';
 import {account,digest,ensureAccountTables} from '../backend/account.mjs';
 import {billing,plan} from '../backend/billing.mjs';
@@ -94,6 +96,35 @@ test('unconfigured sign-in, rate limit and expiry',async t=>{
   assert.equal((await call('google/start')).status,429);
   delete env.GOOGLE_CLIENT_SECRET;
   assert.equal((await call('google/start')).status,409);
+});
+
+test('checkout rejects an unexpected total and prevents additive taxes on the displayed price',async t=>{
+  const {env}=await libraryFixture(t);
+  const origin='https://vocaltuner.net';
+  Object.assign(env,{OAUTH_ORIGIN:origin,SHIPSITE_ENVIRONMENT:'production',
+    STRIPE_SECRET_KEY:'sk_live_fixture',STRIPE_LIVE_ENABLED:'true',STRIPE_PAYMENT_CONFIG:'pmc_fixture',
+    STRIPE_CHECKOUT_ENABLED:'true',STRIPE_MONTHLY_PRICE:'price_month',STRIPE_YEARLY_PRICE:'price_year',
+    STRIPE_PORTAL_CONFIG:'bpc_fixture',STRIPE_WEBHOOK_SECRET:'whsec_fixture',STRIPE_AUTOMATIC_TAX:'true'});
+  const send=()=>stripeSubscriptions(new Request(origin+'/api/pay/checkout',{
+    method:'POST',headers:{Origin:origin,'X-Requested-With':'fetch',Cookie:'shipsite_session='+'F'.repeat(43)},
+    body:JSON.stringify({tier:'review'})
+  }),env,schema,migration('0006_stripe_subscriptions'));
+  let total=899;
+  t.mock.method(globalThis,'fetch',async url=>{
+    const path=new URL(url).pathname;
+    if(path==='/v1/prices/price_month')return Response.json({id:'price_month',active:true,livemode:true,
+      currency:'usd',unit_amount:799,tax_behavior:'exclusive',recurring:{interval:'month',interval_count:1}});
+    if(path==='/v1/customers')return Response.json({id:'cus_mock',livemode:true});
+    if(path==='/v1/subscriptions')return Response.json({data:[]});
+    if(path==='/v1/checkout/sessions')return Response.json({id:'cs_mock',livemode:true,status:'open',
+      currency:'usd',amount_total:total,url:'https://checkout.stripe.com/mock'});
+    throw Error('Unexpected Stripe request');
+  });
+  assert.equal((await (await send()).json()).error,'invalid_price');
+  env.STRIPE_AUTOMATIC_TAX='false';
+  assert.equal((await (await send()).json()).error,'invalid_price');
+  total=799;
+  assert.equal((await (await send()).json()).url,'https://checkout.stripe.com/mock');
 });
 
 async function libraryFixture(t){
@@ -230,4 +261,26 @@ test('ten different reports per month, repeat downloads do not double charge',as
   assert.equal((await plan('A',env)).remaining.exports,0);
   db.exec("UPDATE review_items SET window_start=0 WHERE kind='export'");
   assert.equal((await (await send(11)).json()).remaining,9);
+});
+
+test('support receipts are durable and repeated requests do not create another message',async t=>{
+  const {env,db}=fixture(t);
+  const body={name:'Example',email:'test@example.invalid',topic:'withdrawal',
+    message:'I withdraw from my Pro contract.',request_id:crypto.randomUUID()};
+  const send=async (input,origin=host)=>contact(new Request(host+'/api/_site/contact',{
+    method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(input)
+  }),env);
+  assert.equal((await send(body,'https://elsewhere.invalid')).status,403);
+  assert.equal((await send({...body,name:''})).status,400);
+  const receipt=await (await send(body)).json();
+  assert.match(receipt.id,/^msg_[a-f0-9]{16}$/);
+  assert.ok(Date.parse(receipt.received));
+  assert.deepEqual(await (await send(body)).json(),receipt);
+  const [row]=db.prepare('SELECT * FROM shipsite_contact_messages').all();
+  assert.equal(row.id,receipt.id);
+  assert.equal(JSON.parse(row.payload).topic,'withdrawal');
+  for(const topic of ['delete','privacy','practice','billing'])
+    assert.equal((await send({...body,topic,request_id:crypto.randomUUID()})).status,200);
+  assert.equal((await send({...body,request_id:crypto.randomUUID()})).status,429);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM shipsite_contact_messages').get().n,5);
 });

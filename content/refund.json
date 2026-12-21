@@ -1,25 +1,40 @@
 {
   "title": "Refund Policy — Vocal Tuner",
-  "description": "Refund Policy for Vocal Tuner: data practices, commitments, and how to reach the operator.",
+  "description": "How to stop Vocal Tuner Pro renewals, contact support about an unused charge and exercise applicable withdrawal rights.",
   "h1": "Refund Policy",
-  "heroText": "Free practice is available without payment. You can manage a Pro subscription from My account.",
+  "heroText": "Stopping future renewals and requesting a refund are separate actions. Your statutory consumer rights still apply.",
   "ctas": [],
   "sections": [
     {
-      "id": "refund",
-      "title": "Refund",
-      "body": "Stripe processes Pro subscription payments. Vocal Tuner does not store your card details. Prices and any applicable tax are shown at checkout. A paid subscription is billed in advance and renews until canceled. You can cancel from My account and keep access through the period already paid. Within 14 days of a charge, if you have not used the paid allowance that charge covers, contact us to request a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits your rights under the consumer law of where you live."
+      "id": "cancel",
+      "title": "Stop future charges",
+      "body": "Open [My account](/account/), select Manage billing and confirm cancellation in Stripe before renewal. You keep access for the remainder of the period already paid. Contact support if you cannot open the billing portal."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "id": "refund",
+      "title": "Unused subscriptions",
+      "body": "If you have not used the paid allowance covered by a charge, you can request a full refund within 14 days of that charge. Use [billing support](/contact/?topic=billing) with the subscription email, charge date and amount. Leave out card details. Our voluntary policy generally excludes used periods and used allowances."
+    },
+    {
+      "id": "service",
+      "title": "Service problems",
+      "body": "If a fault on our side prevents you from using a paid feature, you can request a proportionate refund for the affected period. Include the feature and dates. We may ask for information to verify the transaction. We will explain the outcome by email."
+    },
+    {
+      "id": "withdrawal",
+      "title": "Statutory withdrawal",
+      "body": "If local law gives you a right to withdraw, you can send a clear statement to [support@vocaltuner.net](mailto:support@vocaltuner.net) or use the online form. For eligible EU consumers, the usual period for a distance service contract is 14 days from conclusion. If you expressly requested early performance, a proportionate charge may apply where permitted. Our unused allowance condition does not limit statutory rights."
+    },
+    {
+      "id": "submit",
+      "title": "Online withdrawal",
+      "body": "[Withdraw from contract here](/contact/?topic=withdrawal). Enter your name, the contract you wish to withdraw from and your confirmation email. Review the statement, then select Confirm withdrawal. Keep the dated receipt. You can also use the form without a Vocal Tuner login."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Refund Policy",
-    "dateModified": "2026-12-12"
+    "dateModified": "2026-12-21"
   }
 }

@@ -1,8 +1,81 @@
 'use client';
-import {useRef,useState,type FormEvent} from 'react';
+import {useEffect, useRef, useState, type FormEvent} from 'react';
 import type {NativeRouteProps} from './registry';
 import {SiteHeader,SiteFooter} from '@/components/site/SiteChrome';
-import {Section} from '@/components/Layout';
-import {uiStringsFor} from '@/lib/ui-strings';
 import {Text} from './HomePage';
-export function ContactPage({config,route,content}:NativeRouteProps){const t=uiStringsFor(config.language),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),request=useRef({id:'',payload:''});async function send(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;const form=e.currentTarget,data=new FormData(form),payload=JSON.stringify({email:data.get('email'),message:data.get('message')});if(request.current.payload!==payload)request.current={id:crypto.randomUUID(),payload};setBusy(true);setStatus(t.sendingSupport);try{const r=await fetch('/api/_site/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...JSON.parse(payload),request_id:request.current.id})});if(r.ok&&(await r.json()).ok){form.reset();request.current={id:'',payload:''};setStatus(t.supportSent)}else setStatus(r.status===429?t.supportLimited:t.supportFailed)}catch{setStatus(t.supportFailed)}finally{setBusy(false)}}return <><SiteHeader config={config} route={route}/><main id="main" className="support-page"><Section title={content.h1} level={1} lead={content.heroText}><div className="support-grid"><form data-shipsite-contact onSubmit={send}><label>{t.replyEmail}<input type="email" autoComplete="email" name="email" required maxLength={254}/></label><label>{t.supportMessage}<textarea name="message" required maxLength={4000} rows={6}/></label><button className="ss-primary" disabled={busy} aria-busy={busy}>{busy?t.sendingSupport:t.sendSupport}</button><p data-shipsite-status role="status" aria-live="polite">{status}</p></form><div>{content.sections.map(s=><section id={s.id} key={s.id}><h2>{s.title}</h2><p><Text value={s.body}/></p></section>)}{config.contactEmail && <p>Email <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>.</p>}<a href="/#tool">{t.openMonitor}</a></div></div></Section></main><SiteFooter config={config} route={route}/></>}
+
+const topics = {
+  practice:'Practice and technical help', billing:'Billing and subscriptions',
+  privacy:'Privacy and data access', delete:'Request account or data deletion',
+  withdrawal:'Withdraw from contract here'
+};
+
+export function ContactPage({config,route,content}:NativeRouteProps){
+  const [topic,change] = useState('practice');
+  const [busy,setBusy] = useState(false);
+  const [error,fail] = useState('');
+  const [review,show] = useState(false);
+  const [receipt,save] = useState('');
+  const request = useRef({id:'',payload:''});
+  const withdraw = topic==='withdrawal';
+  useEffect(()=>{
+    const param=new URLSearchParams(location.search).get('topic');
+    if(param&&Object.hasOwn(topics,param))change(param);
+  },[]);
+  async function send(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    if(busy)return;
+    fail('');
+    const form=new FormData(e.currentTarget);
+    const email=String(form.get('email')).trim();
+    const name=String(form.get('name')||'').trim();
+    const details=String(form.get('message')||'').trim();
+    if(!details||(withdraw&&!name)){fail('Please complete all required fields.');return}
+    if(withdraw&&!review){show(true);return}
+    const message=withdraw?'I withdraw from my Vocal Tuner Pro contract. Contract details: '+details:details;
+    const payload=JSON.stringify({email,name,topic,message});
+    if(request.current.payload!==payload)request.current={id:crypto.randomUUID(),payload};
+    setBusy(true);
+    try{
+      const response=await fetch('/api/_site/contact',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({email,name,topic,message,request_id:request.current.id})});
+      const result=await response.json();
+      if(response.ok&&result.ok&&result.id&&result.received){
+        save(['Vocal Tuner · '+topics[topic as keyof typeof topics],result.id,result.received,
+          name,email,message,'support@vocaltuner.net'].filter(Boolean).join('\n'));
+      } else if(response.status===429)fail('Too many requests. Please email support or try again later.');
+      else throw Error();
+    }catch{fail('We could not confirm receipt. Please retry or email support@vocaltuner.net.')}
+    finally{setBusy(false)}
+  }
+  return <>
+    <SiteHeader config={config} route={route}/>
+    <main id="main" className="vt-info">
+      <header><h1>{content.h1}</h1><p>{content.heroText}</p></header>
+      <div className="vt-columns vt-support">
+        {receipt?<section role="status">
+          <h2>{withdraw?'Withdrawal received':'Request received'}</h2>
+          <p>Keep this receipt. We will review the request and follow up by email.</p>
+          <pre>{receipt}</pre>
+          <a className="vt-solid" download="vocal-tuner-receipt.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(receipt)}>Download receipt</a>
+        </section>:<form data-shipsite-contact onSubmit={send}>
+          <label>Topic<select value={topic} disabled={busy||review} onChange={e=>{change(e.target.value);fail('')}}>
+            {Object.entries(topics).map(([k,label])=><option key={k} value={k}>{label}</option>)}
+          </select></label>
+          {withdraw&&<label>Full name<input name="name" autoComplete="name" maxLength={120} required readOnly={review||busy}/></label>}
+          <label>{withdraw?'Confirmation email':'Reply email'}<input name="email" type="email" autoComplete="email" maxLength={254} required readOnly={review||busy}/></label>
+          {topic==='delete'&&<p>Specify the account or saved data you want removed. We verify ownership first. To stop renewal, use Manage billing separately.</p>}
+          {withdraw&&<p>Identify your plan and purchase date or provide a receipt reference. No reason is required.</p>}
+          <label>{withdraw?'Contract details':'Message'}<textarea name="message" maxLength={withdraw?1000:4000} rows={4} required readOnly={review||busy}/></label>
+          {review&&<strong>I withdraw from my Vocal Tuner Pro contract identified above.</strong>}
+          <small>We use these details to handle your request. <a href="/privacy/#support">Privacy policy</a></small>
+          <div><button className="vt-solid" disabled={busy}>{busy?'Sending…':review?'Confirm withdrawal':withdraw?'Review withdrawal':'Send request'}</button>
+            {review&&<button className="vt-choices" type="button" disabled={busy} onClick={()=>show(false)}>Edit details</button>}</div>
+          {error&&<p role="alert">{error}</p>}
+        </form>}
+        <aside>{content.sections.map(s=><section key={s.id} id={s.id}><h2>{s.title}</h2><p><Text value={s.body}/></p></section>)}</aside>
+      </div>
+    </main>
+    <SiteFooter config={config} route={route}/>
+  </>;
+}

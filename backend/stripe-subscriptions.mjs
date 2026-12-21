@@ -61,6 +61,8 @@ async function checkout(stripe,env,user,entry,origin,mode){
   const db=env.DB,live=mode==='live';
   const price=await stripe.prices.retrieve(entry.price);
   if(!price.active||!matchesPrice(price,entry,live))return error('invalid_price',503);
+  // Published USD totals include any applicable tax. Never add tax on top.
+  if(live&&env.STRIPE_AUTOMATIC_TAX==='true'&&price.tax_behavior!=='inclusive')return error('invalid_price',503);
   const customer=await customerFor(stripe,db,user,mode);
   const list=await stripe.subscriptions.list({customer,status:'all',limit:100});
   if(list.data.some(sub=>openSubscription.has(sub.status)))return error('subscription_exists',409);
@@ -96,6 +98,7 @@ async function checkout(stripe,env,user,entry,origin,mode){
       subscription_data:{metadata:{app:'vocal_tuner'}}
     },{idempotencyKey:'vocal-tuner-'+mode+'-checkout-'+slot.checkout_id});
   if(session.livemode!==live||session.status!=='open'||!session.url)return error('checkout_unavailable',409);
+  if(live&&(session.currency!=='usd'||session.amount_total!==entry.amount))return error('invalid_price',503);
   const {hostname,protocol}=new URL(session.url);
   if(protocol!=='https:'||hostname!=='checkout.stripe.com')return error('checkout_unavailable',503);
   await db.prepare('UPDATE stripe_customers SET checkout_session=? WHERE account_id=? AND checkout_id=?')

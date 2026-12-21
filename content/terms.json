@@ -1,60 +1,55 @@
 {
   "title": "Terms of Service — Vocal Tuner",
-  "description": "Terms of Service for Vocal Tuner: data practices, commitments, and how to reach the operator.",
+  "description": "Terms for free practice, Vocal Tuner Pro pricing, automatic renewal, cancellation, account access and use of saved pitch data.",
   "h1": "Terms of Service",
-  "heroText": "This page states the terms of service for Vocal Tuner. Practices change only after this page is updated.",
+  "heroText": "These terms cover the free practice tools and paid Vocal Tuner Pro subscriptions.",
   "ctas": [],
   "sections": [
     {
+      "id": "operator",
+      "title": "Service and operator",
+      "body": "Vocal Tuner is provided by mileschen, an individual based in mainland China. Contact [support@vocaltuner.net](mailto:support@vocaltuner.net) about these terms. Use the service only if you can agree to these terms or have any required parent or guardian permission."
+    },
+    {
+      "id": "practice",
+      "title": "Free practice and accounts",
+      "body": "Live tuning, comparing two takes in the same tab and testing your vocal range are free. You need a compatible browser and microphone permission to analyze live singing. Results are estimates for practice. The tools do not diagnose voice conditions. Protect your Google account and sign out on shared devices."
+    },
+    {
+      "id": "pro",
+      "title": "What Pro includes",
+      "body": "Pro lets you save up to 30 two-take sessions per month, store up to 120 traces and export up to 10 distinct comparisons per month. The same limits apply to both plans. [My account](/account/) shows your remaining allowance and reset date. Deleting a session releases storage space only."
+    },
+    {
+      "id": "billing",
+      "title": "Price and automatic renewal",
+      "body": "Pro Monthly costs US$7.99 per month. Pro Yearly costs US$49.90 per year, charged in one payment. These amounts include applicable tax. By confirming your subscription in Stripe Checkout, you authorize payment in advance and automatic charges at the selected interval until canceled. Pro access starts when payment is confirmed. Your bank may apply its own currency conversion fees."
+    },
+    {
+      "id": "cancel",
+      "title": "How to stop renewal",
+      "body": "Before the next payment, go to [My account](/account/), select Manage billing and confirm cancellation in Stripe. Access continues through the paid period. Save your reports before access ends. Signing out or deleting a practice does not cancel the subscription. If you cannot access billing, [contact us](/contact/?topic=billing). See the [refund policy](/refund/) for separate remedies and statutory withdrawal."
+    },
+    {
       "id": "acceptable-use",
-      "title": "Acceptable Use",
-      "body": "Use the site lawfully. Only process files and content you have the right to use, do not use it to infringe anyone else's copyright or other rights, do not try to disrupt, overload or get around how the site works, and do not scrape it at volume with automated tools. Use that breaks these rules may be blocked."
-    },
-    {
-      "id": "warranty-boundary",
-      "title": "Warranty Boundary",
-      "body": "The site is provided “as is”, without warranties of any kind, express or implied, including accuracy of results, fitness for a particular purpose, or uninterrupted availability. Treat results as a starting point and check them before relying on them for anything important."
-    },
-    {
-      "id": "liability",
-      "title": "Liability",
-      "body": "To the extent the law allows, the operator is not liable for any indirect, incidental or consequential loss arising from using or being unable to use the site, including loss of data or files. Keep a copy of your original files."
+      "title": "Your work and acceptable use",
+      "body": "You retain rights to the material you provide. You allow us to process it to deliver the features you request. Use only content you have permission to use. Do not disrupt the service, bypass limits or infringe others’ rights. You can use your results for personal or commercial purposes. The site design, software and artwork belong to the operator or its licensors."
     },
     {
       "id": "termination",
-      "title": "Termination",
-      "body": "You can stop using the site at any time. The operator may suspend or end access for use that breaks these terms, and may change or close the site or any feature of it; what happens to the remaining period of a paid plan is set out in the refund policy."
+      "title": "Access and service changes",
+      "body": "We may restrict access to address abuse, nonpayment or a material breach. Contact us if you believe access was restricted in error. If a paid feature becomes unavailable, tell us which feature and when so we can investigate and assess any remedy due for the affected period."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
-    },
-    {
-      "id": "terms",
-      "title": "Terms",
-      "body": "By using Vocal Tuner you agree to these terms. If you do not agree, please stop using the site. The basic tool is free to use; use beyond the free allowance needs an account, and the price, renewal, cancellation and refund of a paid plan are as stated on the pricing page and in the refund policy."
-    },
-    {
-      "id": "your-content",
-      "title": "Your Content",
-      "body": "Files, text and settings you provide stay yours. The site uses them only to do the processing you asked for, and processing that runs in your browser does not send your content to the operator. You are responsible for the content you provide and for how you use the results."
-    },
-    {
-      "id": "intellectual-property",
-      "title": "Intellectual Property",
-      "body": "The site's text, design, code and images belong to the operator of Vocal Tuner or its licensors. You may use the results you create with the site's tools for personal or commercial purposes; you may not copy or resell the site itself without permission."
-    },
-    {
-      "id": "changes-to-these-terms",
-      "title": "Changes To These Terms",
-      "body": "These terms may change as the site changes. The updated terms are published on this page and apply from then on; continuing to use the site after an update means you accept them."
+      "id": "rights",
+      "title": "Consumer protections",
+      "body": "These terms do not limit mandatory consumer rights, remedies for a faulty service or liability that cannot lawfully be excluded. Read the [privacy policy](/privacy/) to learn how we handle personal information."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Terms of Service",
-    "dateModified": "2026-12-12"
+    "dateModified": "2026-12-21"
   }
 }

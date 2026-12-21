@@ -1,11 +1,11 @@
 {
-  "title": "Vocal Tuner: About",
-  "description": "About Vocal Tuner, a practice tool for singers who want to see and compare pitch.",
+  "title": "About Vocal Tuner",
+  "description": "Learn how Vocal Tuner measures pitch, who runs it and where the singing demo comes from.",
   "h1": "About Vocal Tuner",
-  "heroText": "Vocal Tuner helps singers explore their pitch and compare a phrase across practice takes.",
+  "heroText": "See the notes you sing, hear a reference tone and compare the same phrase across two takes.",
   "ctas": [
     {
-      "label": "Try the vocal tuner",
+      "label": "Open tuner",
       "href": "/",
       "primary": true
     }
@@ -14,40 +14,28 @@
     {
       "id": "how-it-works",
       "title": "How it works",
-      "body": "The free tool reads live microphone audio on your device and shows the note, octave and signed cents, a measure of pitch distance. It can play a reference tone and overlay two stopped phrase traces by elapsed time without stretching either take.",
-      "items": [
-        {
-          "title": "Using a microphone",
-          "body": "Your browser needs microphone permission, a compatible device and a secure connection."
-        },
-        {
-          "title": "Reading a phrase",
-          "body": "A line above a target note can indicate singing sharp; vibrato is the natural variation around a pitch. Background noise can make a reading harder to interpret."
-        }
-      ]
+      "body": "Allow microphone access and sing one comfortable note. Your browser measures its frequency and displays the nearest note, octave and distance in cents. With a target note selected, the graph shows where you sing sharp or flat. The microphone audio stays on your device."
     },
     {
       "id": "scope",
-      "title": "What it leaves out",
-      "body": "The tool shows pitch for practice; it does not alter or correct your singing."
+      "title": "Reading the results",
+      "body": "The tuner measures pitch without changing your voice. Background noise, chords and vibrato can affect readings. Try a quiet room and headphones. The [vocal range test](/vocal-range-test/) estimates notes you can sing comfortably. Stop if you feel any strain."
     },
     {
       "id": "ownership",
-      "title": "Who runs it",
-      "body": "Vocal Tuner is an independent site run by its owner. Send a message through the [contact form](/contact/) with questions or feedback. The example is an excerpt from [VocalSet: A Singing Voice Dataset](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+      "title": "Who runs Vocal Tuner",
+      "body": "mileschen operates Vocal Tuner independently as an individual based in mainland China. For help with the tools, your subscription or your data, [contact support](/contact/) or email [support@vocaltuner.net](mailto:support@vocaltuner.net)."
+    },
+    {
+      "id": "credits",
+      "title": "Demo recording",
+      "body": "The demo uses an excerpt from [VocalSet: A Singing Voice Dataset](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Article",
-        "headline": "About Vocal Tuner",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Vocal Tuner"
-        }
-      }
-    ]
+    "@type": "AboutPage",
+    "name": "About Vocal Tuner",
+    "dateModified": "2026-12-21"
   }
 }

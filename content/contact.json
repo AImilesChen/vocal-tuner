@@ -1,28 +1,30 @@
 {
-  "title": "Vocal Tuner: Contact",
-  "description": "Contact Vocal Tuner about a pitch result, a feature, billing or a privacy request.",
-  "h1": "Contact",
-  "heroText": "Use the form on this page to send Vocal Tuner a message.",
+  "title": "Contact Vocal Tuner",
+  "description": "Get help with pitch readings, Pro billing, Vocal Tuner account deletion or a privacy request.",
+  "h1": "Contact Vocal Tuner",
+  "heroText": "Choose a topic and a reply address. You can contact us without signing in.",
   "ctas": [],
   "sections": [
     {
       "id": "practice",
-      "title": "Results and features",
-      "body": "For a result that looks wrong, include what you sang or played, the result shown and what you expected. For a feature request, describe the practice task you want to complete."
+      "title": "Pitch or range readings",
+      "body": "Tell us your device, browser, the note you sang and what appeared. Please leave out audio files, passwords and card details."
     },
     {
       "id": "account",
-      "title": "Billing and privacy",
-      "body": "For a billing question, include your plan and enough detail to identify the transaction, but never send card details. For a privacy or deletion request, describe the information involved; see the [privacy policy](/privacy/)."
+      "title": "Manage your plan",
+      "body": "To stop renewal, open [My account](/account/) and choose Manage billing. If you cannot sign in, choose Billing and include the plan and charge date."
     },
     {
       "id": "scope",
-      "title": "What we cannot help with",
-      "body": "The site cannot provide medical advice or diagnose a voice condition. You can review [plan details](/pricing/) before sending a plan question."
+      "title": "Contact the operator",
+      "body": "mileschen runs Vocal Tuner as an individual based in mainland China. You can also email [support@vocaltuner.net](mailto:support@vocaltuner.net)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage"
+    "@type": "ContactPage",
+    "name": "Contact Vocal Tuner",
+    "dateModified": "2026-12-21"
   }
 }

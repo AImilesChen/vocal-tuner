@@ -1,46 +1,117 @@
 "use client";
 
-import { useEffect } from "react";
-import siteConfig from "../lib/site-config.json";
+import {useEffect, useRef, useState} from "react";
+import {allowMeasurement, privacySignal} from "@/lib/shipsite-events";
+import config from "@/lib/site-config.json";
 
-type Tags = { ga4?: string; gtm?: string; clarity?: string; cloudflare?: string; plausible?: { src?: string; domain?: string } };
-type Clarity = ((...args: unknown[]) => void) & { q?: IArguments[] };
-type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; clarity?: Clarity };
+const key = 'vt-privacy-1';
+const lifetime = 180 * 86400000;
+const off = {counts:false, google:false};
+type Choice = typeof off;
+const id = config.analyticsTags.ga4;
 let installed = false;
+function read(): Choice | undefined {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || 'null');
+    if (typeof value?.counts === 'boolean' && typeof value.google === 'boolean' &&
+        Number.isFinite(value.until) && Date.now() < value.until && value.until <= Date.now()+lifetime)
+      return {counts:value.counts, google:value.google};
+    if (value) localStorage.removeItem(key);
+  } catch { /* Optional storage can be unavailable. */ }
+}
+
+function clearCookies(google: boolean) {
+  try {
+    for (const pair of document.cookie.split(';')) {
+      const name = pair.trim().split('=')[0];
+      if (!/^(_clck|_clsk)$/.test(name) && !(google && /^_ga(_[\w-]+)?$/.test(name))) continue;
+      for (const domain of ['', '; Domain='+location.hostname])
+        document.cookie = name+'=; Max-Age=0; Path=/; SameSite=Lax'+domain;
+    }
+  } catch { /* Cookies blocked */ }
+}
+
+function apply(choice: Choice) {
+  const publicPage = /^\/(?:pricing\/?|vocal-range-test\/?|about\/?)?$/.test(location.pathname)
+    && !location.search && !location.hash && !privacySignal();
+  const google = publicPage && choice.google && process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
+  const w = window as Window & {dataLayer?:unknown[], gtag?:(...args:unknown[])=>void};
+  Reflect.set(w,'ga-disable-'+id,!google);
+  clearCookies(!choice.google || privacySignal());
+  if (google && !installed) {
+    installed = true;
+    const layer = (w.dataLayer = w.dataLayer || []);
+    w.gtag = function () { layer.push(arguments); };
+    w.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    w.gtag('js', new Date());
+    w.gtag('config',id,{cookie_expires:lifetime/1000, cookie_update:false,
+      allow_google_signals:false, allow_ad_personalization_signals:false,
+      page_location:location.origin+location.pathname, page_referrer:''});
+    const tag = document.createElement('script');
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
+    tag.async = true;
+    document.head.append(tag);
+  }
+  allowMeasurement(publicPage && choice.counts);
+}
+
+export function CookieButton() {
+  return <button type="button" className="vt-choices" onClick={()=>window.dispatchEvent(new Event('vt-choices'))}>Cookie settings</button>;
+}
 
 export default function AnalyticsTags() {
-  useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production" || installed) return;
-    const tags = (siteConfig as { analyticsTags?: Tags }).analyticsTags;
-    if (!tags) return;
-    installed = true;
-    const w: AnalyticsWindow = window;
-    const append = (src: string, attrs: Record<string, string> = {}) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = true;
-      for (const [name, value] of Object.entries(attrs)) script.setAttribute(name, value);
-      document.head.append(script);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [draft,setDraft] = useState(off);
+  const [locked,lock] = useState(false);
+  const [notice,notify] = useState('');
+  const [ask,prompt] = useState(false);
+  useEffect(()=>{
+    function sync() {
+      const signal = privacySignal(), saved = read();
+      const current = signal ? off : saved || off;
+      setDraft(current);
+      lock(signal);
+      prompt(!signal && !saved);
+      apply(current);
+    }
+    function open(){sync(); dialog.current?.showModal()}
+    function changed(e:StorageEvent){if(!e.key || e.key===key)sync()}
+    sync();
+    window.addEventListener('storage',changed);
+    window.addEventListener('pageshow',sync);
+    window.addEventListener('vt-choices',open);
+    return ()=>{
+      window.removeEventListener('storage',changed);
+      window.removeEventListener('pageshow',sync);
+      window.removeEventListener('vt-choices',open);
     };
-    if (tags.ga4) {
-      const layer = (w.dataLayer = w.dataLayer || []);
-      w.gtag = function () { layer.push(arguments); };
-      w.gtag("js", new Date());
-      w.gtag("config", tags.ga4);
-      append(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tags.ga4)}`);
-    }
-    if (tags.clarity) {
-      const clarity: Clarity = function () { (clarity.q = clarity.q || []).push(arguments); };
-      w.clarity = w.clarity || clarity;
-      append(`https://www.clarity.ms/tag/${encodeURIComponent(tags.clarity)}`);
-    }
-    if (tags.gtm) {
-      w.dataLayer = w.dataLayer || [];
-      w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-      append(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tags.gtm)}`);
-    }
-    if (tags.cloudflare) append("https://static.cloudflareinsights.com/beacon.min.js", { "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }) });
-    if (tags.plausible?.src && tags.plausible.domain) append(tags.plausible.src, { "data-domain": tags.plausible.domain });
-  }, []);
-  return null;
+  },[]);
+  function save(value:Choice) {
+    const choice = privacySignal() ? off : value;
+    try {
+      localStorage.setItem(key,JSON.stringify({...choice,until:Date.now()+lifetime}));
+      notify('Cookie choices saved.');
+    } catch { notify('Your browser blocked storage. Choices apply on this page only.'); }
+    apply(choice);
+    prompt(false);
+    dialog.current?.close();
+  }
+  return <>
+    {ask && <aside className="vt-consent" aria-label="Optional cookies">
+      <p>Optional analytics help us improve the tuner. They stay off until you choose. <a href="/cookies/">Details</a></p>
+      <div><button onClick={()=>save(off)}>Reject all</button><button onClick={()=>save({counts:true,google:true})}>Accept all</button><CookieButton/></div>
+    </aside>}
+    <div className="vt-saved" role="status">{notice}</div>
+    <dialog ref={dialog} className="vt-dialog" aria-labelledby="vt-cookie-title">
+      <h2 id="vt-cookie-title">Cookie settings</h2>
+      <p>Essential storage keeps you signed in and remembers these choices for 180 days. You can practice with both options off.</p>
+      {locked && <p>Your browser’s privacy signal keeps optional analytics off.</p>}
+      <label><input type="checkbox" disabled={locked} checked={draft.counts} onChange={e=>setDraft({...draft,counts:e.target.checked})}/>Site usage counts</label>
+      <p>Count page views and tool actions without a visitor ID.</p>
+      <label><input type="checkbox" disabled={locked} checked={draft.google} onChange={e=>setDraft({...draft,google:e.target.checked})}/>Google Analytics</label>
+      <p>Allow Google to measure visits using cookies. <a href="/cookies/">Cookie policy</a></p>
+      <div><button onClick={()=>save(off)}>Reject all</button><button onClick={()=>save(draft)}>Save choices</button>
+      <button onClick={()=>dialog.current?.close()}>Close</button></div>
+    </dialog>
+  </>;
 }

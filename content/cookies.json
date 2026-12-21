@@ -1,25 +1,40 @@
 {
   "title": "Cookie Policy — Vocal Tuner",
-  "description": "Cookie Policy for Vocal Tuner: data practices, commitments, and how to reach the operator.",
+  "description": "Review essential login cookies and optional analytics storage, change preferences and learn how browser privacy signals work.",
   "h1": "Cookie Policy",
-  "heroText": "This page states the cookie policy for Vocal Tuner. Practices change only after this page is updated.",
+  "heroText": "The free tools work with optional analytics turned off. Choose which measurements to allow on this browser.",
   "ctas": [],
   "sections": [
     {
-      "id": "cookies",
-      "title": "Cookies",
-      "body": "If you sign in, we use essential cookies to verify the Google sign-in request (10 minutes) and keep you signed in (up to 30 days). Sign out to end the session. You can use the tuner and range test without an account. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "id": "necessary",
+      "title": "Essential cookies",
+      "body": "Starting Google sign-in sets vocal_oauth for up to 10 minutes to verify your return. A successful login sets shipsite_session for up to 30 days. Signing out ends that session. Blocking these cookies can prevent sign-in."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "id": "preferences",
+      "title": "Your choice",
+      "body": "After you choose, local storage saves vt-privacy-1 with your selections and an expiry of 180 days. We check the expiry on return. You can clear site data or reopen Cookie settings in the footer. Do Not Track and Global Privacy Control keep optional measurements off when detected."
+    },
+    {
+      "id": "optional",
+      "title": "Optional measurements",
+      "body": "Site usage counts report page views and tool actions to Vocal Tuner without a visitor cookie. Separately, Google Analytics can use _ga and _ga_* cookies for up to 180 days to measure visits and usage. Google may receive browser and device information, network address and page path. We disable advertising signals and exclude account, history and contact pages."
+    },
+    {
+      "id": "change",
+      "title": "Changing your mind",
+      "body": "Reject all to stop optional measurement and clear our accessible analytics cookies. You can switch either option back on later. These settings apply to this browser. Repeat your choices on another device."
+    },
+    {
+      "id": "providers",
+      "title": "Other sites",
+      "body": "Google and Stripe manage storage on their own sign-in and checkout pages. See [Google’s privacy policy](https://policies.google.com/privacy), [Stripe’s privacy policy](https://stripe.com/privacy) and our [privacy policy](/privacy/) for more details."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Cookie Policy",
-    "dateModified": "2026-12-12"
+    "dateModified": "2026-12-21"
   }
 }

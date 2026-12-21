@@ -1,45 +1,65 @@
 {
   "title": "Privacy Policy — Vocal Tuner",
-  "description": "Privacy Policy for Vocal Tuner: data practices, commitments, and how to reach the operator.",
+  "description": "Learn what stays on your device, how Google sign-in and Stripe billing work, and how to access or delete Vocal Tuner data.",
   "h1": "Privacy Policy",
-  "heroText": "This page states the privacy policy for Vocal Tuner. Practices change only after this page is updated.",
+  "heroText": "Your microphone audio stays on your device. Saving a practice sends pitch data to your account only when you choose Save.",
   "ctas": [],
   "sections": [
     {
-      "id": "data-categories",
-      "title": "Data Categories",
-      "body": "Microphone audio is processed in your browser. Signing in does not upload audio or pitch traces. When you choose Save practice with Pro access, we store the practice name, date, target notes, durations and both pitch traces with your account. No audio is uploaded. Google sign-in is optional. We use your verified email address and Google account identifier to create your account and check your plan. We use a short-lived request counter based on a hash of your network address to limit sign-in attempts. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "id": "controller",
+      "title": "Who handles your data",
+      "body": "mileschen, an individual operator based in mainland China, is responsible for personal data processed by Vocal Tuner. Reach the operator at [support@vocaltuner.net](mailto:support@vocaltuner.net) or use our [privacy request form](/contact/?topic=privacy)."
     },
     {
-      "id": "processors",
-      "title": "Processors",
-      "body": "Google authenticates your account. Cloudflare hosts the site and stores account, session and saved practice records. Stripe processes payments and may collect billing information. Vocal Tuner stores Stripe customer and subscription references and payment status with your account. We do not store card details."
+      "id": "practice",
+      "title": "Audio and saved practice",
+      "body": "The tuner and range test analyze sound in the browser. You can revoke microphone access in browser settings. Unsaved traces are temporary. Pro saves include your account reference, practice title, dates, timing, notes and pitch measurements so you can reopen and compare takes. Reports are made on your device. We record report usage to enforce plan limits."
+    },
+    {
+      "id": "account",
+      "title": "Sign-in and subscriptions",
+      "body": "Google provides your account identifier and email to sign you in. We store account and session records to authenticate you and link your plan. Stripe collects payment details on its pages. We keep customer and subscription references, payment events, plan status and access dates for billing, disputes and service delivery. We do not store full card numbers."
+    },
+    {
+      "id": "support",
+      "title": "Support and security",
+      "body": "We use your reply address, message, request reference, time and details you provide to resolve requests. A withdrawal also records your name and contract reference. Cloudflare hosts the site, database and support inbox. Network requests can include IP address, browser, time and requested path. We use security logs and temporary rate limits to prevent abuse."
+    },
+    {
+      "id": "basis",
+      "title": "Why we process data",
+      "body": "We use account, practice and billing data to provide the service you request. Where applicable, we rely on performance of a contract for these functions, legal obligations for tax and consumer records, and legitimate interests for security, support and dispute resolution. We ask for consent for optional analytics. Declining has no effect on your plan."
+    },
+    {
+      "id": "analytics",
+      "title": "Optional analytics",
+      "body": "You can separately allow site usage counts and Google Analytics. We exclude account, history and contact pages. We do not run session replay. You can change your choice in Cookie settings at any time. Withdrawal applies going forward. See the [cookie policy](/cookies/) for storage details."
+    },
+    {
+      "id": "transfers",
+      "title": "Where processing happens",
+      "body": "The operator may access information in mainland China. Cloudflare, Google and Stripe may process information in the United States and other countries with different privacy laws. Where transfer rules apply, safeguards may include an adequacy decision or contractual protections. Contact us for details of the safeguards applicable to your information."
     },
     {
       "id": "retention",
-      "title": "Retention",
-      "body": "Unsaved traces stay in this tab until cleared, closed or reloaded. Practice history stays in your account until deleted. Deleting a practice removes its pitch data and frees storage. We retain the record ID and usage period to enforce limits and prevent duplicate saves. PDF reports are created in your browser. We store a usage receipt for each exported comparison, not the PDF or audio. Contact us for deletion if you no longer have access. Sign-in requests expire after 10 minutes. Sessions last up to 30 days and can be ended by signing out. Expired records are cleared during subsequent sign-ins. We keep your account identifier and email until your account is deleted. Contact us to request deletion."
+      "title": "How long we keep data",
+      "body": "Account and practice records can remain after cancellation. Delete individual saves in [History](/history/) while you have access or [request deletion](/contact/?topic=delete) at any time. We keep support records as needed to resolve the issue and related claims. Usage, security, billing and transaction records may remain as needed for fraud prevention, accounting, tax obligations or disputes. Deleting a save does not reverse usage already counted."
     },
     {
-      "id": "rights-contact",
-      "title": "Rights/Contact",
-      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
+      "id": "rights",
+      "title": "Your choices and rights",
+      "body": "Depending on your location, you can request access, correction, deletion, a portable copy or limits on processing, object to processing or complain to a data protection authority. Use the sign-in email when possible. We may verify ownership before releasing or deleting data. You can make a request even if Pro has ended."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
-    },
-    {
-      "id": "your-files",
-      "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "id": "children",
+      "title": "Younger singers",
+      "body": "Children should practice with a parent or guardian. If you believe a child has supplied personal data without required permission, contact us so we can review and remove it as appropriate."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Privacy Policy",
-    "dateModified": "2026-12-12"
+    "dateModified": "2026-12-21"
   }
 }
