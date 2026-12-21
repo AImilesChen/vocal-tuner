@@ -4,6 +4,11 @@ compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
+[[rules]]
+type = "Text"
+globs = ["**/0004_auth_ready.sql"]
+fallthrough = true
+
 [assets]
 directory = "dist"
 binding = "ASSETS"
@@ -39,6 +44,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
+OAUTH_ORIGIN = "https://vocal-tuner-preview.chenminjian08.workers.dev"
 NEXT_PUBLIC_SITE_URL = "https://prj-6269dfc2-609-vocal-tuner.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 
@@ -59,6 +65,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
+OAUTH_ORIGIN = "https://vocaltuner.net"
 NEXT_PUBLIC_SITE_URL = "https://vocaltuner.net"
 SHIPSITE_ENVIRONMENT = "production"
 

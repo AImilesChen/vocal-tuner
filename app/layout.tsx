@@ -10,6 +10,7 @@ import "./globals.css";
 import "./tuner.css";
 import "./range.css";
 import "./pricing.css";
+import "./account.css";
 import AnalyticsTags from "../components/AnalyticsTags";
 
 export const metadata = {

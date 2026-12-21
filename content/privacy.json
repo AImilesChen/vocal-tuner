@@ -8,17 +8,17 @@
     {
       "id": "data-categories",
       "title": "Data Categories",
-      "body": "This site processes the following categories of data: What a visitor gives the tool (files, text, settings) (source: the visitor; purpose: to do the job the visitor asked for; retention: only for the request; not kept after it unless the visitor saves it; processor: the visitor's own browser; legal basis: contract); Account email (source: the visitor, at sign-in; purpose: sign-in, purchases and the receipts and notices that go with them; retention: while the account is open, then deleted on request; processor: the site's sign-in provider; legal basis: contract); Payment details (source: the visitor, at checkout; purpose: to take payment; retention: held by the payment provider, never by this site; processor: the hosted payment provider; legal basis: contract). No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "body": "Microphone audio is processed in your browser. Signing in does not upload audio or pitch traces. Google sign-in is optional. We use your verified email address and Google account identifier to create your account and check your plan. We use a short-lived request counter based on a hash of your network address to limit sign-in attempts. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
       "id": "processors",
       "title": "Processors",
-      "body": "Who processes this data: the visitor's own browser handles What a visitor gives the tool (files, text, settings); the site's sign-in provider handles Account email; the hosted payment provider handles Payment details. No other party receives it."
+      "body": "Google authenticates your account. Cloudflare hosts the site and stores account and session records. We do not collect payment details. Subscriptions are not open."
     },
     {
       "id": "retention",
       "title": "Retention",
-      "body": "How long each kind of data is kept: What a visitor gives the tool (files, text, settings): only for the request; not kept after it unless the visitor saves it; Account email: while the account is open, then deleted on request; Payment details: held by the payment provider, never by this site. When that period ends, the data is deleted."
+      "body": "Practice traces stay in the current tab until cleared or the page is closed or reloaded. Sign-in requests expire after 10 minutes. Sessions last up to 30 days and can be ended by signing out. Expired records are cleared during subsequent sign-ins. We keep your account identifier and email until your account is deleted. Contact us to request deletion."
     },
     {
       "id": "rights-contact",

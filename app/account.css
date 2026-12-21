@@ -1,0 +1,52 @@
+.ss-header .vt-account {
+  --ink:#edf7fc;--panel:#131e29;--stroke:#3c5265;--mint:#70f5cd;
+  position:relative;flex:none;display:flex;align-items:center;
+  font:500 15px/1.4 Inter,Arial,sans-serif;letter-spacing:normal;
+}
+.ss-header .vt-account.pending{width:186px;height:42px}
+.ss-header .vt-account :is(a.vt-google,button) {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  border-radius:24px;padding:0 16px;min-height:42px;
+  font:500 14px/1.35 Inter,Arial,sans-serif;cursor:pointer;
+  text-decoration:none;white-space:nowrap;letter-spacing:.01em;
+  border:1px solid var(--stroke);color:var(--ink);background:var(--panel)
+}
+.ss-header .vt-account a.vt-google {
+  color:#1f1f1f;background:#fff;border-color:#747775;gap:12px;
+  font-family:Roboto,Arial,sans-serif
+}
+.tuner-site .ss-header .vt-account a.vt-google {background:#131b25;color:#f2f2f2;border-color:#758699}
+.ss-header .vt-account :is(a.vt-google,button):hover {
+  border-color:#408a80;background:#eaf2fc;color:#1f1f1f;text-decoration:none
+}
+.tuner-site .ss-header .vt-account :is(a.vt-google,button):hover {background:#213140;color:white;border-color:var(--mint);text-decoration:none}
+.ss-header .vt-account :is(a,button):focus-visible {outline:3px solid #399eda;outline-offset:3px}
+.ss-header .vt-account :is(a,button) svg {flex:none}
+.ss-header .vt-profile {
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  white-space:normal;overflow-wrap:anywhere;color:var(--ink);
+  padding:18px;background:var(--panel);border:1px solid var(--stroke);border-radius:16px;
+}
+.ss-header-nav .vt-profile {
+  position:absolute;top:calc(100% + 10px);right:0;width:300px;max-height:calc(100svh - 88px);overflow:auto;
+  box-shadow:0 16px 36px #0004;
+}
+.ss-header-nav .vt-account[data-open=false] .vt-profile,.ss-header .ss-header-drawer .vt-account button.vt-account-toggle {display:none}
+.ss-header .vt-profile strong {max-width:100%;font-weight:550}
+.ss-header .vt-plan {padding:3px 10px;border-radius:24px;background:#70f5cd18;color:var(--mint);font-size:13px;font-weight:650}
+.ss-header .vt-profile button {border-radius:9px;width:100%;min-height:44px;margin-top:6px}
+.ss-header .vt-account button:disabled {opacity:.6;cursor:wait}
+.ss-header .ss-header-drawer {gap:6px;padding:14px;border-radius:16px}
+.ss-header .ss-header-drawer > a {min-height:44px;padding:0 6px;font-size:16px}
+.ss-header-drawer .vt-account {width:100%;padding-top:14px;border-top:1px solid #8595a966;margin-top:4px}
+.ss-header .ss-header-drawer .vt-account a.vt-google {width:100%;min-height:46px}
+.ss-header-drawer .vt-profile {width:100%;padding:14px}
+.tuner-site .ss-header-drawer .vt-profile {border:none;padding:2px 6px}
+.vt-notice {
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;
+  display:flex;align-items:center;gap:10px;justify-content:space-between;
+  width:max-content;max-width:calc(100vw - 28px);padding:8px 8px 8px 18px;
+  font:500 15px/1.5 Inter,Arial,sans-serif;color:#f4fafd;background:#182b38;
+  border:1px solid #567182;border-radius:14px;box-shadow:0 8px 24px #0003
+}
+.vt-notice button {cursor:pointer;min-width:44px;min-height:44px;border:0;background:none;font-size:22px;color:inherit}

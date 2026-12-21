@@ -51,6 +51,7 @@ export function Monitor({t,title}:{t:UiStrings;title:string}){
     {Object.keys(targets).map(n=><option key={n} value={n}>{n}</option>)}</>;
 
   return <section id="tool" className="monitor" aria-label={t.monitor} data-tool="phrase-monitor"
+    data-keep-practice={Boolean(entries.length||m.undo||active||ready||loading||target!=='nearest')}
     data-capability="phrase-monitor" data-operation="phrase-monitor"
     data-task-reason={m.error==='noDevice'?'no_device':m.error||undefined}
     data-state={mode==='live'?'working':results?'success':mode==='error'?'error':'idle'}>

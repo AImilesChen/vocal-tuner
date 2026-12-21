@@ -1,6 +1,7 @@
 import {events, recentResults} from "./backend/events.mjs";
 import {contact} from "./backend/contact.mjs";
 import {account} from "./backend/account.mjs";
+import authSchema from "./migrations/0004_auth_ready.sql";
 import {billing, plan} from "./backend/billing.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -178,7 +179,7 @@ export default {
     if (path === "/api/_site/contact") response = await contact(request, env);
     else if (path === "/api/_site/recent-results") response = await recentResults(request, env);
     else if (path === "/api/_site/events") response = await events(request, env);
-    else if (path.startsWith("/api/auth/")) response = await account(request, env, plan);
+    else if (path.startsWith("/api/auth/")) response = await account(request, env, plan, authSchema);
     else if (path.startsWith("/api/pay/") || path === "/api/review/access") response = await billing(request, env);
     response ??= path.startsWith("/api/")
       ? Response.json({ error: "not_found" }, { status: 404, headers: { "Cache-Control": "no-store" } })
@@ -200,7 +201,8 @@ export default {
     headers.set("X-Content-Type-Options", "nosniff");
     if (!preview) headers.set("X-Frame-Options", "DENY");
     else headers.delete("X-Frame-Options");
-    headers.set("Referrer-Policy", referrerPolicyFor(request.url));
+    headers.set("Referrer-Policy", path.startsWith("/api/auth/") ? "no-referrer" : referrerPolicyFor(request.url));
+    if (preview || path.startsWith("/api/")) headers.set("X-Robots-Tag", "noindex, nofollow");
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
     const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";

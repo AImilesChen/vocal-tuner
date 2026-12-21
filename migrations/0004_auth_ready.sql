@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, google_sub TEXT NOT NULL UNIQUE, email TEXT NOT NULL, name TEXT, picture TEXT);
+CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK(kind IN ('session','buyer')), expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account_id);
+CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
+CREATE TABLE IF NOT EXISTS oauth_states (digest TEXT PRIMARY KEY, browser_digest TEXT NOT NULL, verifier TEXT NOT NULL, next TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS oauth_expiry ON oauth_states(expires);
+CREATE TABLE IF NOT EXISTS plans (account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, customer TEXT NOT NULL UNIQUE, subscription TEXT NOT NULL UNIQUE, tier TEXT NOT NULL, anchor INTEGER NOT NULL, paid_until INTEGER NOT NULL, status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS review_items (account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, id TEXT NOT NULL, kind TEXT NOT NULL, window_start INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(account_id,id));
+CREATE INDEX IF NOT EXISTS review_window ON review_items(account_id,window_start,kind);
+CREATE TABLE IF NOT EXISTS rate_windows (scope TEXT NOT NULL, key_hash TEXT NOT NULL, bucket INTEGER NOT NULL, count INTEGER NOT NULL, expires INTEGER NOT NULL, PRIMARY KEY(scope,key_hash,bucket));
+CREATE INDEX IF NOT EXISTS rate_expiry ON rate_windows(expires);
