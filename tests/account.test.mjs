@@ -183,3 +183,51 @@ test('30 saves each month and 60 stored pairs are independent limits',async t=>{
   assert.equal((await save()).status,201);
   assert.equal((await plan('A',env)).remaining.trace_slots,0);
 });
+
+test('PDF receipts require two owned days and the same fixed note',async t=>{
+  const {db,api,env,sample}=await libraryFixture(t);
+  const a=sample(),b=sample();
+  for(const record of [a,b]){
+    record.takes[1].target='nearest';
+    assert.equal((await api('POST','',record)).status,201);
+  }
+  const pair=[{id:a.id,take:0},{id:b.id,take:0}];
+  const send=(data,id='A')=>api('POST','/export',{pair,zone:'UTC',...data},id);
+  assert.equal((await send({},'')).status,401);
+  assert.equal((await send({},'F')).status,403);
+  assert.equal((await send({},'B')).status,404);
+  assert.equal((await api('GET','/export')).status,405);
+  assert.equal((await send({pair:[pair[0],pair[0]]})).status,400);
+  assert.equal((await send({zone:'incorrect'})).status,400);
+  db.prepare('UPDATE practice_sessions SET created=?').run(Date.UTC(2026,11,21,1));
+  assert.equal((await send()).status,400);
+  db.prepare('UPDATE practice_sessions SET created=? WHERE id=?').run(Date.UTC(2026,11,20,23),a.id);
+  assert.equal((await send({zone:'Asia/Shanghai'})).status,400);
+  for(const indexes of [[0,1],[1,1],[0,-1],[0,2]]){
+    assert.equal((await send({pair:pair.map((p,i)=>({...p,take:indexes[i]}))})).status,400);
+  }
+  assert.equal((await plan('A',env)).remaining.exports,10);
+  assert.equal((await (await send()).json()).remaining,9);
+  assert.equal((await (await send({pair:pair.slice().reverse()})).json()).remaining,9);
+  assert.equal((await plan('A',env)).remaining.saves,28);
+  assert.equal((await plan('A',env)).remaining.report_slots,10);
+  await api('DELETE','/'+a.id);
+  assert.equal((await send()).status,404);
+  assert.equal((await plan('A',env)).remaining.exports,9);
+});
+
+test('ten different reports per month, repeat downloads do not double charge',async t=>{
+  const {db,api,env,sample}=await libraryFixture(t);
+  const all=Array.from({length:12},sample);
+  for(const [i,item] of all.entries()){
+    assert.equal((await api('POST','',item)).status,201);
+    db.prepare('UPDATE practice_sessions SET created=? WHERE id=?').run(Date.UTC(2026,11,i+1),item.id);
+  }
+  const send=i=>api('POST','/export',{pair:[0,i].map(j=>({id:all[j].id,take:0})),zone:'UTC'});
+  for(let i=1;i<=10;i++)assert.equal((await send(i)).status,200);
+  assert.equal((await send(10)).status,200);
+  assert.equal((await (await send(11)).json()).error,'export_limit');
+  assert.equal((await plan('A',env)).remaining.exports,0);
+  db.exec("UPDATE review_items SET window_start=0 WHERE kind='export'");
+  assert.equal((await (await send(11)).json()).remaining,9);
+});

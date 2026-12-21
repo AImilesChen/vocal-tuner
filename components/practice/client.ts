@@ -23,6 +23,8 @@ const messages:Record<string,string>={
   invalid_name:'Enter a practice name of up to 80 characters.',
   invalid_practice:'Save two voiced takes of up to five minutes each.',
   deleted:'This practice has already been deleted.',not_found:'This practice is no longer available.',
+  invalid_comparison:'Choose two days with the same target note.',
+  export_limit:'Monthly export limit reached. Check My account for your reset date.',
   rate_limited:'Too many changes. Wait a minute and try again.'
 };
 export async function request<T>(owner:string,method='GET',id='',body?:object):Promise<T>{

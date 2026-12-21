@@ -1,4 +1,4 @@
-import {error,identity,json,rate} from './account.mjs';
+import {digest,error,identity,json,rate} from './account.mjs';
 import {plan} from './billing.mjs';
 
 const ready=new WeakSet();
@@ -53,14 +53,48 @@ async function readBody(req){
   try{return JSON.parse(text+decoder.decode())}catch{return null}
 }
 
+
+// Only a usage receipt is stored. Re-downloading the same two takes within
+// the same allowance window is free, even on retries or another device.
+async function exportReceipt(env,owner,access,body){
+  const db=env.DB;
+  const pair=body?.pair;
+  if(!Array.isArray(pair)||pair.length!==2||pair.some(p=>typeof p?.id!=='string'||!uuid.test(p.id)||![0,1].includes(p.take))||
+    pair[0].id===pair[1].id||typeof body.zone!=='string'||!body.zone||body.zone.length>100)
+    return error('invalid_comparison',400);
+  let day;
+  try{day=new Intl.DateTimeFormat('en-US',{timeZone:body.zone})}catch{return error('invalid_comparison',400)}
+  const {results}=await db.prepare('SELECT id,created,preview FROM practice_sessions WHERE account_id=? AND id IN (?,?)')
+    .bind(owner,pair[0].id,pair[1].id).all();
+  if(results.length!==2)return error('not_found',404);
+  const notes=pair.map(p=>JSON.parse(results.find(row=>row.id===p.id).preview)[p.take].target);
+  if(notes[0]==='nearest'||notes[0]!==notes[1]||day.format(results[0].created)===day.format(results[1].created))
+    return error('invalid_comparison',400);
+  const start=access.window_start;
+  const receipt='pdf_'+await digest(JSON.stringify([owner,start,...pair.map(p=>p.id+':'+p.take).sort()]));
+  // The monthly check and insertion are atomic. deleted=1 means no stored file.
+  const [,found]=await db.batch([
+    db.prepare(`INSERT OR IGNORE INTO review_items(account_id,id,kind,window_start,deleted)
+      SELECT ?,?,'export',?,1 WHERE
+      (SELECT COUNT(*) FROM review_items WHERE account_id=? AND kind='export' AND window_start=?) < ?
+      AND (SELECT COUNT(*) FROM practice_sessions WHERE account_id=? AND id IN (?,?))=2`)
+      .bind(owner,receipt,start,owner,start,access.limits.reports_per_month,owner,pair[0].id,pair[1].id),
+    db.prepare(`SELECT id FROM review_items WHERE account_id=? AND id=? AND kind='export'`).bind(owner,receipt)
+  ]);
+  const {remaining}=await plan(owner,env);
+  if(!found.results.length)return remaining.exports?error('not_found',404):error('export_limit',409);
+  return json({remaining:remaining.exports});
+}
+
 export async function practices(req,env,schema){
   try{
     const {pathname,origin}=new URL(req.url);
     const key=pathname.slice('/api/practices'.length);
     const method=req.method, db=env.DB;
     const id=key.slice(1);
-    if(key && !(key.startsWith('/')&&uuid.test(id)))return error('not_found',404);
-    if(!((key?['GET','PATCH','DELETE']:['GET','POST']).includes(method)))return error('method_not_allowed',405);
+    const exporting=key==='/export';
+    if(key && !exporting && !(key.startsWith('/')&&uuid.test(id)))return error('not_found',404);
+    if(exporting?method!=='POST':!((key?['GET','PATCH','DELETE']:['GET','POST']).includes(method)))return error('method_not_allowed',405);
     if(method!=='GET' && (req.headers.get('Origin')!==origin || req.headers.get('X-Requested-With')!=='fetch'))
       return error('origin_denied',403);
     const user=await identity(req,env);
@@ -89,7 +123,9 @@ export async function practices(req,env,schema){
       return removed.results.length?json({ok:true}):error('not_found',404);
     }
     if(!req.headers.get('content-type')?.startsWith('application/json'))return error('json_required',415);
-    const body=await readBody(req),name=title(body?.name);
+    const body=await readBody(req);
+    if(exporting)return await exportReceipt(env,owner,access,body);
+    const name=title(body?.name);
     if(!name)return error('invalid_name',400);
     if(method==='PATCH'){
       const updated=await db.prepare('UPDATE practice_sessions SET name=? WHERE account_id=? AND id=? RETURNING id').bind(name,owner,id).first();

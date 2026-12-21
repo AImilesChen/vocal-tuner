@@ -4,7 +4,7 @@ import {ChevronDown, LogOut, UserRound} from 'lucide-react';
 
 export type Profile = {
   user:{id:string;email:string};
-  limits:{saved_comparisons_per_month:number;stored_traces:number};
+  limits:{saved_comparisons_per_month:number;stored_traces:number;reports_per_month:number};
   reset_at:number|null;
   plan:string;
   beta_until?:number;

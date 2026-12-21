@@ -12,6 +12,7 @@ import "./range.css";
 import "./pricing.css";
 import "./account.css";
 import "./practice.css";
+import "./compare.css";
 import AnalyticsTags from "../components/AnalyticsTags";
 
 export const metadata = {

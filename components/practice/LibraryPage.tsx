@@ -1,8 +1,9 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowLeft,ArrowUpDown,CalendarDays,ChevronDown,ChevronRight,Clock3,History,LogOut,Mic,Music2,Pencil,Plus,ShieldCheck,Trash2} from 'lucide-react';
+import {ArrowLeft,ArrowUpDown,CalendarDays,ChevronDown,ChevronRight,Clock3,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
 import {SiteHeader,SiteFooter} from '../site/SiteChrome';
 import {useAccount,type Profile} from '../AccountArea';
+import {Compare} from './Compare';
 import {Plot} from '../tuner/Plot';
 import {cents,ending,hz} from '../tuner/pitch';
 import type {NativeRouteProps} from '../native/registry';
@@ -42,12 +43,13 @@ function Account({profile:p}:{profile:Profile}){
       <section><h2>{pro?'Usage':'Free plan'}</h2>
         {pro?<>{[
           ['Monthly saves',p.limits.saved_comparisons_per_month,p.remaining.saves],
-          ['Stored pitch traces',p.limits.stored_traces,p.remaining.trace_slots]
+          ['Stored pitch traces',p.limits.stored_traces,p.remaining.trace_slots],
+          ['Monthly reports',p.limits.reports_per_month,p.remaining.exports]
         ].map(([text,max,left])=><label key={text} className="pc-usage">
           <span>{text}<b>{Number(max)-Number(left)} / {max}</b></span>
           <progress value={Number(max)-Number(left)} max={Number(max)}/>
         </label>)}
-        {p.reset_at&&<p>{p.beta_until===p.reset_at?'Beta ends':'Saves reset'} {new Date(p.reset_at*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})} UTC</p>}
+        {p.reset_at&&<p>{p.beta_until===p.reset_at?'Beta ends':'Monthly limits reset'} {new Date(p.reset_at*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})} UTC</p>}
         </>:<><p>Practice live, compare two takes and test your vocal range for free. Unsaved traces stay in this tab.</p>
           <a className="pc-btn main" href="/"><Mic/>Open tuner</a></>}
       </section>
@@ -76,10 +78,17 @@ function Library({owner}:{owner:string}){
   if(failure)return <div className="pc-empty"><h1>Practice history</h1><p role="alert">{failure}</p>
     {id&&<a href="/history/">Back to history</a>}<button className="pc-btn" onClick={()=>retry(v=>v+1)}>Retry</button></div>;
   if(!data)return <p role="status">Loading practice…</p>;
-  return id?<Detail item={data[0]} owner={owner}/>:<List items={data}/>;
+  return id?<Detail item={data[0]} owner={owner}/>:<List owner={owner} items={data}/>;
 }
-function List({items}:{items:RecordItem[]}){
+function List({owner,items}:{owner:string;items:RecordItem[]}){
+  const [comparing,change]=useState(()=>location.hash.split('/')[0]==='#compare');
+  useEffect(()=>{
+    const sync=()=>change(location.hash.split('/')[0]==='#compare');
+    window.addEventListener('hashchange',sync);
+    return ()=>window.removeEventListener('hashchange',sync);
+  },[]);
   const [day,setDay]=useState(''),[target,setTarget]=useState(''),[order,setOrder]=useState('new');
+  if(comparing)return <Compare owner={owner} items={items}/>;
   const days=[...new Set(items.map(i=>dateLabel(i.created)))];
   const targets=[...new Set(items.flatMap(i=>i.takes.map(t=>t.target)))].sort();
   const seconds=items.reduce((s,i)=>s+i.seconds,0);
@@ -93,7 +102,12 @@ function List({items}:{items:RecordItem[]}){
     list.push(item);groups.set(d,list);
   }
   return <>
-    <div className="pc-heading"><h1>Practice history</h1><a href="/" className="pc-btn main"><Plus/>New practice</a></div>
+    <div className="pc-heading"><h1>Practice history</h1>
+      <div className="cmp-links">
+        <a href="#compare" className="pc-btn"><ChartNoAxesCombined/>Compare days</a>
+        <a href="/" className="pc-btn main"><Plus/>New practice</a>
+      </div>
+    </div>
     <div className="pc-summary">
       <div><Music2/><strong>{items.length}</strong>{items.length===1?'Practice':'Practices'}</div>
       <div><Clock3/><strong>{!seconds?'0 s':seconds<60?duration(seconds):Math.round(seconds/60)+' min'}</strong>Practice time</div>
