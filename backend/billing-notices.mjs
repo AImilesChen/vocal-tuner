@@ -14,9 +14,7 @@ async function prepare(db){
       amount INTEGER NOT NULL, period_end INTEGER NOT NULL, partial INTEGER NOT NULL DEFAULT 0,
       attempts INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0,
       state TEXT NOT NULL DEFAULT 'pending', provider_id TEXT, failure TEXT, processed INTEGER
-    )`),
-    db.prepare("CREATE INDEX IF NOT EXISTS billing_due ON billing_outbox(next_try) WHERE state='pending'"),
-    db.prepare('CREATE INDEX IF NOT EXISTS plans_renewal ON plans(status,tier,paid_until)')
+    )`)
   ]);
   prepared.add(db);
 }
@@ -44,6 +42,18 @@ export async function queueEvent(stripe,env,customer,event,offers){
   const owner=await db.prepare('SELECT account_id FROM stripe_customers WHERE customer_id=?').bind(customer).first();
   if(!owner)return;
   const account=owner.account_id;
+  if(event.type==='invoice.upcoming'){
+    // Upcoming invoices have no invoice ID. Deduplicate by subscription and renewal date.
+    const sub=id(obj.parent?.subscription_details?.subscription);
+    if(!sub||!obj.livemode||id(obj.customer)!==customer||obj.currency!=='usd'||
+        obj.collection_method!=='charge_automatically')return;
+    const line=obj.lines?.data?.find(item=>item.quantity===1&&!item.parent?.subscription_item_details?.proration&&
+      offers.some(p=>p.price===id(item.pricing?.price_details?.price)));
+    const entry=offers.find(p=>p.price===id(line?.pricing?.price_details?.price));
+    const renewal=line?.period?.start??obj.period_end;
+    if(!entry||!Number.isSafeInteger(renewal)||renewal<=now()||obj.amount_due!==entry.amount)return;
+    return enqueue(db,account,sub,entry,'renewal',sub+':'+renewal,renewal);
+  }
   if(event.type==='invoice.paid'&&obj.billing_reason==='subscription_create'){
     const match=invoicePlan(obj,customer,offers);
     if(!match||obj.amount_paid<match.entry.amount||match.end<=now())return;
@@ -59,9 +69,9 @@ export async function queueEvent(stripe,env,customer,event,offers){
     // Do not send a second cancellation notice when a scheduled cancellation takes effect.
     if(stopped){
       await prepare(db);
-      const prior=await db.prepare(`SELECT 1 FROM billing_outbox WHERE subscription=? AND kind='cancellation'
+      const prior=await db.prepare(`SELECT notice FROM billing_outbox WHERE subscription=? AND kind='cancellation'
         AND period_end=? AND state IN ('pending','accepted')`).bind(obj.id,end).first();
-      if(prior)return;
+      if(prior)return prior.notice;
     }
     return enqueue(db,account,obj.id,entry,'cancellation',obj.id+':'+(obj.canceled_at||end),end);
   }
@@ -112,7 +122,10 @@ export async function deliverNotice(stripe,env,notice,offers){
   const claim=await db.prepare(`UPDATE billing_outbox SET attempts=attempts+1,next_try=?
     WHERE notice=? AND state='pending' AND attempts<? AND next_try<=? RETURNING attempts`)
     .bind(time+300,notice,maxAttempts,time).first();
-  if(!claim)return;
+  if(!claim){
+    const prior=await db.prepare('SELECT state,attempts FROM billing_outbox WHERE notice=?').bind(notice).first();
+    return prior?.state!=='pending'||prior.attempts>=maxAttempts;
+  }
   const row=await db.prepare(`SELECT b.notice,b.kind,b.amount,b.tier,b.partial,b.period_end AS end,b.subscription,
       a.email,c.customer_id,p.subscription AS current_sub,p.paid_until,p.status
     FROM billing_outbox b JOIN accounts a ON a.id=b.account_id JOIN stripe_customers c ON c.account_id=a.id
@@ -121,7 +134,7 @@ export async function deliverNotice(stripe,env,notice,offers){
   try{
     if(!row||!await currentNotice(stripe,row,offers)){
       await db.prepare("UPDATE billing_outbox SET state='skipped',processed=? WHERE notice=?").bind(now(),notice).run();
-      return;
+      return true;
     }
     if(!/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(row.email))throw Error('Invalid recipient');
     result=await env.SUPPORT_EMAIL.send(billingEmail(row.email,row,now()));
@@ -132,26 +145,9 @@ export async function deliverNotice(stripe,env,notice,offers){
     await db.prepare(`UPDATE billing_outbox SET failure=?,next_try=?,state=? WHERE notice=? AND attempts=?`)
       .bind(code,now()+delay,claim.attempts>=maxAttempts?'failed':'pending',notice,claim.attempts).run();
     console.warn('billing-mail',row?.kind,claim.attempts,code);
-    return;
+    return claim.attempts>=maxAttempts;
   }
   await db.prepare("UPDATE billing_outbox SET state='accepted',processed=?,provider_id=?,failure=NULL WHERE notice=?")
     .bind(now(),result.messageId,notice).run();
-}
-
-export async function runBillingMail(stripe,env,offers){
-  const db=env.DB,time=now();
-  await prepare(db);
-  // Select only due paid periods, including subscriptions started before this release.
-  for(const entry of offers){
-    const deadline=time+(entry.interval==='year'?30:3)*86400;
-    await db.prepare(`INSERT OR IGNORE INTO billing_outbox
-      (notice,account_id,subscription,tier,kind,amount,period_end)
-      SELECT 'renewal:'||subscription||':'||paid_until,account_id,subscription,tier,'renewal',?,paid_until
-      FROM plans WHERE status='active' AND tier=? AND paid_until>? AND paid_until<=?
-      AND NOT EXISTS (SELECT 1 FROM billing_outbox WHERE notice='renewal:'||plans.subscription||':'||plans.paid_until)
-      ORDER BY paid_until LIMIT 50`).bind(entry.amount,entry.tier,time,deadline).run();
-  }
-  const {results}=await db.prepare(`SELECT notice FROM billing_outbox WHERE state='pending'
-    AND next_try<=? AND attempts<? ORDER BY next_try,period_end LIMIT 12`).bind(time,maxAttempts).all();
-  for(const row of results)await deliverNotice(stripe,env,row.notice,offers);
+  return true;
 }

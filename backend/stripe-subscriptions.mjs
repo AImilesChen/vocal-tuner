@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import {deliverNotice,queueEvent,runBillingMail} from './billing-notices.mjs';
+import {deliverNotice,queueEvent} from './billing-notices.mjs';
 import offer from '../lib/review-offer-contract.json' with {type:'json'};
 import {ensureAccountTables, error, identity, json, rate, redirect} from './account.mjs';
 
@@ -7,7 +7,7 @@ const clock=()=>Math.floor(Date.now()/1000);
 const idOf=value=>typeof value==='string'?value:value?.id;
 const ready=new WeakSet();
 const events=new Set([
-  'checkout.session.completed','invoice.paid','invoice.payment_failed',
+  'checkout.session.completed','invoice.paid','invoice.upcoming','invoice.payment_failed',
   'customer.subscription.updated','customer.subscription.deleted','charge.refunded',
   'charge.dispute.created','charge.dispute.closed','refund.created','refund.updated'
 ]);
@@ -156,7 +156,7 @@ async function refreshPlan(stripe,env,customer,live){
   }
 }
 
-async function webhook(request,stripe,env,authSchema,schema,live,ctx){
+async function webhook(request,stripe,env,authSchema,schema,live){
   const signature=request.headers.get('Stripe-Signature');
   if(!signature)return error('invalid_signature',400);
   const reader=request.body?.getReader();
@@ -186,25 +186,15 @@ async function webhook(request,stripe,env,authSchema,schema,live,ctx){
   }
   if(!customer)return json({ok:true});
   if(await env.DB.prepare('SELECT id FROM stripe_events WHERE id=?').bind(event.id).first())return json({ok:true});
-  await refreshPlan(stripe,env,customer,live);
+  if(event.type!=='invoice.upcoming')await refreshPlan(stripe,env,customer,live);
   const notice=live&&env.SUPPORT_EMAIL?await queueEvent(stripe,env,customer,event,offers(env)):null;
+  // A transient delivery failure asks Stripe to retry this signed event. No polling is needed.
+  if(notice&&!await deliverNotice(stripe,env,notice,offers(env)))return error('mail_retry',503);
   await env.DB.prepare('INSERT OR IGNORE INTO stripe_events(id,processed) VALUES(?,?)').bind(event.id,clock()).run();
-  if(notice){
-    const task=deliverNotice(stripe,env,notice,offers(env)).catch(()=>console.warn('billing-mail deferred'));
-    if(ctx)ctx.waitUntil(task);
-    else await task;
-  }
   return json({ok:true});
 }
 
-export async function billingMailSchedule(env,authSchema,schema){
-  if(stripeMode(env)!=='live'||!env.SUPPORT_EMAIL)return;
-  await prepare(env.DB,authSchema,schema);
-  const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),timeout:10000,maxNetworkRetries:1});
-  await runBillingMail(stripe,env,offers(env));
-}
-
-export async function stripeSubscriptions(request,env,authSchema,schema,ctx){
+export async function stripeSubscriptions(request,env,authSchema,schema){
   const mode=stripeMode(env);
   if(!mode)return null;
   const live=mode==='live',checkoutEnabled=!live||env.STRIPE_CHECKOUT_ENABLED==='true';
@@ -226,7 +216,7 @@ export async function stripeSubscriptions(request,env,authSchema,schema,ctx){
   if(method!=='POST')return error('method_not_allowed',405);
   const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),timeout:10000,maxNetworkRetries:1});
   try{
-    if(pathname==='/api/pay/webhook')return await webhook(request,stripe,env,authSchema,schema,live,ctx);
+    if(pathname==='/api/pay/webhook')return await webhook(request,stripe,env,authSchema,schema,live);
     if(request.headers.get('Origin')!==origin||request.headers.get('X-Requested-With')!=='fetch')return error('origin_denied',403);
     const user=await identity(request,env);
     if(!user)return error('sign_in_required',401);

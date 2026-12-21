@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import Stripe from 'stripe';
-import {billingMailSchedule,stripeSubscriptions} from '../backend/stripe-subscriptions.mjs';
+import {stripeSubscriptions} from '../backend/stripe-subscriptions.mjs';
 
 const sql=name=>readFileSync(new URL('../migrations/'+name+'.sql',import.meta.url),'utf8');
 const auth=sql('0004_auth_ready'),billing=sql('0006_stripe_subscriptions');
@@ -60,19 +60,24 @@ function fixture(t,year=false,days=year?30:3){
     const request=new Request(origin+'/api/pay/webhook',{method:'POST',body:payload,headers:{'Stripe-Signature':signature}});
     return stripeSubscriptions(request,env,auth,billing);
   };
-  const cron=()=>billingMailSchedule(env,auth,billing);
-  return {sent,event,cron,env,db,sub,item,price,invoice,refund,charge,now};
+  const upcoming=(override={})=>event('invoice.upcoming',{
+    ...invoice,id:undefined,status:'draft',amount_paid:0,amount_due:amount,billing_reason:'subscription_cycle',
+    collection_method:'charge_automatically',period_end:item.current_period_end,
+    lines:{data:[{...invoice.lines.data[0],period:{start:item.current_period_end,end:item.current_period_end+30*day}}]},
+    ...override
+  });
+  return {sent,event,upcoming,env,db,sub,item,price,invoice,refund,charge,now};
 }
 
 for(const year of [false,true])test('paid '+(year?'yearly':'monthly')+' subscription and renewal reminder are scoped and idempotent',async t=>{
-  const {sent,event,cron,invoice}=fixture(t,year);
+  const {sent,event,upcoming,invoice}=fixture(t,year);
   assert.equal((await event('invoice.paid',invoice,'evt1',false)).status,400);
   await event('checkout.session.completed',{customer:invoice.customer});
   assert.equal(sent.length,0);
   for(const id of ['evt1','evt1','evt2'])assert.equal((await event('invoice.paid',invoice,id)).status,200);
   await event('invoice.paid',{...invoice,billing_reason:'subscription_cycle'});
   assert.equal(sent.length,1);
-  await cron();await cron();
+  await upcoming();await upcoming();
   assert.equal(sent.length,2);
   assert.match(sent[0].subject,/active/);
   assert.match(sent[1].subject,/renews/);
@@ -87,11 +92,11 @@ for(const year of [false,true])test('paid '+(year?'yearly':'monthly')+' subscrip
 });
 
 test('scheduled cancellation keeps access and suppresses renewal and final duplicate',async t=>{
-  const {sent,event,sub,item,cron,now,db}=fixture(t);
+  const {sent,event,sub,item,upcoming,now,db}=fixture(t);
   sub.cancel_at_period_end=true;sub.canceled_at=now;
   await event('customer.subscription.updated',sub);
   await event('customer.subscription.updated',sub);
-  await cron();
+  await upcoming();
   assert.equal(sent.length,1);
   assert.match(sent[0].text,/continues until/);
   assert.equal(db.prepare('SELECT status FROM plans').get().status,'canceled');
@@ -119,15 +124,15 @@ test('an abandoned checkout never receives a cancellation notice',async t=>{
 });
 
 test('welcome waits for the concurrent checkout to commit paid access',async t=>{
-  const {sent,event,sub,invoice,db,cron,charge}=fixture(t,false,14);
+  const {sent,event,sub,invoice,db,charge}=fixture(t,false,14);
   charge.paid=false;
-  await event('invoice.paid',invoice);
+  assert.equal((await event('invoice.paid',invoice,'evt_wait')).status,503);
   assert.equal(sent.length,0);
   assert.equal(db.prepare('SELECT state FROM billing_outbox').get().state,'pending');
   charge.paid=true;
   await event('checkout.session.completed',{customer:sub.customer});
   db.exec('UPDATE billing_outbox SET next_try=0');
-  await cron();
+  assert.equal((await event('invoice.paid',invoice,'evt_wait')).status,200);
   assert.equal(sent.length,1);
   assert.match(sent[0].subject,/active/);
 });
@@ -149,39 +154,49 @@ test('refund status, duplicate events, actual partial amount, full refund and un
 });
 
 test('a full refund confirms the amount, ends paid access and stops reminders',async t=>{
-  const {sent,event,refund,charge,db,cron}=fixture(t,true);
+  const {sent,event,refund,charge,db,upcoming}=fixture(t,true);
   await event('checkout.session.completed',{customer:refund.customer});
   assert.equal(db.prepare('SELECT status FROM plans').get().status,'active');
   charge.amount_refunded=refund.amount;
   await event('charge.refunded',charge);
   await event('refund.created',refund);
-  await cron();
+  await upcoming();
   assert.equal(sent.length,1);
   assert.match(sent[0].subject,/refund issued · US\$49.90/);
   assert.equal(db.prepare('SELECT status FROM plans').get().status,'expired');
 });
 
-test('future reminders wait and live subscription recheck prevents stale mail',async t=>{
-  const {sent,event,sub,cron,invoice,db}=fixture(t,false,4);
+test('only current auto-charge invoices from Stripe trigger a renewal notice',async t=>{
+  const {sent,event,sub,upcoming,invoice,now}=fixture(t,false,4);
   await event('invoice.paid',{...invoice,billing_reason:'subscription_cycle'});
-  await cron();assert.equal(sent.length,0);
-  assert.equal(db.prepare('SELECT count(*) AS n FROM billing_outbox').get().n,0);
-  db.exec('UPDATE plans SET paid_until=paid_until-86400');
-  sub.items.data[0].current_period_end-=day;
+  assert.equal(sent.length,0);
+  await upcoming({amount_due:100});
+  await upcoming({collection_method:'send_invoice'});
+  await upcoming({currency:'eur'});
+  await upcoming({parent:null});
+  await upcoming({lines:{data:[{...invoice.lines.data[0],period:{start:now-100}}]}});
+  assert.equal(sent.length,0);
   sub.cancel_at_period_end=true;
-  await cron();
+  await upcoming();
   assert.equal(sent.length,0);
 });
 
-test('failed delivery is retried once by competing jobs with no Stripe replay required',async t=>{
-  const {sent,event,env,db,invoice,cron}=fixture(t,false,14);
+test('production has no recurring Worker triggers',()=>{
+  const config=readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8');
+  assert.match(config,/\[env\.production\.triggers\]\s*crons = \[\]/);
+  assert.doesNotMatch(readFileSync(new URL('../worker.mjs',import.meta.url),'utf8'),/\bscheduled\s*\(/);
+});
+
+test('failed delivery is retried on signed Stripe redelivery and concurrent duplicates are suppressed',async t=>{
+  const {sent,event,env,db,invoice}=fixture(t,false,14);
   const transport=env.SUPPORT_EMAIL;
   env.SUPPORT_EMAIL={send:async()=>{throw Error('unavailable')}};
-  assert.equal((await event('invoice.paid',invoice)).status,200);
+  assert.equal((await event('invoice.paid',invoice,'evt_retry')).status,503);
   assert.equal(db.prepare('SELECT state FROM billing_outbox').get().state,'pending');
   env.SUPPORT_EMAIL=transport;
   db.exec('UPDATE billing_outbox SET next_try=0');
-  await Promise.all([cron(),cron()]);
+  await Promise.all([event('invoice.paid',invoice,'evt_retry'),event('invoice.paid',invoice,'evt_retry')]);
+  assert.equal((await event('invoice.paid',invoice,'evt_retry')).status,200);
   assert.equal(sent.length,1);
   assert.equal(db.prepare('SELECT state FROM billing_outbox').get().state,'accepted');
 });

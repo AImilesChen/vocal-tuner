@@ -69,7 +69,7 @@ async function prepare(db){
 const maxAttempts=6;
 async function deliver(env,id){
   const db=env.DB,now=Date.now();
-  // Claim before sending. A simultaneous retry or scheduled job cannot send this ticket twice.
+  // Claim before sending. Concurrent form submissions must not send this ticket twice.
   const claim=await db.prepare(`UPDATE support_outbox SET attempts=attempts+1,next_try=?
     WHERE message_id=? AND accepted_at IS NULL AND attempts<? AND next_try<=? RETURNING attempts`)
     .bind(now+300000,id,maxAttempts,now).first();

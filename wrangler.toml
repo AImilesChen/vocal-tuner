@@ -57,7 +57,7 @@ name = "SUPPORT_EMAIL"
 allowed_sender_addresses = ["support@vocaltuner.net"]
 
 [env.production.triggers]
-crons = ["*/10 * * * *"]
+crons = []
 
 [env.production.assets]
 directory = "dist"
