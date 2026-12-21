@@ -2,13 +2,13 @@
   "title": "Refund Policy — Vocal Tuner",
   "description": "Refund Policy for Vocal Tuner: data practices, commitments, and how to reach the operator.",
   "h1": "Refund Policy",
-  "heroText": "Vocal Tuner is free to use today. There is no subscription to cancel and no payment to refund.",
+  "heroText": "Free practice is available without payment. You can manage a Pro subscription from My account.",
   "ctas": [],
   "sections": [
     {
       "id": "refund",
       "title": "Refund",
-      "body": "If paid subscriptions become available, payments will be taken by a hosted payment provider; this site will not see or store your card details. Prices and any applicable tax will be shown at checkout. A paid subscription would be billed in advance and would renew until canceled. You could cancel from your account to stop renewal and keep access through the period already paid. For such a paid subscription, within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
+      "body": "Stripe processes Pro subscription payments. Vocal Tuner does not store your card details. Prices and any applicable tax are shown at checkout. A paid subscription is billed in advance and renews until canceled. You can cancel from My account and keep access through the period already paid. Within 14 days of a charge, if you have not used the paid allowance that charge covers, contact us to request a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits your rights under the consumer law of where you live."
     },
     {
       "id": "non-affiliation",

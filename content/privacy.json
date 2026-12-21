@@ -13,7 +13,7 @@
     {
       "id": "processors",
       "title": "Processors",
-      "body": "Google authenticates your account. Cloudflare hosts the site and stores account, session and saved practice records. We do not collect payment details. Subscriptions are not open."
+      "body": "Google authenticates your account. Cloudflare hosts the site and stores account, session and saved practice records. Stripe processes payments and may collect billing information. Vocal Tuner stores Stripe customer and subscription references and payment status with your account. We do not store card details."
     },
     {
       "id": "retention",

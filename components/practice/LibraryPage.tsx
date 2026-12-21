@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {ArrowLeft,ArrowUpDown,CalendarDays,ChevronDown,ChevronRight,Clock3,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
 import {SiteHeader,SiteFooter} from '../site/SiteChrome';
 import {useAccount,type Profile} from '../AccountArea';
+import {StripeAccountBilling} from './StripeBilling';
 import {Compare} from './Compare';
 import {Plot} from '../tuner/Plot';
 import {cents,ending,hz} from '../tuner/pitch';
@@ -59,6 +60,7 @@ function Account({profile:p}:{profile:Profile}){
         <button type="button" disabled={busy} onClick={()=>void logout()}><LogOut/>{busy?'Signing out…':'Sign out'}<ChevronRight/></button>
       </nav>
     </div>
+    <StripeAccountBilling/>
   </>;
 }
 

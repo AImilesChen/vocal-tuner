@@ -1,0 +1,118 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {signInPath,useAccount} from '../AccountArea';
+
+type Tier='review'|'review-year';
+type StripeStatus={mode:'test'|'live';checkoutEnabled:boolean};
+const messages:Record<string,string>={
+  sign_in_required:'Sign in with Google to continue.',
+  checkout_in_progress:'A checkout is opening for this account. Wait a moment and try again.',
+  checkout_closed:'Subscriptions are temporarily unavailable. Try again later.',
+  subscription_exists:'A subscription is already associated with this account. Manage it in My account.',
+  no_subscription:'No Stripe subscription is associated with this account yet.',
+  checkout_unavailable:'This checkout session is no longer available. Try again later.'
+};
+
+export function useStripeStatus(){
+  const [active,setActive]=useState<StripeStatus|null>(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetch('/api/pay/status',{cache:'no-store',signal:controller.signal}).then(r=>r.json()).then(value=>{
+      if(!controller.signal.aborted&&value.keysBound===true&&(value.mode==='test'||value.mode==='live'))
+        setActive({mode:value.mode,checkoutEnabled:value.checkoutEnabled===true});
+    }).catch(()=>{});
+    return ()=>controller.abort();
+  },[]);
+  return active;
+}
+
+async function billing(path:string,body:object={}){
+  const res=await fetch('/api/pay/'+path,{
+    method:'POST',cache:'no-store',signal:AbortSignal.timeout(25000),
+    headers:{'Content-Type':'application/json','X-Requested-With':'fetch'},body:JSON.stringify(body)
+  });
+  const result=await res.json();
+  if(!res.ok)throw Error(messages[result.error]??'Stripe could not complete this request. Try again.');
+  return result;
+}
+
+export function SubscribeButton({tier}:{tier:Tier}){
+  const active=useStripeStatus();
+  const {state}=useAccount();
+  const [pending,setPending]=useState(false);
+  const [failure,fail]=useState('');
+  if(!active?.checkoutEnabled)return <p className="price-status">Checkout unavailable</p>;
+  const test=active.mode==='test';
+  const paid=typeof state==='object'&&(state.plan==='review'||state.plan==='review-year');
+  async function subscribe(){
+    if(pending)return;
+    setPending(true);fail('');
+    try{
+      const result=await billing('checkout',{tier});
+      location.assign(result.url);
+    }catch(err){fail((err as Error).message);setPending(false)}
+  }
+  return <div className="price-actions">
+    {paid?<a href="/account/">Manage subscription</a>:
+      typeof state==='object'?<button type="button" disabled={pending} onClick={subscribe}>
+        {pending?'Opening Stripe…':test?'Start test checkout':'Subscribe'}
+      </button>:<a href={signInPath('/pricing/')}>{test?'Sign in to test checkout':'Sign in to subscribe'}</a>}
+    {failure&&<p role="alert">{failure}</p>}
+  </div>;
+}
+
+export function StripeAccountBilling(){
+  const active=useStripeStatus();
+  const {state,refresh}=useAccount();
+  const [pending,setPending]=useState(false);
+  const [feedback,report]=useState('');
+  const [returned,setReturned]=useState(false);
+  const [linked,setLinked]=useState('');
+  const id=typeof state==='object'?state.user.id:'';
+  const paid=typeof state==='object'&&(state.plan==='review'||state.plan==='review-year');
+  useEffect(()=>{
+    if(active&&new URLSearchParams(location.search).get('checkout')==='returned')setReturned(true);
+  },[active]);
+  useEffect(()=>{
+    if(!active||!id)return;
+    const controller=new AbortController();
+    fetch('/api/pay/customer',{cache:'no-store',signal:controller.signal}).then(r=>r.json()).then(body=>{
+      if(!controller.signal.aborted&&body.hasCustomer)setLinked(id);
+    }).catch(()=>{});
+    return ()=>controller.abort();
+  },[active,id]);
+  useEffect(()=>{
+    if(!active||!id||!returned||paid)return;
+    let checks=0;
+    const timer=setInterval(()=>{
+      void refresh();
+      if(++checks===8)clearInterval(timer);
+    },2500);
+    return ()=>clearInterval(timer);
+  },[active,id,paid,refresh,returned]);
+  if(!active||typeof state!=='object'||(!returned&&!paid&&linked!==id))return null;
+  const profile=state;
+  async function action(path:'refresh'|'portal'){
+    if(pending)return;
+    setPending(true);report('');
+    try{
+      const result=await billing(path);
+      if(path==='portal'){location.assign(result.url);return}
+      await refresh();report('Subscription status refreshed.');
+    }catch(err){report((err as Error).message)}
+    finally{setPending(false)}
+  }
+  return <section className="pc-sandbox">
+    <h2>{active.mode==='test'?'Stripe sandbox':'Subscription'}</h2>
+    {paid&&<p>{profile.plan==='review-year'?'Pro Yearly':'Pro Monthly'}{profile.paid_until&&<>
+      {' · '+(profile.cancel_at_period_end?'Access ends ':'Paid through ')}
+      {new Date(profile.paid_until*1000).toLocaleDateString('en-US',{timeZone:'UTC'})} UTC
+    </>}</p>}
+    {!paid&&returned&&<p>Waiting for Stripe to confirm your subscription. Your Pro access will appear here after payment is confirmed.</p>}
+    <div className="pc-row">
+      <button type="button" className="pc-btn" disabled={pending} onClick={()=>void action('refresh')}>Refresh subscription</button>
+      <button type="button" className="pc-btn" disabled={pending} onClick={()=>void action('portal')}>Manage billing</button>
+    </div>
+    {feedback&&<p role="status">{feedback}</p>}
+  </section>;
+}

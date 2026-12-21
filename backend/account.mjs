@@ -61,8 +61,8 @@ async function handleAccount(request,env,plan,schema){
   if(method==='GET'&&path==='/api/auth/me'){
     const user=await identity(request,env);
     if(!user) return json({user:null,sign_in_ready:active(env)});
-    const {tier,remaining,reset_at,beta_until,limits}=await plan(user.id,env);
-    return json({user:{id:user.id,email:user.email},plan:tier,remaining,reset_at,beta_until,limits,
+    const {tier,remaining,reset_at,beta_until,limits,paid_until,cancel_at_period_end}=await plan(user.id,env);
+    return json({user:{id:user.id,email:user.email},plan:tier,remaining,reset_at,beta_until,limits,paid_until,cancel_at_period_end,
       subscription:tier==='review'||tier==='review-year'});
   }
   if(method==='POST'&&path==='/api/auth/logout'){

@@ -1,3 +1,4 @@
+import {SubscribeButton} from "@/components/practice/StripeBilling";
 import {ArrowRight, Check} from 'lucide-react';
 import {Section, Faq} from '@/components/Layout';
 import {SiteHeader, SiteFooter} from '@/components/site/SiteChrome';
@@ -5,7 +6,7 @@ import contract from '@/lib/review-offer-contract.json';
 import {Text} from './HomePage';
 import type {NativeRouteProps} from './registry';
 
-// Display the proposed prices independently of checkout. No paid links are rendered.
+// Use the same price contract as the server-side sandbox.
 const monthly = Math.round(contract.tiers.review.priceUsd * 100);
 const yearly = Math.round(contract.tiers['review-year'].priceUsd * 100);
 const savings = monthly * 12 - yearly;
@@ -55,7 +56,7 @@ function PricingHero({content}: Pick<NativeRouteProps, 'content'>) {
             <li key={label}><Check aria-hidden="true"/>{label}</li>
           )}</ul>
           <p className="price-compact">{plan.body}</p>
-          {period ? <p className="price-status">Planned</p> :
+          {period ? <SubscribeButton tier={period==='year'?'review-year':'review'}/> :
             <div className="price-actions">
               {content.ctas.map(({label,href})=><a href={href} key={href}>
                 {label}{href==='/' && <ArrowRight aria-hidden="true"/>}

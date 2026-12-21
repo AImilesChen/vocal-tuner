@@ -253,3 +253,6 @@ body:has(.pc-sheet[open]){overflow:hidden}
  .pc-contact h2{font-size:20px}
  .pc-contact h2 span{font-size:12px}
 }
+.pc-sandbox {margin-top: 32px; display: grid; gap: 12px}
+.pc-sandbox .pc-row {display: flex; flex-wrap: wrap}
+.pc-sandbox .pc-btn {min-height: 44px}

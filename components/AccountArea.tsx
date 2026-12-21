@@ -8,6 +8,8 @@ export type Profile = {
   reset_at:number|null;
   plan:string;
   beta_until?:number;
+  paid_until?:number;
+  cancel_at_period_end?:boolean;
   remaining:{saves:number;exports:number;trace_slots:number};
 };
 type State = Profile | 'loading' | 'retry' | 'guest' | 'off';

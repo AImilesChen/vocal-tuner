@@ -8,3 +8,5 @@ dist/
 .dev.vars*
 client_secret*.json
 *.secrets.json
+stripe key*.txt
+stripe live*.txt

@@ -202,3 +202,17 @@
   .price-card .price-compact {font-size:13px;letter-spacing:-.03em}
   .price-intro {margin-bottom:12px}
 }
+.price-actions button {
+  min-height: 44px;
+  padding: .6em 1.15em;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 650;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.price-actions button:hover {background: #70f5cd18}
+.price-actions button:disabled {opacity: .55;cursor: wait}
+.price-actions [role=alert] {color: #ffd0b9;font-size: .9em}

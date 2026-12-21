@@ -2,6 +2,7 @@
 import {useEffect,useRef,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {ArrowLeft,ChartNoAxesColumnIncreasing,FileText,History,X} from 'lucide-react';
+import {useStripeStatus} from './StripeBilling';
 import {useAccount,practiceLogin,signInPath} from '../AccountArea';
 
 export function Sheet({title,close,children,busy=false}:{title:string;close:()=>void;children:ReactNode;busy?:boolean}){
@@ -24,15 +25,16 @@ export function Sheet({title,close,children,busy=false}:{title:string;close:()=>
 
 export function Access({close,keep=false}:{close?:()=>void;keep?:boolean}){
   const auth=useAccount(), free=typeof auth.state==='object';
+  const paidPlans=useStripeStatus()?.checkoutEnabled;
   return <div className="pc-access">
     <img src="/practice/notice.webp" alt=""/>
     <div className="pc-body">
-      <h2>{free?'Save with Pro':'Sign in to continue'}{free&&<span>Coming soon</span>}</h2>
+      <h2>{free?'Save with Pro':'Sign in to continue'}{free&&!paidPlans&&<span>Checkout unavailable</span>}</h2>
       {free?<><ul>
         <li><History/>Save practice history</li>
         <li><ChartNoAxesColumnIncreasing/>Compare across days</li>
         <li><FileText/>Download reports</li>
-      </ul><p>Subscriptions aren’t open yet.</p></>:<>
+      </ul>{paidPlans&&<a className="pc-btn" href="/pricing/">View Pro plans</a>}</>:<>
         <p>{keep?'Use Google in a new tab and return here. Saving requires Pro access.':'Sign in with Google to view your account.'}</p>
         {auth.state==='retry'?<button className="pc-btn" onClick={()=>void auth.refresh()}>Retry</button>:
           auth.state==='off'?<p>Sign-in is currently unavailable.</p>:

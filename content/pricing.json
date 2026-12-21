@@ -1,8 +1,8 @@
 {
   "title": "Vocal Tuner Pricing",
-  "description": "Compare free Vocal Tuner tools with planned Pro monthly and yearly pricing. Practice pitch, compare two takes and test your vocal range without signing up.",
+  "description": "Compare free Vocal Tuner tools with Pro monthly and yearly pricing. Practice pitch, compare two takes and test your vocal range without signing up.",
   "h1": "Vocal Tuner Pricing",
-  "heroText": "Start free. Pro is coming soon.",
+  "heroText": "Start free. Save your practice with Pro.",
   "ctas": [
     {
       "label": "Open tuner",
@@ -40,12 +40,12 @@
     {
       "id": "comparison",
       "title": "Compare what’s included",
-      "body": "Only Free is available today. Both planned Pro options include the same features. All prices are in USD.",
+      "body": "Both Pro plans include the same features. All prices are in USD.",
       "table": {
         "columns": [
           "Feature",
           "Free",
-          "Pro (planned)"
+          "Pro"
         ],
         "rows": [
           {
@@ -73,14 +73,14 @@
             "cells": [
               "Find past practice by date",
               "Not available",
-              "Planned"
+              "Included"
             ]
           },
           {
             "cells": [
               "Compare different days against the same target note",
               "Not available",
-              "Planned"
+              "Included"
             ]
           },
           {
@@ -115,7 +115,7 @@
     {
       "id": "checkout-trust",
       "title": "Checkout",
-      "body": "Pro subscriptions are not open yet. Free practice needs no account or payment details. [Read the refund policy](/refund/)."
+      "body": "Free practice needs no account or payment details. Pro renews monthly or yearly until canceled. Manage renewal in My account. [Read the refund policy](/refund/)."
     }
   ],
   "faq": [
@@ -124,8 +124,8 @@
       "answer": "Yes. Stop the first take, start the second, then stop to see both traces. They remain in this tab until you reset them or leave."
     },
     {
-      "question": "Can I subscribe to Pro today?",
-      "answer": "No. Monthly and yearly prices are a preview. Both options are planned, and checkout is closed."
+      "question": "How do I subscribe to Pro?",
+      "answer": "Sign in with Google and choose Pro Monthly or Pro Yearly. Stripe handles checkout. You can manage your subscription from My account."
     },
     {
       "question": "How are the yearly savings calculated?",
