@@ -17,7 +17,7 @@
         },
         {
           "title": "Choose a target",
-          "body": "Leave Nearest note on for a melody. To match one pitch, choose a fixed target and play it first. Pause the tone before you sing."
+          "body": "Use Free singing for a melody. To match one pitch, select Target note and play it first. Pause the tone before you sing."
         },
         {
           "title": "Record a pitch trace",
@@ -36,14 +36,14 @@
         },
         {
           "title": "Check the octave",
-          "body": "A3 and A4 are both A. Singing A3 at 220 Hz reads 0 cents in Nearest note mode and −1200 cents against a fixed A4."
+          "body": "A3 and A4 are both A. Singing A3 at 220 Hz reads 0 cents in Free singing mode and −1200 cents against a fixed A4."
         }
       ]
     },
     {
       "id": "practice",
       "title": "Compare two takes of the same phrase",
-      "body": "Repeat a short line with a held vowel. The vocal pitch monitor selects the empty take for your next attempt. Keep the target and key the same so the traces are easy to compare.",
+      "body": "Repeat a short line with a held vowel. After the first take, select Sing again to compare. The vocal pitch monitor starts the second take automatically. Keep the target and key the same so the traces are easy to compare.",
       "items": [
         {
           "title": "Follow the same word",
@@ -55,7 +55,7 @@
         },
         {
           "title": "Try again",
-          "body": "Choose which take to replace under Record to. Undo restores the previous trace after a replacement or a clear. Reloading or leaving the page clears this session."
+          "body": "Select a take in the chart legend to review its ending. Choose Retake to replace a take, or Clear to remove the selected one. Undo restores the previous trace after a replacement or a clear. Reloading or leaving the page clears this session."
         }
       ]
     },
@@ -68,11 +68,11 @@
   "faq": [
     {
       "question": "Can I use the voice tuner without a microphone?",
-      "answer": "Yes. Select Try a demo to follow a recorded singer on the pitch graph. Back to practice restores your own takes."
+      "answer": "Yes. Select Try demo to follow a recorded singer on the pitch graph. Back to practice restores your own takes."
     },
     {
       "question": "What if the microphone doesn’t respond?",
-      "answer": "Allow microphone access in the browser’s site settings, check your input device and close other apps using it. Select Retry microphone. If no line appears, choose Start take and sing one clear vowel close to the mic."
+      "answer": "Allow microphone access in the browser’s site settings, check your input device and close other apps using it. Select Retry microphone. If no line appears, sing one clear vowel close to the mic."
     },
     {
       "question": "Does my singing leave my device?",
@@ -110,7 +110,7 @@
             "name": "Can I use the voice tuner without a microphone?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Select Try a demo to follow a recorded singer on the pitch graph. Back to practice restores your own takes."
+              "text": "Yes. Select Try demo to follow a recorded singer on the pitch graph. Back to practice restores your own takes."
             }
           },
           {
@@ -118,7 +118,7 @@
             "name": "What if the microphone doesn’t respond?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Allow microphone access in the browser’s site settings, check your input device and close other apps using it. Select Retry microphone. If no line appears, choose Start take and sing one clear vowel close to the mic."
+              "text": "Allow microphone access in the browser’s site settings, check your input device and close other apps using it. Select Retry microphone. If no line appears, sing one clear vowel close to the mic."
             }
           },
           {

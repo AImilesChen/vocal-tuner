@@ -28,9 +28,15 @@ export function useMonitor(){
     if(r.ctx&&r.ctx.state!=='closed')void r.ctx.close().catch(()=>{});
   }
   useEffect(()=>{
-    const leave=()=>{release();setMode('idle');setReading(null);setLive([]);setDemo(null)};
+    const leave=()=>{release();setMode('idle');setError('');setReading(null);setLive([]);setDemo(null)};
+    const onHidden=()=>{if(document.hidden)leave()};
     window.addEventListener('pagehide',leave);
-    return ()=>{window.removeEventListener('pagehide',leave);release()};
+    document.addEventListener('visibilitychange',onHidden);
+    return ()=>{
+      window.removeEventListener('pagehide',leave);
+      document.removeEventListener('visibilitychange',onHidden);
+      release();
+    };
   },[]);
   function reset(){
     release();setError('');setReading(null);setLive([]);setDemo(null);
@@ -67,7 +73,8 @@ export function useMonitor(){
       }
     },20);
   }
-  async function microphone(){
+  // A plain start previews only. A repeat or explicit retake captures directly.
+  async function microphone(recordTo?:string){
     reset();setMode('permission');
     let r:AudioSession|undefined;
     try{
@@ -82,18 +89,21 @@ export function useMonitor(){
       stream.getAudioTracks()[0].onended=()=>{if(res.current===r)fail('detached')};
       const analyser=ctx.createAnalyser();
       ctx.createMediaStreamSource(stream).connect(analyser);
-      observe(r,analyser);setMode('ready');
+      observe(r,analyser);
+      if(recordTo)capture(false,recordTo);
+      else setMode('ready');
     }catch(e){
       if(r&&res.current!==r)return;
       const n=(e as Error).name;
       fail(n==='NotAllowedError'?'blocked':n==='NotFoundError'?'noDevice':'busy');
     }
   }
-  function capture(example=false){
+  function capture(example=false,destination=take){
     const ctx=res.current.ctx;
     if(!ctx||captureRef.current)return;
     setLive([]);
-    captureRef.current={take,target,example,samples:[],start:ctx.currentTime};
+    if(!example)setTake(destination);
+    captureRef.current={take:destination,target,example,samples:[],start:ctx.currentTime};
     setMode(example?'example':'live');
     if(!example)track('task_start',{tool:'phrase-monitor',source:'microphone'});
   }
@@ -107,10 +117,10 @@ export function useMonitor(){
       return;
     }
     if(!trace.points.length){setError('silent');setMode('error');return}
-    setUndo(traces[current.take]?{traces,take:current.take}:null);
+    const previous=traces[current.take]?current.take:Object.keys(traces)[0];
+    setUndo(previous?{traces,take:previous}:null);
     setTraces({...traces,[current.take]:trace});
-    const next=current.take==='1'?'2':'1';
-    if(!traces[next])setTake(next);
+    setTake(current.take);
     setMode('stopped');
     track('task_complete',{tool:'phrase-monitor',source:'microphone'});
     if(!firstTraceReported.current){
@@ -153,10 +163,11 @@ export function useMonitor(){
       r.source=osc;osc.start();setMode('reference');
     }catch{if(!r||res.current===r)fail('playError')}
   }
-  function clear(){
-    if(!traces[take])return;
-    setUndo({traces,take});
-    const next={...traces};delete next[take];setTraces(next);
+  function clear(key:string){
+    if(!traces[key])return;
+    setUndo({traces,take:key});
+    const next={...traces};delete next[key];setTraces(next);
+    setTake(Object.keys(next)[0]??'1');
     setMode(Object.keys(next).length?'stopped':'idle');
   }
   function restore(){

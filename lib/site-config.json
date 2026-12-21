@@ -697,7 +697,7 @@
           "actions": [
             {
               "do": "click",
-              "target": "Play reference note"
+              "target": "Play A4"
             },
             {
               "do": "expect-audio"
@@ -743,17 +743,8 @@
               "target": "Stop take"
             },
             {
-              "do": "select",
-              "target": "[name=take]",
-              "value": "2"
-            },
-            {
               "do": "click",
-              "target": "Start microphone"
-            },
-            {
-              "do": "click",
-              "target": "Start take"
+              "target": "Sing again to compare"
             },
             {
               "do": "wait",
