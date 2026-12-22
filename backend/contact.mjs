@@ -1,3 +1,5 @@
+import {createMailJob} from './mail-jobs.mjs';
+
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 const inbox='support@vocaltuner.net';
 const topics={
@@ -20,19 +22,24 @@ export async function contact(req,env){
  const topic=data.topic??'practice',name=typeof data.name==='string'?data.name.trim():'';
  if(typeof topic!=='string'||!Object.hasOwn(topics,topic)||name.length>120||
    /[\r\n]/.test(name)||(topic==='withdrawal'&&!name))return json({error:'invalid_request'},400);
- const db=env.DB;
- const receipt=async()=>{
+ const db=env.DB,payload=JSON.stringify({name,email,topic,message});
+ const receipt=async(retry=false)=>{
    if(!data.request_id)return null;
-   const entry=await db.prepare(`SELECT m.id,m.created_at AS received,w.accepted_at AS withdrawal_sent
+   const entry=await db.prepare(`SELECT m.id,m.created_at AS received,m.payload
      FROM contact_requests r JOIN shipsite_contact_messages m ON m.id=r.message_id
-     LEFT JOIN withdrawal_outbox w ON w.message_id=m.id WHERE r.request_id=?`).bind(data.request_id).first();
-   return entry?json({ok:true,id:entry.id,received:entry.received,
-     ...(topic==='withdrawal'&&{acknowledgement:entry.withdrawal_sent?'sent':'saved'})}):null;
+     WHERE r.request_id=?`).bind(data.request_id).first();
+   if(!entry)return null;
+   if(entry.payload!==payload)return json({error:'receipt_not_found'},404);
+   const resend=retry&&topic==='withdrawal'&&enabled(env);
+   if(resend)await retryWithdrawalMail(env,entry.id);
+   const status=topic==='withdrawal'?await withdrawalStatus(env,entry.id):null;
+   return json({ok:true,id:entry.id,received:entry.received,...status});
  };
  try{
    await prepare(db);
-   const saved=await receipt();
+   const saved=await receipt(data.retry_acknowledgement===true);
    if(saved)return saved;
+   if(data.retry_acknowledgement===true)return json({error:'receipt_not_found'},404);
    const bucket=Math.floor(Date.now()/3600000);
    const key=await hash(bucket+':'+(req.headers.get('cf-connecting-ip')||'local'));
    await db.prepare('DELETE FROM contact_throttle WHERE bucket < ?').bind(bucket).run();
@@ -40,7 +47,7 @@ export async function contact(req,env){
    if(!limit)return json({error:'rate_limited'},429);
    const id='msg_'+crypto.randomUUID().replaceAll('-','').slice(0,16),received=new Date().toISOString();
    const stmts=[db.prepare('INSERT INTO shipsite_contact_messages (id,path,payload,created_at) VALUES (?,?,?,?)')
-     .bind(id,'/contact/',JSON.stringify({name,email,topic,message}),received)];
+     .bind(id,'/contact/',payload,received)];
    if(data.request_id)stmts.push(db.prepare('INSERT INTO contact_requests VALUES (?,?)').bind(data.request_id,id));
    if(enabled(env)){
      stmts.push(db.prepare('INSERT INTO support_outbox (message_id) VALUES (?)').bind(id));
@@ -55,14 +62,14 @@ export async function contact(req,env){
    await db.batch(stmts);
    // The receipt confirms storage. A mail outage must not lose a support request.
    if(enabled(env)){
-     const [accepted,acknowledged]=await Promise.all([
+     const [accepted]=await Promise.all([
        deliver(env,id,supportQueue).catch(()=>false),
-       topic==='withdrawal'?deliver(env,id,withdrawalQueue).catch(()=>false):false
+       topic==='withdrawal'?retryWithdrawalMail(env,id):false
      ]);
-     return json({ok:true,id,received,notification:accepted?'accepted':'queued',
-       ...(topic==='withdrawal'&&{acknowledgement:acknowledged?'sent':'saved'})});
+     const status=topic==='withdrawal'?await withdrawalStatus(env,id):null;
+     return json({ok:true,id,received,notification:accepted?'accepted':'queued',...status});
    }
-   return json({ok:true,id,received,...(topic==='withdrawal'&&{acknowledgement:'saved'})});
+   return json({ok:true,id,received,...(topic==='withdrawal'&&{acknowledgement:'unavailable'})});
  }catch{
    return await receipt().catch(()=>null)??json({error:'store_unavailable'},503);
  }
@@ -134,6 +141,31 @@ async function deliver(env,id,queue){
     .bind(result.messageId,Date.now(),id).run();
   console.log('support-email',id,'accepted');
   return true;
+}
+
+export async function getWithdrawalMailState(db,id){
+  const row=await db.prepare('SELECT accepted_at,attempts,next_try FROM withdrawal_outbox WHERE message_id=?').bind(id).first();
+  if(row?.accepted_at)return {acknowledgement:'sent'};
+  if(!row||row.attempts>=maxAttempts)return {acknowledgement:'unavailable'};
+  return {acknowledgement:'pending',nextTry:row.next_try};
+}
+
+export async function retryWithdrawalMail(env,id){
+  if(enabled(env))await deliver(env,id,withdrawalQueue);
+}
+
+async function withdrawalStatus(env,id){
+  const status=await getWithdrawalMailState(env.DB,id);
+  if(status.acknowledgement!=='pending')return status;
+  if(env.MAIL_WORKFLOW){
+    try{
+      await createMailJob(env.MAIL_WORKFLOW,'receipt-'+id,{kind:'withdrawal-receipt',messageId:id});
+    }catch{
+      // The submission is already durable. The original request can still retry the email.
+      console.warn('withdrawal-receipt job unavailable',id);
+    }
+  }
+  return {acknowledgement:'pending',retryAfter:Math.max(0,Math.ceil((status.nextTry-Date.now())/1000))};
 }
 
 export async function retrySupportMail(env){

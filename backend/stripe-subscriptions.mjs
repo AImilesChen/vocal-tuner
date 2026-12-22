@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
-import {deliverNotice,queueEvent} from './billing-notices.mjs';
+import {deliverNotice,queueEvent,sendYearlyNotice} from './billing-notices.mjs';
+import {createMailJob,yearlyNoticeLead} from './mail-jobs.mjs';
 import offer from '../lib/review-offer-contract.json' with {type:'json'};
 import {ensureAccountTables, error, identity, json, rate, redirect} from './account.mjs';
 
@@ -149,11 +150,30 @@ async function refreshPlan(stripe,env,customer,live){
         paid_until=excluded.paid_until,status=excluded.status
       WHERE plans.customer=excluded.customer`)
       .bind(row.account_id,customer,sub.id,entry.tier,sub.start_date,expiry,sub.cancel_at_period_end?'canceled':'active',customer,row.revision).run();
+    return active;
   }else{
     await db.prepare(`UPDATE plans SET status='expired',paid_until=0 WHERE account_id=? AND customer=?
       AND EXISTS(SELECT 1 FROM stripe_customers WHERE customer_id=? AND revision=?)`)
       .bind(row.account_id,customer,customer,row.revision).run();
   }
+}
+
+async function scheduleYearlyNotice(env,plan,event){
+  if(!env.MAIL_WORKFLOW||!env.SUPPORT_EMAIL||plan?.entry.interval!=='year')return;
+  const {sub,expiry}=plan;
+  if(sub.status!=='active'||sub.cancel_at_period_end||sub.cancel_at||sub.pause_collection||
+      sub.collection_method!=='charge_automatically'||sub.items.data[0].current_period_end!==expiry)return;
+  const previous=event.data.previous_attributes;
+  const resumed=expiry-clock()<=yearlyNoticeLead&&event.type==='customer.subscription.updated'&&
+    (previous?.cancel_at_period_end||previous?.cancel_at||previous?.pause_collection);
+  const jobId='year-'+sub.id+'-'+expiry+(resumed?'-'+event.id:'');
+  await createMailJob(env.MAIL_WORKFLOW,jobId,{kind:'yearly-renewal',subscription:sub.id,end:expiry});
+}
+
+export async function deliverYearlyReminder(env,subscription,end){
+  if(stripeMode(env)!=='live'||!env.SUPPORT_EMAIL)return true;
+  const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),timeout:10000,maxNetworkRetries:1});
+  return await sendYearlyNotice(stripe,env,subscription,end,offers(env));
 }
 
 async function webhook(request,stripe,env,authSchema,schema,live){
@@ -186,10 +206,11 @@ async function webhook(request,stripe,env,authSchema,schema,live){
   }
   if(!customer)return json({ok:true});
   if(await env.DB.prepare('SELECT id FROM stripe_events WHERE id=?').bind(event.id).first())return json({ok:true});
-  if(event.type!=='invoice.upcoming')await refreshPlan(stripe,env,customer,live);
+  const paidPlan=event.type==='invoice.upcoming'?null:await refreshPlan(stripe,env,customer,live);
   const notice=live&&env.SUPPORT_EMAIL?await queueEvent(stripe,env,customer,event,offers(env)):null;
   // A transient delivery failure asks Stripe to retry this signed event. No polling is needed.
   if(notice&&!await deliverNotice(stripe,env,notice,offers(env)))return error('mail_retry',503);
+  if(live)await scheduleYearlyNotice(env,paidPlan,event);
   await env.DB.prepare('INSERT OR IGNORE INTO stripe_events(id,processed) VALUES(?,?)').bind(event.id,clock()).run();
   return json({ok:true});
 }

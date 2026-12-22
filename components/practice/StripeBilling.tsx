@@ -1,5 +1,5 @@
 'use client';
-import {createContext,useContext,useEffect,useState} from 'react';
+import {createContext,useContext,useEffect,useRef,useState} from 'react';
 import {ArrowRight} from 'lucide-react';
 import {signInPath,useAccount} from '../AccountArea';
 
@@ -52,18 +52,35 @@ async function billing(path:string,body:object={}){
   return result;
 }
 
-const PricingStatus=createContext<ReturnType<typeof useStripeStatusRequest>|null>(null);
+const PricingStatus=createContext<(ReturnType<typeof useStripeStatusRequest>&{selected:'monthly'|'yearly'|null})|null>(null);
 export function PricingProvider({children}:{children:React.ReactNode}){
   const status=useStripeStatusRequest();
-  return <PricingStatus.Provider value={status}>{children}</PricingStatus.Provider>;
+  const [selected,setSelected]=useState<'monthly'|'yearly'|null>(null);
+  useEffect(()=>{
+    const plan=new URLSearchParams(location.search).get('plan');
+    if(plan==='monthly'||plan==='yearly')setSelected(plan);
+  },[]);
+  return <PricingStatus.Provider value={{...status,selected}}>{children}</PricingStatus.Provider>;
 }
 
 export function SubscribeButton({tier}:{tier:Tier}){
-  const {active,failed,retry}=useContext(PricingStatus)!;
+  const {active,failed,retry,selected}=useContext(PricingStatus)!;
   const {state,refresh}=useAccount();
   const [pending,setPending]=useState(false);
   const [failure,fail]=useState('');
   const cycle=tier==='review-year'?'yearly':'monthly';
+  const loggedIn=typeof state==='object';
+  const paid=loggedIn&&(state.plan==='review'||state.plan==='review-year');
+  const resumeSelection=selected===cycle&&loggedIn&&!paid&&active?.checkoutEnabled===true;
+  const selectedActions=useRef<HTMLDivElement>(null);
+  const revealed=useRef(false);
+  useEffect(()=>{
+    if(!resumeSelection||revealed.current||!selectedActions.current)return;
+    revealed.current=true;
+    const actions=selectedActions.current;
+    actions.closest('article')?.scrollIntoView({block:'nearest'});
+    actions.querySelector('button')?.focus({preventScroll:true});
+  },[resumeSelection]);
   if(failed||state==='retry')return <div className="price-actions">
     <button type="button" aria-label={'Retry '+cycle+' checkout'} onClick={()=>{retry();if(state==='retry')void refresh();}}>
       Retry checkout
@@ -72,7 +89,6 @@ export function SubscribeButton({tier}:{tier:Tier}){
   if(active===undefined||state==='loading')return <div className="price-status" role="status">Checking checkout…</div>;
   if(!active?.checkoutEnabled||state==='off')return <p className="price-status">Checkout unavailable</p>;
   const test=active.mode==='test';
-  const paid=typeof state==='object'&&(state.plan==='review'||state.plan==='review-year');
   async function subscribe(){
     if(pending)return;
     setPending(true);fail('');
@@ -81,12 +97,13 @@ export function SubscribeButton({tier}:{tier:Tier}){
       location.assign(result.url);
     }catch(err){fail((err as Error).message);setPending(false)}
   }
-  return <div className="price-actions">
+  return <div className="price-actions" ref={selectedActions} data-plan-selected={resumeSelection?'true':undefined}>
+    {resumeSelection&&<p className="price-plan-selected" role="status">{cycle==='yearly'?'Yearly':'Monthly'} plan selected</p>}
     {paid?<a href="/account/">Manage subscription<ArrowRight aria-hidden="true"/></a>:
       typeof state==='object'?<button type="button" disabled={pending} onClick={subscribe}>
         {pending?'Opening Stripe…':test?'Start test checkout':'Subscribe '+cycle}
         {!pending&&<ArrowRight aria-hidden="true"/>}
-      </button>:<a href={signInPath('/pricing/')} aria-label={test?'Sign in to test checkout':'Sign in to subscribe '+cycle}>
+      </button>:<a href={signInPath('/pricing/?plan='+cycle)} aria-label={test?'Sign in to test checkout':'Sign in to subscribe '+cycle}>
         {test?'Sign in to test checkout':'Sign in to subscribe'}<ArrowRight aria-hidden="true"/>
       </a>}
     {failure&&<p role="alert">{failure}</p>}

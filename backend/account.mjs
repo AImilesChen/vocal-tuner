@@ -12,7 +12,7 @@ const sessionCookie='shipsite_session', buyerCookie='vocal_buyer', oauthCookie='
 const active = env => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.DB);
 export const sameOrigin = request => request.headers.get('Origin')===new URL(request.url).origin || (!request.headers.has('Origin') && !request.headers.has('Sec-Fetch-Site'));
 const failure = code => redirect('/?sign_in='+code,[cookie(oauthCookie,'',0)]);
-const safeNext = value => /^\/(?:pricing\/|history\/(?:[a-f0-9-]{36}\/)?|account\/|vocal-range-test\/|about\/|privacy\/|contact\/|terms\/|cookies\/|refund\/|\?sign_in=complete)?$/.test(value||'') ? value : '/';
+const safeNext = value => /^\/pricing\/\?plan=(monthly|yearly)$/.test(value||'') ? value : /^\/(?:pricing\/|history\/(?:[a-f0-9-]{36}\/)?|account\/|vocal-range-test\/|about\/|privacy\/|contact\/|terms\/|cookies\/|refund\/|\?sign_in=complete)?$/.test(value||'') ? value : '/';
 
 // Only run the additive migration once per DB binding per isolate, before OAuth writes.
 // Do not cache in-flight D1 promises across Worker request contexts.

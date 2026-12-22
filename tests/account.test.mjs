@@ -58,6 +58,9 @@ test('OAuth requires matching browser, one-time state, verified email and intern
   assert.match((await login('/')).headers.get('Location'),/exchange_failed/);
   verified=true;
   assert.equal((await login('https://other.invalid/')).headers.get('Location'),'/');
+  assert.equal((await login('/pricing/?plan=yearly')).headers.get('Location'),'/pricing/?plan=yearly');
+  assert.equal((await login('/pricing/?plan=monthly')).headers.get('Location'),'/pricing/?plan=monthly');
+  assert.equal((await login('/pricing/?plan=yearly&next=https://other.invalid')).headers.get('Location'),'/');
   const session=await login('/vocal-range-test/');
   assert.equal(session.headers.get('Location'),'/vocal-range-test/');
   assert.match(session.headers.getSetCookie()[0],/Secure; SameSite=Lax; Max-Age=2592000; HttpOnly/);
@@ -357,14 +360,18 @@ test('a withdrawal stores a guest receipt and sends a deduplicated acknowledgeme
 
   for(let attempt=0;attempt<3;attempt++){
     const result=await (await send({...data,email:customer.toUpperCase(),request_id:crypto.randomUUID()})).json();
-    assert.equal(result.acknowledgement,attempt===2?'saved':'sent');
+    assert.equal(result.acknowledgement,attempt===2?'unavailable':'sent');
   }
   assert.equal(sent.filter(mail=>mail.to.toLowerCase()===customer).length,3);
   assert.equal(db.prepare("SELECT count(*) AS n FROM shipsite_contact_messages").get().n,4);
 });
 
-test('a failed withdrawal acknowledgement retains the receipt and can retry independently',async t=>{
-  const {env,db}=fixture(t),sent=[];
+test('a failed withdrawal acknowledgement creates one durable job and can retry the original receipt',async t=>{
+  const {env,db}=fixture(t),sent=[],jobs=new Map();
+  env.MAIL_WORKFLOW={create:async task=>{
+    if(jobs.has(task.id))throw Error('(instance.already_exists)');
+    jobs.set(task.id,task.params);
+  }};
   env.SHIPSITE_ENVIRONMENT='production';
   let available=false;
   env.SUPPORT_EMAIL={send:async mail=>{
@@ -374,16 +381,24 @@ test('a failed withdrawal acknowledgement retains the receipt and can retry inde
   }};
   const body=JSON.stringify({topic:'withdrawal',name:'Test Guest',email:'guest@example.invalid',
     message:'Test withdrawal statement',request_id:crypto.randomUUID()});
-  const send=()=>contact(new Request(host+'/api/_site/contact',{
-    method:'POST',headers:{origin:host,'Content-Type':'application/json'},body
+  const send=(patch={})=>contact(new Request(host+'/api/_site/contact',{
+    method:'POST',headers:{origin:host,'Content-Type':'application/json'},
+    body:JSON.stringify({...JSON.parse(body),...patch})
   }),env);
   const first=await (await send()).json();
-  assert.equal(first.acknowledgement,'saved');
+  assert.equal(first.acknowledgement,'pending');
+  assert.ok(first.retryAfter>0);
   assert.equal(first.notification,'accepted');
   assert.equal(db.prepare('SELECT failure FROM withdrawal_outbox').get().failure,'UNCONFIRMED');
+  assert.deepEqual([...jobs.values()],[{kind:'withdrawal-receipt',messageId:first.id}]);
+  assert.equal((await send({retry_acknowledgement:true,email:'different@example.invalid'})).status,404);
+  assert.equal((await send({retry_acknowledgement:true,request_id:crypto.randomUUID()})).status,404);
+  assert.equal((await (await send({retry_acknowledgement:true})).json()).acknowledgement,'pending');
   available=true;
   db.exec('UPDATE withdrawal_outbox SET next_try=0');
-  await Promise.all([retrySupportMail(env),retrySupportMail(env)]);
+  await Promise.all([send({retry_acknowledgement:true}),retrySupportMail(env)]);
   assert.equal(sent.length,2);
   assert.equal((await (await send()).json()).acknowledgement,'sent');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM shipsite_contact_messages').get().n,1);
+  assert.equal(jobs.size,1);
 });

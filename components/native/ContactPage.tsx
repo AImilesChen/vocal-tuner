@@ -4,6 +4,7 @@ import type {NativeRouteProps} from './registry';
 import {SiteHeader,SiteFooter} from '@/components/site/SiteChrome';
 import {Text} from './HomePage';
 
+type ReceiptMail='sent'|'pending'|'unavailable';
 const topics = {
   practice:'Practice and technical help', billing:'Billing and subscriptions',
   privacy:'Privacy and data access', delete:'Request account or data deletion',
@@ -16,7 +17,9 @@ export function ContactPage({config,route,content}:NativeRouteProps){
   const [error,fail] = useState('');
   const [review,show] = useState(false);
   const [receipt,save] = useState('');
-  const [receiptEmailed,setReceiptEmailed] = useState(false);
+  const [receiptMail,setReceiptMail] = useState<ReceiptMail>('unavailable');
+  const [mailNotice,setMailNotice] = useState('');
+  const [retrying,setRetrying] = useState(false);
   const request = useRef({id:'',payload:''});
   const withdraw = topic==='withdrawal';
   useEffect(()=>{
@@ -42,7 +45,8 @@ export function ContactPage({config,route,content}:NativeRouteProps){
         body:JSON.stringify({email,name,topic,message,request_id:request.current.id})});
       const result=await response.json();
       if(response.ok&&result.ok&&result.id&&result.received){
-        setReceiptEmailed(result.acknowledgement==='sent');
+        setReceiptMail(result.acknowledgement==='sent'||result.acknowledgement==='pending'
+          ?result.acknowledgement:'unavailable');
         save(['Vocal Tuner · '+topics[topic as keyof typeof topics],result.id,result.received,
           name,email,message,'support@vocaltuner.net'].filter(Boolean).join('\n'));
       } else if(response.status===429)fail('Too many requests. Please email support or try again later.');
@@ -50,6 +54,25 @@ export function ContactPage({config,route,content}:NativeRouteProps){
     }catch{fail('We could not confirm receipt. Please retry or email support@vocaltuner.net.')}
     finally{setBusy(false)}
   }
+  async function retryReceiptEmail(){
+    if(retrying||!request.current.id)return;
+    setRetrying(true);
+    setMailNotice('');
+    try{
+      const response=await fetch('/api/_site/contact',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...JSON.parse(request.current.payload),request_id:request.current.id,retry_acknowledgement:true})});
+      if(!response.ok)throw Error('Receipt status unavailable');
+      const result=await response.json();
+      const status=result.acknowledgement;
+      setReceiptMail(status==='sent'||status==='pending'?status:'unavailable');
+      if(status==='pending'&&result.retryAfter>0){
+        const minutes=Math.ceil(result.retryAfter/60);
+        setMailNotice('You can check again in about '+minutes+' '+(minutes===1?'minute.':'minutes.'));
+      }
+    }catch{setMailNotice('Could not check the email status. Try again or use the downloaded receipt.');}
+    finally{setRetrying(false);}
+  }
+
   return <>
     <SiteHeader config={config} route={route}/>
     <main id="main" className="vt-info">
@@ -57,9 +80,19 @@ export function ContactPage({config,route,content}:NativeRouteProps){
       <div className="vt-columns vt-support">
         {receipt?<section role="status">
           <h2>{withdraw?'Withdrawal received':'Request received'}</h2>
-          <p>{withdraw&&receiptEmailed?'We sent an acknowledgement to your confirmation email.':'Download and keep this receipt for your records.'} We will review the request and follow up by email.</p>
+          <p>{withdraw&&receiptMail==='sent'?'We sent an acknowledgement to your confirmation email.':
+            withdraw&&receiptMail==='pending'?'Your request was saved. The acknowledgement email is pending.':
+            withdraw?'Your request was saved. Email acknowledgement is unavailable.':
+            'Download and keep this receipt for your records.'} We will review the request and follow up by email.</p>
           <pre>{receipt}</pre>
-          <a className="vt-solid" download="vocal-tuner-receipt.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(receipt)}>Download receipt</a>
+          <div className="vt-receipt-actions">
+            <a className="vt-solid" download="vocal-tuner-receipt.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(receipt)}>Download receipt</a>
+            {withdraw&&receiptMail==='pending'&&<button type="button" className="vt-choices" onClick={retryReceiptEmail} disabled={retrying}>
+              {retrying?'Checking email…':'Retry receipt email'}
+            </button>}
+          </div>
+          {mailNotice&&<p role="status">{mailNotice}</p>}
+          {withdraw&&receiptMail==='unavailable'&&<p>For an emailed copy, <a href="mailto:support@vocaltuner.net">contact support</a> with your reference number.</p>}
         </section>:<form data-shipsite-contact onSubmit={send}>
           <label>Topic<select value={topic} disabled={busy||review} onChange={e=>{change(e.target.value);fail('')}}>
             {Object.entries(topics).map(([k,label])=><option key={k} value={k}>{label}</option>)}

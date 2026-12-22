@@ -23,6 +23,7 @@
 .vt-support form :is(input,textarea,select){display:block;width:100%;min-width:0;font:400 16px/1.5 Inter,sans-serif;border:1px solid #54687a;border-radius:9px;padding:11px;color:var(--text);background:var(--background)}
 .vt-support form p {margin:0;font-size:15px}
 .vt-support pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-bottom:16px}
+.vt-receipt-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .vt-support [role=alert]{color:#ffb395}
 .vt-choices {background:none;border:0;cursor:pointer;font:inherit;min-height:44px;padding:0 4px}
 .vt-info .vt-choices {margin-left:10px}

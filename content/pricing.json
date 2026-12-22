@@ -156,7 +156,7 @@
     },
     {
       "question": "How do I cancel my subscription?",
-      "answer": "Open [My account](/account/), choose Manage billing and cancel renewal in Stripe. Your plan renews automatically until you cancel. We send a reminder to your verified account email when Stripe issues the upcoming renewal notice. Your account also shows the renewal date and lets you download a calendar reminder. You keep Pro access through the end of the period you have paid for."
+      "answer": "Open [My account](/account/), choose Manage billing and cancel renewal in Stripe. Your plan renews automatically until you cancel. We aim to email your verified account address 30 days before yearly renewal. Monthly reminders go out when Stripe issues its upcoming renewal notice. Your account also shows the renewal date and lets you download a calendar reminder. You keep Pro access through the end of the period you have paid for."
     }
   ],
   "schema": {

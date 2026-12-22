@@ -56,6 +56,11 @@ workers_dev = true
 name = "SUPPORT_EMAIL"
 allowed_sender_addresses = ["support@vocaltuner.net"]
 
+[[env.production.workflows]]
+name = "vocal-tuner-mail"
+binding = "MAIL_WORKFLOW"
+class_name = "VocalTunerMailWorkflow"
+
 [env.production.triggers]
 crons = []
 

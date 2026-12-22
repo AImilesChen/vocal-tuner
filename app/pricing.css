@@ -101,6 +101,8 @@
 }
 .price-month .price-actions :is(a,button) {background:#1b92dc2b;border-color:#54bcfa;color:#a6deff}
 .price-year .price-actions :is(a,button) {background:linear-gradient(165deg,#8cffe0,#46ecc5);color:#031714;border-color:transparent}
+.price-card:has([data-plan-selected="true"]) {outline:2px solid var(--tint);outline-offset:3px}
+.price-actions .price-plan-selected {color:var(--tint);font:600 14px/1.4 Inter,sans-serif;margin:0}
 .price-actions svg {width:19px;height:19px;flex:none}
 .price-actions :is(a,button):hover {filter:brightness(1.12);box-shadow:inset 0 0 0 1px var(--tint)}
 .price-actions button:disabled {opacity:.7;cursor:wait}

@@ -28,7 +28,9 @@ export function billingEmail(to,{kind,tier,amount,end,scheduled=false,partial=fa
     subject='Your Vocal Tuner subscription renews on '+date(end).split(',')[0];
     heading='Upcoming renewal';
     summary=name+' · '+money(amount)+' on '+date(end);
-    lines=[renewal,'We’ll charge your saved payment method. No action is needed to keep Pro.',manage];
+    const charge=amount===0?'Your current invoice preview shows no payment due this cycle.':
+      'We’ll charge your saved payment method. No action is needed to keep Pro.';
+    lines=[renewal,charge,manage];
     action='Manage subscription';
   }else if(kind==='cancellation'){
     subject='Vocal Tuner '+name+' renewal is off';

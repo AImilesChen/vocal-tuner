@@ -1,4 +1,5 @@
 import {events, recentResults} from "./backend/events.mjs";
+export {VocalTunerMailWorkflow} from './backend/mail-workflow.mjs';
 import {contact,retrySupportMail} from "./backend/contact.mjs";
 import {account} from "./backend/account.mjs";
 import {practices} from "./backend/practices.mjs";

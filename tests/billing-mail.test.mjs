@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import Stripe from 'stripe';
-import {stripeSubscriptions} from '../backend/stripe-subscriptions.mjs';
+import {deliverYearlyReminder,stripeSubscriptions} from '../backend/stripe-subscriptions.mjs';
 
 const sql=name=>readFileSync(new URL('../migrations/'+name+'.sql',import.meta.url),'utf8');
 const auth=sql('0004_auth_ready'),billing=sql('0006_stripe_subscriptions');
@@ -43,6 +43,10 @@ function fixture(t,year=false,days=year?30:3){
       case '/v1/subscriptions':return Response.json({data:[sub]});
       case '/v1/subscriptions/sub_site':return Response.json(sub);
       case '/v1/invoices':return Response.json({data:[invoice]});
+      case '/v1/invoices/create_preview':
+        return Response.json({customer:sub.customer,currency:'usd',amount_due:amount-99,lines:{data:[
+          {...invoice.lines.data[0],period:{start:item.current_period_end}}
+        ]}});
       case '/v1/charges/ch_site':return Response.json(charge);
       case '/v1/refunds/re_site':return Response.json(refund);
       case '/v1/invoice_payments':
@@ -185,6 +189,7 @@ test('production has no recurring Worker triggers',()=>{
   const config=readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8');
   assert.match(config,/\[env\.production\.triggers\]\s*crons = \[\]/);
   assert.doesNotMatch(readFileSync(new URL('../worker.mjs',import.meta.url),'utf8'),/\bscheduled\s*\(/);
+  assert.doesNotMatch(config,/^schedules\s*=/m);
 });
 
 test('failed delivery is retried on signed Stripe redelivery and concurrent duplicates are suppressed',async t=>{
@@ -199,4 +204,44 @@ test('failed delivery is retried on signed Stripe redelivery and concurrent dupl
   assert.equal((await event('invoice.paid',invoice,'evt_retry')).status,200);
   assert.equal(sent.length,1);
   assert.equal(db.prepare('SELECT state FROM billing_outbox').get().state,'accepted');
+});
+
+test('annual paid cycles create a single one-time job and the preview notice deduplicates the Stripe reminder',async t=>{
+  const {env,sub,item,invoice,event,now,upcoming,sent,db}=fixture(t,true,365);
+  const jobs=new Map();
+  env.MAIL_WORKFLOW={create:async task=>{
+    if(jobs.has(task.id))throw Error('(instance.already_exists)');
+    jobs.set(task.id,task.params);
+  }};
+  assert.equal((await event('invoice.paid',invoice)).status,200);
+  assert.equal((await event('customer.subscription.updated',sub)).status,200);
+  assert.equal(jobs.size,1);
+  const task=[...jobs.values()][0];
+  assert.deepEqual(task,{kind:'yearly-renewal',subscription:sub.id,end:item.current_period_end});
+  assert.equal(await deliverYearlyReminder(env,task.subscription,task.end),false);
+  assert.equal(sent.length,1);
+  t.mock.method(Date,'now',()=>(now+335*day)*1000);
+  assert.equal(await deliverYearlyReminder(env,task.subscription,task.end),true);
+  await upcoming();
+  assert.equal(await deliverYearlyReminder(env,task.subscription,task.end),true);
+  assert.equal(sent.length,2);
+  assert.match(sent[1].text,/US\$48.91 on/);
+  assert.match(sent[1].text,/US\$49.90 per year/);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM billing_outbox WHERE kind='renewal'").get().n,1);
+});
+
+test('an early annual job rechecks Stripe and skips a cancellation, and monthly payments do not create jobs',async t=>{
+  const {env,sub,item,invoice,event,sent,price}=fixture(t,true,21);
+  let count=0;
+  env.MAIL_WORKFLOW={create:async()=>{count++}};
+  await event('invoice.paid',invoice);
+  sub.cancel_at_period_end=true;
+  assert.equal(await deliverYearlyReminder(env,sub.id,item.current_period_end),true);
+  assert.equal(sent.length,1);
+  assert.equal(count,1);
+  sub.cancel_at_period_end=false;
+  price.id='price_month';price.recurring.interval='month';price.unit_amount=799;
+  invoice.amount_paid=799;invoice.lines.data[0].pricing.price_details.price='price_month';
+  await event('invoice.paid',invoice);
+  assert.equal(count,1);
 });

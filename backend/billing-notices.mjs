@@ -1,4 +1,5 @@
 import {billingEmail} from './billing-email.mjs';
+import {yearlyNoticeLead} from './mail-jobs.mjs';
 
 const now=()=>Math.floor(Date.now()/1000);
 const id=value=>typeof value==='string'?value:value?.id;
@@ -88,6 +89,39 @@ export async function queueEvent(stripe,env,customer,event,offers){
   }
 }
 
+function canRenew(sub,item,offer){
+  return sub.livemode&&sub.status==='active'&&!sub.cancel_at_period_end&&!sub.cancel_at&&
+    !sub.pause_collection&&sub.collection_method==='charge_automatically'&&sub.items.data.length===1&&
+    item?.quantity===1&&id(item.price)===offer.price&&item.price.unit_amount===offer.amount&&item.price.currency==='usd';
+}
+
+export async function sendYearlyNotice(stripe,env,subscription,end,offers){
+  const until=end-now();
+  if(until<=0)return true;
+  if(until>yearlyNoticeLead+60)return false;
+  const offer=offers.find(entry=>entry.interval==='year');
+  const row=await env.DB.prepare(`SELECT p.account_id,c.customer_id FROM plans p
+    JOIN stripe_customers c ON c.account_id=p.account_id AND c.customer_id=p.customer
+    WHERE p.subscription=? AND p.paid_until=? AND p.status='active' AND p.tier=?`)
+    .bind(subscription,end,offer.tier).first();
+  if(!row)return true;
+  const sub=await stripe.subscriptions.retrieve(subscription);
+  const item=sub.items?.data?.[0];
+  if(id(sub.customer)!==row.customer_id||item?.current_period_end!==end||!canRenew(sub,item,offer))return true;
+
+  // Stripe previews the next invoice, including applicable credits, without creating a charge.
+  const upcoming=await stripe.invoices.createPreview({customer:row.customer_id,subscription});
+  const matchingLine=upcoming.lines?.data?.some(line=>line.quantity===1&&line.period?.start===end&&
+    id(line.pricing?.price_details?.price)===offer.price&&!line.parent?.subscription_item_details?.proration);
+  if(id(upcoming.customer)!==row.customer_id||upcoming.currency!=='usd'||!matchingLine||
+      !Number.isSafeInteger(upcoming.amount_due)||upcoming.amount_due<0)throw Error('Yearly invoice preview unavailable');
+  const notice=await enqueue(env.DB,row.account_id,subscription,offer,'renewal',subscription+':'+end,end,upcoming.amount_due);
+  // If a cancellation raced delivery and has now been reversed, recheck before sending.
+  await env.DB.prepare("UPDATE billing_outbox SET state='pending',attempts=0,next_try=0 WHERE notice=? AND state='skipped'")
+    .bind(notice).run();
+  return await deliverNotice(stripe,env,notice,offers);
+}
+
 async function currentNotice(stripe,row,offers){
   if(row.kind==='refund'){
     const refund=await stripe.refunds.retrieve(row.notice.slice('refund:'.length));
@@ -113,8 +147,7 @@ async function currentNotice(stripe,row,offers){
     return false;
   }
   if(row.kind==='welcome')return true;
-  return !row.scheduled&&row.status==='active'&&!sub.pause_collection&&sub.collection_method==='charge_automatically'&&
-    item.quantity===1&&item.price.unit_amount===row.amount&&item.price.currency==='usd';
+  return row.status==='active'&&canRenew(sub,item,plan);
 }
 
 export async function deliverNotice(stripe,env,notice,offers){
