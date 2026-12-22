@@ -1,25 +1,35 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowLeft,ArrowUpDown,CalendarDays,ChevronDown,ChevronRight,Clock3,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
+import {ArrowLeft,ArrowUpDown,CalendarDays,ChevronDown,ChevronRight,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
 import {SiteHeader,SiteFooter} from '../site/SiteChrome';
 import {useAccount,type Profile} from '../AccountArea';
 import {StripeAccountBilling} from './StripeBilling';
+import {FirstPractice,HistoryRow,HistoryTitle,SampleHistory,Summary,TakeKey} from './History';
 import {Compare} from './Compare';
 import {Plot} from '../tuner/Plot';
 import {cents,ending,hz} from '../tuner/pitch';
 import type {NativeRouteProps} from '../native/registry';
 import {Access,Sheet} from './Sheet';
-import {dateLabel,detailPath,duration,label,request,timeLabel,unpack,type RecordItem} from './client';
+import {dateLabel,label,request,timeLabel,unpack,type RecordItem} from './client';
 
 export function LibraryPage({config,route}:NativeRouteProps){
   const {state}=useAccount();
   const account=route.path==='/account/';
+  const [sample,setSample]=useState(false);
+  useEffect(()=>{
+    if(account)return;
+    const sync=()=>setSample(location.pathname==='/history/'&&['#sample','#sample/report'].includes(location.hash));
+    sync();
+    window.addEventListener('hashchange',sync);
+    return ()=>window.removeEventListener('hashchange',sync);
+  },[account]);
   return <>
     <SiteHeader config={config} route={route}/>
     <main id="main" className="pc-page">
-      {state==='loading'?<p role="status">Loading…</p>:
+      {sample?<SampleHistory/>:state==='loading'?<p role="status">Loading…</p>:
         typeof state==='object'&&account?<Account profile={state}/>:
-        typeof state==='object'&&state.plan!=='free'?<Library key={state.user.id} owner={state.user.id}/>:
+        typeof state==='object'&&state.plan==='free'?<SampleHistory/>:
+        typeof state==='object'?<Library key={state.user.id} owner={state.user.id}/>:
         <div className="pc-gate"><Access page={account?'My account':'Practice history'}/></div>}
     </main>
     <SiteFooter config={config} route={route}/>
@@ -91,10 +101,10 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
     return ()=>window.removeEventListener('hashchange',sync);
   },[]);
   const [day,setDay]=useState(''),[target,setTarget]=useState(''),[order,setOrder]=useState('new');
+  if(!items.length)return <FirstPractice/>;
   if(comparing)return <Compare owner={owner} items={items}/>;
   const days=[...new Set(items.map(i=>dateLabel(i.created)))];
   const targets=[...new Set(items.flatMap(i=>i.takes.map(t=>t.target)))].sort();
-  const seconds=items.reduce((s,i)=>s+i.seconds,0);
   const today=new Date(), yesterday=new Date();
   yesterday.setDate(today.getDate()-1);
   const groups=new Map<string,RecordItem[]>();
@@ -104,19 +114,16 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
     const list=groups.get(d)??[];
     list.push(item);groups.set(d,list);
   }
-  return <>
-    <div className="pc-heading"><h1>Practice history</h1>
-      <div className="cmp-links">
+  return <div className="ph ph-library">
+    <div className="ph-title">
+      <HistoryTitle/>
+      <div className="ph-actions">
         <a href="#compare" className="pc-btn"><ChartNoAxesCombined/>Compare days</a>
         <a href="/" className="pc-btn main"><Plus/>New practice</a>
       </div>
     </div>
-    <div className="pc-summary">
-      <div><Music2/><strong>{items.length}</strong>{items.length===1?'Practice':'Practices'}</div>
-      <div><Clock3/><strong>{!seconds?'0 s':seconds<60?duration(seconds):Math.round(seconds/60)+' min'}</strong>Practice time</div>
-      <div><CalendarDays/><strong>{days.length}</strong>{days.length===1?'Practice day':'Practice days'}</div>
-    </div>
-    {items.length>0&&<div className="pc-filter">
+    <Summary items={items} dates={days}/>
+    <div className="pc-filter">
       <label><CalendarDays/><span>{day||'All dates'}</span><ChevronDown/>
         <select aria-label="Filter by date" value={day} onChange={e=>setDay(e.target.value)}>
           <option value="">All dates</option>{days.map(d=><option key={d}>{d}</option>)}</select>
@@ -129,19 +136,17 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
         <select aria-label="Sort practices" value={order} onChange={e=>setOrder(e.target.value)}>
           <option value="new">Newest first</option><option value="old">Oldest first</option></select>
       </label>
-    </div>}
-    {!groups.size&&<div className="pc-empty"><History size={42}/><h2>{items.length?'No matching practices':'No saved practices yet'}</h2>
-      {items.length?<button className="pc-btn" onClick={()=>{setDay('');setTarget('')}}>Clear filters</button>:
-        <p>Record two takes and choose Save practice to see them here.</p>}</div>}
-    {[...groups].map(([d,rows])=><section key={d} className="pc-group">
-      <h2>{d===dateLabel(+today)?'Today':d===dateLabel(+yesterday)?'Yesterday':d}</h2>
-      {rows.map(item=><a className="pc-record" key={item.id} href={detailPath(item.id)}>
-        <div><strong>{item.name}</strong><time>{timeLabel(item.created)}</time></div>
-        <Plot mini label="Pitch traces" lines={item.takes.map((t,i)=>({key:String(i+1),points:unpack(t).points,stopped:true}))}/>
-        <div><span>{duration(item.seconds)}</span><span>2 takes</span></div><ChevronRight/>
-      </a>)}
+    </div>
+    {!groups.size&&<div className="pc-empty"><History size={42}/><h2>No matching practices</h2>
+      <button className="pc-btn" onClick={()=>{setDay('');setTarget('')}}>Clear filters</button></div>}
+    {[...groups].map(([d,rows],i)=><section key={d} className="ph-group">
+      <div className="ph-sub">
+        <h2>{d===dateLabel(+today)?'Today':d===dateLabel(+yesterday)?'Yesterday':d}</h2>
+        {i===0&&<TakeKey/>}
+      </div>
+      {rows.map(item=><HistoryRow key={item.id} item={item}/>)}
     </section>)}
-  </>;
+  </div>;
 }
 function Detail({item,owner}:{item:RecordItem;owner:string}){
   const [name,setName]=useState(item.name),[draft,setDraft]=useState(item.name);

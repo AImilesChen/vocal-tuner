@@ -1,8 +1,6 @@
 /* Cross-day comparisons, inside the private practice library. */
 .pc-page:has(.cmp){padding:14px 0 24px}
-.cmp-links,.cmp-heading,.cmp-bar,.cmp-key,.cmp-line,.cmp-line>label:first-child,.cmp-results h2,.cmp-actions span,.cmp-actions>div{display:flex;align-items:center}
-.cmp-links{gap:16px}
-.cmp-links a.pc-btn{font-size:clamp(17px,1.45vw,21px);padding-inline:1em}
+.cmp-heading,.cmp-bar,.cmp-line,.cmp-line>label:first-child,.cmp-actions span,.cmp-actions>div{display:flex;align-items:center}
 .cmp h1{outline:none;overflow-wrap:anywhere;min-width:0}
 .cmp-heading{justify-content:space-between;gap:16px;margin:1px 0 8px}
 .cmp-heading a{padding-block:10px}
@@ -42,30 +40,10 @@
 .cmp-tip,.cmp .cmp-show{padding-bottom:12px}
 .cmp-tip a,.cmp .cmp-show{color:var(--accent);text-decoration:underline}
 .cmp-bar .pc-btn:disabled{cursor:not-allowed}
-.cmp-results{max-width:1170px;margin:auto}
-.cmp-results .cmp-heading .pc-btn{font-size:18px;min-height:48px;flex:none}
-.cmp-results>p{font-size:1em}
 @media(min-width:761px){
- .cmp-results .cmp-heading{margin:0}
- .cmp-results .cmp-key{margin:6px 0}
- .cmp-results canvas{height:clamp(186px,30svh,360px)}
- .cmp-results>.pc-btn{min-height:58px}
  .cmp-report{max-width:1060px;padding-left:4%}
  .cmp-intro{padding-top:clamp(60px,11svh,132px)}
 }
-.cmp-key{justify-content:center;gap:5%;font-weight:600;margin:12px 0}
-.cmp-key span{display:inline-flex;gap:10px;align-items:center}
-.cmp-key span:before{border:0;background:none;content:'';border-top:4px dashed #69cdfb;width:2.5em}
-.cmp-key span+span:before{border-top:4px solid var(--accent)}
-.cmp-results canvas{display:block;width:100%;height:clamp(185px,30svh,368px)}
-.cmp-results h2{font-size:clamp(28px,2.6vw,38px);gap:14px;margin:18px 0 14px}
-.cmp-results h2 svg,.cmp-results b,.cmp-results .exact{color:var(--accent);font-weight:700}
-.cmp-results h2 svg{width:1em;height:1em;flex:none}
-.cmp-results table{display:table;width:86%;margin:auto;table-layout:fixed}
-.cmp-results th:first-child{width:37%}
-.cmp-results :is(td,th){text-align:left;font-weight:500;padding:6px 9px;border-bottom:1px solid #687480;overflow-wrap:anywhere}
-.cmp-results tbody th{font-weight:650}
-.cmp-results>.pc-btn{display:flex;width:min(100%,392px);margin:28px auto 0}
 .cmp-report{width:min(100%,1080px);margin:auto;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:0 7%;grid-template-rows:auto 1fr;padding-top:14px}
 .cmp-report figure{margin:0;background:transparent;grid-column:1;grid-row:1/3;align-self:center}
 .cmp-report canvas{display:block;background:white;width:min(100%,calc((100svh - 148px)*.77273));min-width:min(100%,355px);aspect-ratio:612/792;margin:auto;box-shadow:0 8px 32px #0004}
@@ -83,7 +61,6 @@
 .cmp-actions p[role=status]{text-align:center;margin-top:14px}
 .cmp-actions p[role=alert]{margin-bottom:12px}
 @media(max-width:960px){
- .cmp-links{gap:10px}
  .cmp-picker .pc-filter label{min-width:166px}
  .cmp-take select{padding-inline:10px 32px}
  .cmp-report{gap:0 4%}
@@ -92,8 +69,6 @@
  .cmp-actions>div>span{gap:10px}
 }
 @media(max-width:760px){
- .cmp-links{display:grid;grid-template-columns:1fr 1fr}
- .cmp-links a.pc-btn{padding:7px 3px;font-size:clamp(14px,4vw,17px);gap:5px;min-height:50px}
  .pc-page:has(.cmp){padding:8px 0 18px}
  .cmp .cmp-back{gap:6px;font-size:16px;min-height:38px}
  .cmp-heading{gap:8px;margin-top:5px}
@@ -122,16 +97,6 @@
  .cmp-bar{padding:16px 0 max(6px,env(safe-area-inset-bottom));margin-top:30px}
  .cmp-bar strong{font-size:23px}
  .cmp-bar .pc-btn{min-width:0;width:58%}
- .cmp-results .cmp-heading .pc-btn{font-size:14px;min-height:44px;gap:7px;padding:7px 12px}
- .cmp-results>p{font-size:16px}
- .cmp-key{font-size:clamp(13px,3.5vw,16px);justify-content:space-around;gap:6px;margin:20px 0 12px}
- .cmp-key span{gap:6px}
- .cmp-key span:before{width:1.95em;border-top-width:3px}
- .cmp-results canvas{height:clamp(162px,27svh,263px)}
- .cmp-results h2{font-size:clamp(23px,6.25vw,31px);gap:9px;margin:18px 0 15px}
- .cmp-results table{width:100%;font-size:clamp(14px,3.8vw,18px)}
- .cmp-results :is(td,th){padding:10px 4px}
- .cmp-results>.pc-btn{margin-top:24px;min-height:54px}
  .cmp-report{display:flex;flex-direction:column;gap:18px;max-width:480px;padding:0}
  .cmp-intro{border:0;padding:0;align-self:stretch}
  .cmp-intro h1{font-size:clamp(32px,8.65vw,42px);margin:6px 0}
@@ -146,16 +111,12 @@
  .cmp-actions p[role=status]{font-size:15px;margin-top:10px}
 }
 @media(max-width:380px){
- .cmp-links a.pc-btn svg{display:none}
  .cmp-line>span,.cmp-take{width:5.4em}
  .cmp-take select{padding-left:6px}
  .cmp-check input{width:20px;height:20px}
  .cmp-line strong{font-size:16px}
  .cmp-line time{font-size:12px}
  .cmp-bar .pc-btn{font-size:15px;gap:5px}
- .cmp-results .cmp-heading .pc-btn{padding-inline:7px;font-size:13px}
- .cmp-key span:before{width:1.3em}
- .cmp-results :is(td,th){font-size:13px;padding-inline:2px}
  .cmp-actions>div>span{gap:6px}
  .cmp-actions>div{font-size:15px;gap:10px}
  .cmp-actions>div>span+span{padding-left:5%}

@@ -35,7 +35,7 @@ export function Access({close,keep=false,page}:{page?:string;close?:()=>void;kee
         <li><History/>Save practice history</li>
         <li><ChartNoAxesColumnIncreasing/>Compare across days</li>
         <li><FileText/>Download reports</li>
-      </ul>{paidPlans&&<a className="pc-btn" href="/pricing/">View Pro plans</a>}</>:<>
+      </ul>{paidPlans&&<a className="pc-btn" href="/pricing/" target={keep?'_blank':undefined} rel="noopener">View Pro plans</a>}</>:<>
         <p>{keep?'Use Google in a new tab and return here. Saving requires Pro access.':page==='Practice history'?'Sign in with Google to open your saved Pro practice sessions.':'Sign in with Google to view your account.'}</p>
         {auth.state==='retry'?<button className="pc-btn" onClick={()=>void auth.refresh()}>Retry</button>:
           auth.state==='off'?<p>Sign-in is currently unavailable.</p>:

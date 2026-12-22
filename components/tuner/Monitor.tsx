@@ -8,7 +8,7 @@ import {Dial} from './Dial';
 import {ending,finishTrace,targets} from './pitch';
 import type {UiStrings} from '@/lib/ui-strings';
 
-export function Monitor({t,title}:{t:UiStrings;title:string}){
+export function Monitor({t,title,intro}:{t:UiStrings;title:string;intro?:string}){
   const m=useMonitor();
   const {mode,reading,target,take,traces}=m;
   const dialog=useRef<HTMLDialogElement>(null);
@@ -57,12 +57,12 @@ export function Monitor({t,title}:{t:UiStrings;title:string}){
     data-task-reason={m.error==='noDevice'?'no_device':m.error||undefined}
     data-state={mode==='live'?'working':results?'success':mode==='error'?'error':'idle'}>
     <div className="vt-head">
-      <div className="vt-title">
+      <div className="vt-introduction"><div className="vt-title">
         <h1>{title}</h1>
         <span role="status" className={'vt-status'+(results||active||ready?' on':'')}>
           {results?<CheckCircle2/>:<Circle fill="currentColor"/>}{status}
         </span>
-      </div>
+      </div>{intro&&<p className="vt-intro">{intro}</p>}</div>
       <div className="vt-options">
         <div className="vt-mode" role="group" aria-label="Practice mode">
           <button type="button" aria-pressed={target==='nearest'} disabled={!canSet} onClick={()=>m.changeTarget('nearest')}>Free singing</button>

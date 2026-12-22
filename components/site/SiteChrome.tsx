@@ -12,17 +12,24 @@ export function SiteHeader({config,currentPath,route}:Props){
   const path=currentPath ?? pathname;
   const t=uiStringsFor(config.language);
   const auth=useAccount();
+  const historyPage=path.startsWith('/history');
   const links=config.nav.map(link=><a key={link.href} href={link.href}
     aria-current={link.href.replace(/\/$/,'')===path?.replace(/\/$/,'')?'page':undefined}>{link.label}</a>);
   if(typeof auth.state==='object'){
-    links.splice(links.length-1,0,<a key="history" href="/history/" aria-current={path.startsWith('/history')?'page':undefined}>History</a>);
+    links.splice(links.length-1,0,<a key="history" href="/history/" aria-current={historyPage?'page':undefined}
+      onClick={event=>{
+        if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&document.querySelector('[data-keep-practice="true"]')){
+          event.preventDefault();
+          window.open('/history/','_blank','noopener');
+        }
+      }}>Practice History</a>);
   }
   links.push(<AccountArea key="account" auth={auth} path={path}/>);
   return <>
     <a className="skip" href="#main">{t.skip}</a>
     <Header brand={<Brand config={config}/>} links={links} menuLabel={t.menu}
-      className={route?.path==='/pricing/'?'price-header':undefined}
-      toolLink={route?.path==='/pricing/'?<a href="/">Pitch Tuner</a>:null}/>
+      className={historyPage?'history-header':route?.path==='/pricing/'?'price-header':undefined}
+      toolLink={historyPage||route?.path==='/pricing/'?<a href="/">Pitch Tuner</a>:null}/>
     {auth.notice && <div role="status" className="vt-notice">{auth.notice}
       <button type="button" aria-label="Dismiss" onClick={()=>auth.notify('')}>×</button>
     </div>}

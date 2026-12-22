@@ -8,11 +8,13 @@
 import "./frame.css";
 import "./globals.css";
 import "./tuner.css";
+import "./home.css";
 import "./range.css";
 import "./pricing.css";
 import "./account.css";
 import "./practice.css";
 import "./compare.css";
+import "./history.css";
 import "./support.css";
 
 export const metadata = {

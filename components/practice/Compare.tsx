@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowLeft,ArrowRightLeft,CalendarDays,Check,ChevronDown,Crosshair,FileText,Music2,TrendingUp} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowRightLeft,Eye,CalendarDays,Check,ChevronDown,Crosshair,FileText,Music2,TrendingUp} from 'lucide-react';
 import {Plot} from '../tuner/Plot';
 import {dateLabel,request,timeLabel,unpack,type RecordItem} from './client';
 import {compare,plot,type Choice,type Comparison} from './comparison';
@@ -118,7 +118,7 @@ export function Compare({owner,items}:{owner:string;items:RecordItem[]}){
   </div>;
 }
 
-function Results({data}:{data:Comparison}){
+export function Results({data,sample=false}:{data:Comparison;sample?:boolean}){
   const chart=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const c=chart.current!,ctx=c.getContext('2d')!;
@@ -132,20 +132,40 @@ function Results({data}:{data:Comparison}){
     observer.observe(c);
     return ()=>observer.disconnect();
   },[data]);
-  return <div className="cmp cmp-results">
+  const closer=Math.abs(data.lines[1].delta)<Math.abs(data.lines[0].delta);
+  const preview=<button className={'pc-btn'+(sample?'':' main')} onClick={()=>{
+    if(sample)location.hash='sample/report';
+    else go('report');
+  }}><FileText/>{sample?'Preview sample report':'Preview report'}</button>;
+  const explore=<a className="pc-btn main" href="/pricing/">Explore Pro<ArrowRight/></a>;
+  return <div className="cmp ph ph-results">
     {back}
-    <div className="cmp-heading"><h1 tabIndex={-1}>{data.title}</h1>
-      <button className="pc-btn" onClick={()=>go()}><ArrowRightLeft/>Change takes</button>
+    <div className="ph-title">
+      <div className="ph-row">
+        <h1 tabIndex={-1}>{data.title}</h1>
+        {sample&&<span className="ph-sample"><Eye size={16}/>Sample comparison</span>}
+      </div>
+      {sample?<div className="ph-wide">{explore}</div>:
+        <button className="pc-btn" onClick={()=>go()}><ArrowRightLeft/>Change takes</button>}
     </div>
-    <p>{data.subtitle}</p>
-    <div className="cmp-key">{data.lines.map(line=><span key={line.legend}>{line.legend}</span>)}</div>
-    <canvas ref={chart} aria-label={'Pitch deviation in cents over time for '+data.lines.map(l=>l.legend).join(' and ')} role="img"/>
-    <h2><Crosshair/><span><b>{data.change[0]}</b> {data.change[1]}</span></h2>
+    <p className="ph-intro">{data.subtitle} · {data.range}</p>
+    <section className="ph-chart">
+      <div className="ph-sub">
+        <h2>Pitch deviation <small>(cents)</small></h2>
+        <div className="ph-key">{data.lines.map(line=><span key={line.legend}>{line.legend}</span>)}</div>
+      </div>
+      <canvas ref={chart} aria-label={'Pitch deviation in cents over time for '+data.lines.map(l=>l.legend).join(' and ')} role="img"/>
+    </section>
+    <div className="ph-insight">
+      <span className="ph-tile"><Crosshair/></span>
+      <h2><b>{data.change[0]}</b> {data.change[1]}</h2>
+      <div className="ph-wide">{preview}</div>
+    </div>
     <table><thead><tr><th>Metric</th>{data.labels.map(l=><th key={l}>{l}</th>)}</tr></thead>
       <tbody>{data.rows.map(([metric,...values])=><tr key={metric}><th scope="row">{metric}</th>
-        {values.map((v,i)=><td key={i} className={v==='0 cents'?'exact':''}>{v}</td>)}
+        {values.map((v,i)=><td key={i} className={i===1&&closer?'ph-better':undefined}>{v}</td>)}
       </tr>)}</tbody>
     </table>
-    <button className="pc-btn main" onClick={()=>go('report')}><FileText/>Preview report</button>
+    <div className="ph-small ph-bottom">{preview}{sample&&explore}</div>
   </div>;
 }

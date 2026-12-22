@@ -6,7 +6,7 @@ import {request} from './client';
 import type {Comparison} from './comparison';
 import {paper,createReport} from './paper';
 
-export function Report({owner,data,back}:{owner:string;data:Comparison;back:()=>void}){
+export function Report({owner,data,back}:{owner?:string;data:Comparison;back:()=>void}){
   const {state,refresh}=useAccount();
   const canvas=useRef<HTMLCanvasElement>(null);
   const [logo,setLogo]=useState<HTMLImageElement>();
@@ -26,7 +26,7 @@ export function Report({owner,data,back}:{owner:string;data:Comparison;back:()=>
   },[data]);
   useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
   async function download(){
-    if(!logo||busy)return;
+    if(!owner||!logo||busy)return;
     wait(true);fail('');
     try{
       const pdf=await createReport(data,logo);
@@ -45,12 +45,13 @@ export function Report({owner,data,back}:{owner:string;data:Comparison;back:()=>
     }catch(e){fail((e as Error).message||'Could not prepare your PDF. Please try again.')}
     finally{wait(false)}
   }
-  if(typeof state!=='object')return null;
-  const left=remaining??state.remaining.exports;
+  if(owner&&typeof state!=='object')return null;
+  const profile=typeof state==='object'?state:null;
+  const left=remaining??profile?.remaining.exports??0;
   return <div className="cmp cmp-report">
     <div className="cmp-intro">
       <button className="cmp-back" disabled={busy} onClick={back}><ArrowLeft/>Comparison</button>
-      <h1 tabIndex={-1}>Report preview</h1>
+      <h1 tabIndex={-1}>{owner?'Report preview':'Sample report'}</h1>
       <p>{data.title} · {data.range}</p>
     </div>
     <figure>
@@ -60,11 +61,11 @@ export function Report({owner,data,back}:{owner:string;data:Comparison;back:()=>
     <div className="cmp-actions">
       <div><span><File/>PDF · 1 page</span><span><ShieldCheck/><span><span>Pitch data only. </span>No audio.</span></span></div>
       {error&&<p role="alert">{error}</p>}
-      {url?<a className="pc-btn main" href={url} download={file}><Download/>Download again</a>:
+      {!owner?<a className="pc-btn main" href="/pricing/">Explore Pro</a>:url?<a className="pc-btn main" href={url} download={file}><Download/>Download again</a>:
         <button className="pc-btn main" disabled={busy||!logo} onClick={download}>
           <Download/>{busy?'Preparing PDF…':'Download PDF'}
         </button>}
-      <p role="status">{left} of {state.limits.reports_per_month} exports left this month{left===0&&<><br/>Previously exported pairs are still available.</>}</p>
+      {owner&&<p role="status">{left} of {profile?.limits.reports_per_month} exports left this month{left===0&&<><br/>Previously exported pairs are still available.</>}</p>}
     </div>
   </div>;
 }

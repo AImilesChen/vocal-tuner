@@ -40,9 +40,9 @@ export function compare(selected:{item:RecordItem;take:number}[]){
 export function plot(ctx:CanvasRenderingContext2D,data:Comparison,width:number,height:number,print=false){
   ctx.save();
   const small=width<530;
-  const size=print?14:small?13:18;
-  const fg=print?'#18252c':'#f1f5fb';
-  const grid=print?'#ccd5da':'#404c59';
+  const size=print?14:small?12:15;
+  const fg=print?'#18252c':'#c1d1e0';
+  const grid=print?'#ccd5da':'#314350';
   const mint=print?'#039574':'#70f5cd',sky=print?'#1385c7':'#69cdfb';
   const left=size*(data.limit>999?3.9:data.limit>99?3.2:2.6),right=width-size*(data.end>=100?2.1:1.65);
   const top=size*.85,bottom=height-size*2;
