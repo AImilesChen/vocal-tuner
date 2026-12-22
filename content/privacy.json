@@ -23,7 +23,7 @@
     {
       "id": "support",
       "title": "Support and security",
-      "body": "We use your reply address, message, request reference, time and details you provide to resolve requests. A withdrawal also records your name and contract reference. Cloudflare hosts the site, database and support inbox. Network requests can include IP address, browser, time and requested path. We use security logs and temporary rate limits to prevent abuse."
+      "body": "We use your reply address, message, request reference, time and details you provide to resolve requests. A withdrawal also records your name and contract reference. Cloudflare hosts the site, database and support inbox and sends withdrawal receipts to the confirmation address you provide. We retain the delivery status and a technical message reference for follow-up. Network requests can include IP address, browser, time and requested path. We use security logs and temporary rate limits to prevent abuse."
     },
     {
       "id": "basis",

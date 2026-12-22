@@ -14,17 +14,32 @@ const messages:Record<string,string>={
   checkout_unavailable:'This checkout session is no longer available. Try again later.'
 };
 
-export function useStripeStatus(){
+function useStripeStatusRequest(){
   const [active,setActive]=useState<StripeStatus|null|undefined>(undefined);
+  const [attempt,setAttempt]=useState(0);
+  const [failed,setFailed]=useState(false);
+  const retry=()=>{setFailed(false);setActive(undefined);setAttempt(n=>n+1);};
   useEffect(()=>{
     const controller=new AbortController();
-    fetch('/api/pay/status',{cache:'no-store',signal:controller.signal}).then(r=>r.json()).then(value=>{
+    const timeout=setTimeout(()=>{
+      controller.abort();
+      setFailed(true);
+    },8000);
+    fetch('/api/pay/status',{cache:'no-store',signal:controller.signal}).then(response=>{
+      if(!response.ok)throw Error('Payment status unavailable');
+      return response.json();
+    }).then(value=>{
       if(!controller.signal.aborted)setActive(value.keysBound===true&&(value.mode==='test'||value.mode==='live')
         ? {mode:value.mode,checkoutEnabled:value.checkoutEnabled===true} : null);
-    }).catch(()=>{if(!controller.signal.aborted)setActive(null)});
-    return ()=>controller.abort();
-  },[]);
-  return active;
+    }).catch(()=>{if(!controller.signal.aborted)setFailed(true)})
+      .finally(()=>clearTimeout(timeout));
+    return ()=>{clearTimeout(timeout);controller.abort();};
+  },[attempt]);
+  return {active,failed,retry};
+}
+
+export function useStripeStatus(){
+  return useStripeStatusRequest().active;
 }
 
 async function billing(path:string,body:object={}){
@@ -37,20 +52,25 @@ async function billing(path:string,body:object={}){
   return result;
 }
 
-const PricingStatus=createContext<ReturnType<typeof useStripeStatus>>(undefined);
+const PricingStatus=createContext<ReturnType<typeof useStripeStatusRequest>|null>(null);
 export function PricingProvider({children}:{children:React.ReactNode}){
-  const active=useStripeStatus();
-  return <PricingStatus.Provider value={active}>{children}</PricingStatus.Provider>;
+  const status=useStripeStatusRequest();
+  return <PricingStatus.Provider value={status}>{children}</PricingStatus.Provider>;
 }
 
 export function SubscribeButton({tier}:{tier:Tier}){
-  const active=useContext(PricingStatus);
-  const {state}=useAccount();
+  const {active,failed,retry}=useContext(PricingStatus)!;
+  const {state,refresh}=useAccount();
   const [pending,setPending]=useState(false);
   const [failure,fail]=useState('');
   const cycle=tier==='review-year'?'yearly':'monthly';
-  if(active===undefined||state==='loading')return <div className="price-status" aria-busy="true" aria-label="Checking subscription"/>;
-  if(!active?.checkoutEnabled)return <p className="price-status">Checkout unavailable</p>;
+  if(failed||state==='retry')return <div className="price-actions">
+    <button type="button" aria-label={'Retry '+cycle+' checkout'} onClick={()=>{retry();if(state==='retry')void refresh();}}>
+      Retry checkout
+    </button>
+  </div>;
+  if(active===undefined||state==='loading')return <div className="price-status" role="status">Checking checkout…</div>;
+  if(!active?.checkoutEnabled||state==='off')return <p className="price-status">Checkout unavailable</p>;
   const test=active.mode==='test';
   const paid=typeof state==='object'&&(state.plan==='review'||state.plan==='review-year');
   async function subscribe(){

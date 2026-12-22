@@ -8,7 +8,7 @@
     {
       "id": "operator",
       "title": "Service and operator",
-      "body": "Vocal Tuner is provided by mileschen, an individual based in mainland China. Contact [support@vocaltuner.net](mailto:support@vocaltuner.net) about these terms. Use the service only if you can agree to these terms or have any required parent or guardian permission."
+      "body": "Vocal Tuner is provided by mileschen, an individual based in mainland China. See [who operates Vocal Tuner](/about/#ownership) or contact [support@vocaltuner.net](mailto:support@vocaltuner.net) about your agreement or a billing concern. Use the service only if you can agree to these terms or have any required parent or guardian permission."
     },
     {
       "id": "practice",
@@ -23,7 +23,7 @@
     {
       "id": "billing",
       "title": "Price and automatic renewal",
-      "body": "Pro Monthly costs US$7.99 per month. Pro Yearly costs US$49.90 per year, charged in one payment. These amounts include applicable tax. By confirming your subscription in Stripe Checkout, you authorize payment in advance and automatic charges at the selected interval until canceled. Pro access starts when payment is confirmed. Your bank may apply its own currency conversion fees."
+      "body": "Pro Monthly costs US$7.99 per month. Pro Yearly costs US$49.90 per year, charged in one payment. These are the total amounts Vocal Tuner charges in USD, including any applicable tax. By confirming your subscription in Stripe Checkout, you authorize payment in advance and automatic charges at the selected interval until canceled. Pro access starts when payment is confirmed. Your bank may apply its own currency conversion fees."
     },
     {
       "id": "cancel",

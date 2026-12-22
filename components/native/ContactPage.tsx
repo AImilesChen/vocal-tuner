@@ -16,6 +16,7 @@ export function ContactPage({config,route,content}:NativeRouteProps){
   const [error,fail] = useState('');
   const [review,show] = useState(false);
   const [receipt,save] = useState('');
+  const [receiptEmailed,setReceiptEmailed] = useState(false);
   const request = useRef({id:'',payload:''});
   const withdraw = topic==='withdrawal';
   useEffect(()=>{
@@ -41,6 +42,7 @@ export function ContactPage({config,route,content}:NativeRouteProps){
         body:JSON.stringify({email,name,topic,message,request_id:request.current.id})});
       const result=await response.json();
       if(response.ok&&result.ok&&result.id&&result.received){
+        setReceiptEmailed(result.acknowledgement==='sent');
         save(['Vocal Tuner · '+topics[topic as keyof typeof topics],result.id,result.received,
           name,email,message,'support@vocaltuner.net'].filter(Boolean).join('\n'));
       } else if(response.status===429)fail('Too many requests. Please email support or try again later.');
@@ -55,7 +57,7 @@ export function ContactPage({config,route,content}:NativeRouteProps){
       <div className="vt-columns vt-support">
         {receipt?<section role="status">
           <h2>{withdraw?'Withdrawal received':'Request received'}</h2>
-          <p>Keep this receipt. We will review the request and follow up by email.</p>
+          <p>{withdraw&&receiptEmailed?'We sent an acknowledgement to your confirmation email.':'Download and keep this receipt for your records.'} We will review the request and follow up by email.</p>
           <pre>{receipt}</pre>
           <a className="vt-solid" download="vocal-tuner-receipt.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(receipt)}>Download receipt</a>
         </section>:<form data-shipsite-contact onSubmit={send}>

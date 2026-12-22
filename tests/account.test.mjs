@@ -325,3 +325,65 @@ test('production contact mail is fixed to the support inbox and retried without 
   await send({...data,request_id:crypto.randomUUID()});
   assert.equal(sent.length,3);
 });
+
+test('a withdrawal stores a guest receipt and sends a deduplicated acknowledgement without form details',async t=>{
+  const {env,db}=fixture(t),sent=[];
+  env.SHIPSITE_ENVIRONMENT='production';
+  env.SUPPORT_EMAIL={send:async mail=>{
+    sent.push(mail);
+    return {messageId:'accepted-'+sent.length};
+  }};
+  const customer='withdrawal@example.invalid';
+  const data={topic:'withdrawal',name:'Private Name',email:customer,message:'Private contract reference',
+    request_id:crypto.randomUUID()};
+  const send=body=>contact(new Request(host+'/api/_site/contact',{
+    method:'POST',headers:{origin:host,'Content-Type':'application/json'},body:JSON.stringify(body)
+  }),env);
+
+  const first=await (await send(data)).json();
+  assert.equal(first.acknowledgement,'sent');
+  const replay=await (await send(data)).json();
+  assert.equal(replay.acknowledgement,'sent');
+  assert.equal(first.id,replay.id);
+  assert.equal(sent.length,2);
+  const acknowledgement=sent.find(mail=>mail.to===customer);
+  assert.ok(acknowledgement);
+  assert.equal(acknowledgement.from.email,'support@vocaltuner.net');
+  assert.equal(acknowledgement.replyTo,'support@vocaltuner.net');
+  assert.ok(acknowledgement.text.includes(first.id));
+  assert.ok(acknowledgement.text.includes(first.received));
+  assert.doesNotMatch(acknowledgement.text,/Private Name|Private contract reference/);
+  assert.match(sent.find(mail=>mail.to==='support@vocaltuner.net').text,/Private contract reference/);
+
+  for(let attempt=0;attempt<3;attempt++){
+    const result=await (await send({...data,email:customer.toUpperCase(),request_id:crypto.randomUUID()})).json();
+    assert.equal(result.acknowledgement,attempt===2?'saved':'sent');
+  }
+  assert.equal(sent.filter(mail=>mail.to.toLowerCase()===customer).length,3);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM shipsite_contact_messages").get().n,4);
+});
+
+test('a failed withdrawal acknowledgement retains the receipt and can retry independently',async t=>{
+  const {env,db}=fixture(t),sent=[];
+  env.SHIPSITE_ENVIRONMENT='production';
+  let available=false;
+  env.SUPPORT_EMAIL={send:async mail=>{
+    if(mail.to==='guest@example.invalid'&&!available)throw Error('unavailable');
+    sent.push(mail);
+    return {messageId:'accepted-'+sent.length};
+  }};
+  const body=JSON.stringify({topic:'withdrawal',name:'Test Guest',email:'guest@example.invalid',
+    message:'Test withdrawal statement',request_id:crypto.randomUUID()});
+  const send=()=>contact(new Request(host+'/api/_site/contact',{
+    method:'POST',headers:{origin:host,'Content-Type':'application/json'},body
+  }),env);
+  const first=await (await send()).json();
+  assert.equal(first.acknowledgement,'saved');
+  assert.equal(first.notification,'accepted');
+  assert.equal(db.prepare('SELECT failure FROM withdrawal_outbox').get().failure,'UNCONFIRMED');
+  available=true;
+  db.exec('UPDATE withdrawal_outbox SET next_try=0');
+  await Promise.all([retrySupportMail(env),retrySupportMail(env)]);
+  assert.equal(sent.length,2);
+  assert.equal((await (await send()).json()).acknowledgement,'sent');
+});

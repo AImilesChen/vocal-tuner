@@ -92,7 +92,7 @@
 .price-card li a:hover {text-decoration:underline}
 .price-card .price-compact {display:none}
 .price-card .price-status,.price-actions {margin-top:auto;display:grid;gap:10px;text-align:center}
-.price-card .price-status {min-height:48px;place-items:center;color:var(--muted);font-size:15px}
+.price-card .price-status {min-height:48px;place-items:center;color:var(--muted);font-size:15px;border:1px solid #40515f;border-radius:11px;padding:8px}
 .price-actions :is(a,button) {
   display:flex;align-items:center;justify-content:center;gap:12px;
   width:100%;min-height:48px;padding:9px 6px;border-radius:11px;

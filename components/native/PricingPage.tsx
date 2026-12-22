@@ -71,7 +71,7 @@ function PricingHero({content}: Pick<NativeRouteProps, 'content'>) {
     </section>
     </PricingProvider>
     <div className="price-foot">
-      <p>USD prices include applicable tax. <a href="/terms/#billing">Subscription terms</a></p>
+      <p>Total prices in USD include any applicable tax. <a href="/terms/#billing">Subscription terms</a></p>
       <nav aria-label="Pricing sections">
         <a href="#comparison">Compare plans <ArrowDown aria-hidden="true"/></a>
         <a href="#faq">Pricing FAQ <ArrowDown aria-hidden="true"/></a>

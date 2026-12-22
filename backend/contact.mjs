@@ -6,6 +6,11 @@ const topics={
 };
 const enabled=env=>env.SHIPSITE_ENVIRONMENT==='production' && !!env.SUPPORT_EMAIL;
 const uuid=/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
+const supportQueue='support_outbox',withdrawalQueue='withdrawal_outbox';
+const hash=async value=>{
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+};
 export async function contact(req,env){
  if(req.method!=='POST')return json({error:'method_not_allowed'},405);
  if(req.headers.get('origin')!==new URL(req.url).origin)return json({error:'origin_denied'},403);
@@ -18,17 +23,18 @@ export async function contact(req,env){
  const db=env.DB;
  const receipt=async()=>{
    if(!data.request_id)return null;
-   const entry=await db.prepare(`SELECT m.id,m.created_at AS received FROM contact_requests r
-     JOIN shipsite_contact_messages m ON m.id=r.message_id WHERE r.request_id=?`).bind(data.request_id).first();
-   return entry?json({ok:true,...entry}):null;
+   const entry=await db.prepare(`SELECT m.id,m.created_at AS received,w.accepted_at AS withdrawal_sent
+     FROM contact_requests r JOIN shipsite_contact_messages m ON m.id=r.message_id
+     LEFT JOIN withdrawal_outbox w ON w.message_id=m.id WHERE r.request_id=?`).bind(data.request_id).first();
+   return entry?json({ok:true,id:entry.id,received:entry.received,
+     ...(topic==='withdrawal'&&{acknowledgement:entry.withdrawal_sent?'sent':'saved'})}):null;
  };
  try{
    await prepare(db);
    const saved=await receipt();
    if(saved)return saved;
    const bucket=Math.floor(Date.now()/3600000);
-   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bucket+':'+(req.headers.get('cf-connecting-ip')||'local')));
-   const key=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+   const key=await hash(bucket+':'+(req.headers.get('cf-connecting-ip')||'local'));
    await db.prepare('DELETE FROM contact_throttle WHERE bucket < ?').bind(bucket).run();
    const limit=await db.prepare('INSERT INTO contact_throttle VALUES (?,?,1) ON CONFLICT(client) DO UPDATE SET count=count+1 WHERE count<5 RETURNING count').bind(key,bucket).first();
    if(!limit)return json({error:'rate_limited'},429);
@@ -36,14 +42,27 @@ export async function contact(req,env){
    const stmts=[db.prepare('INSERT INTO shipsite_contact_messages (id,path,payload,created_at) VALUES (?,?,?,?)')
      .bind(id,'/contact/',JSON.stringify({name,email,topic,message}),received)];
    if(data.request_id)stmts.push(db.prepare('INSERT INTO contact_requests VALUES (?,?)').bind(data.request_id,id));
-   if(enabled(env))stmts.push(db.prepare('INSERT INTO support_outbox (message_id) VALUES (?)').bind(id));
+   if(enabled(env)){
+     stmts.push(db.prepare('INSERT INTO support_outbox (message_id) VALUES (?)').bind(id));
+     if(topic==='withdrawal'){
+       // Limit third-party acknowledgement traffic without rejecting the withdrawal itself.
+       const recipientDay=await hash('withdrawal:'+received.slice(0,10)+':'+email.toLowerCase());
+       stmts.push(db.prepare(`INSERT INTO withdrawal_outbox (message_id,recipient_day)
+         SELECT ?,? WHERE (SELECT count(*) FROM withdrawal_outbox WHERE recipient_day=?)<3`)
+         .bind(id,recipientDay,recipientDay));
+     }
+   }
    await db.batch(stmts);
    // The receipt confirms storage. A mail outage must not lose a support request.
    if(enabled(env)){
-     const accepted=await deliver(env,id).catch(()=>false);
-     return json({ok:true,id,received,notification:accepted?'accepted':'queued'});
+     const [accepted,acknowledged]=await Promise.all([
+       deliver(env,id,supportQueue).catch(()=>false),
+       topic==='withdrawal'?deliver(env,id,withdrawalQueue).catch(()=>false):false
+     ]);
+     return json({ok:true,id,received,notification:accepted?'accepted':'queued',
+       ...(topic==='withdrawal'&&{acknowledgement:acknowledged?'sent':'saved'})});
    }
-   return json({ok:true,id,received});
+   return json({ok:true,id,received,...(topic==='withdrawal'&&{acknowledgement:'saved'})});
  }catch{
    return await receipt().catch(()=>null)??json({error:'store_unavailable'},503);
  }
@@ -58,7 +77,14 @@ CREATE TABLE IF NOT EXISTS support_outbox (
   attempts INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0,
   accepted_at INTEGER, provider_id TEXT, failure TEXT
 );
-CREATE INDEX IF NOT EXISTS support_due ON support_outbox(next_try) WHERE accepted_at IS NULL;`;
+CREATE INDEX IF NOT EXISTS support_due ON support_outbox(next_try) WHERE accepted_at IS NULL;
+CREATE TABLE IF NOT EXISTS withdrawal_outbox (
+  message_id TEXT PRIMARY KEY REFERENCES shipsite_contact_messages(id) ON DELETE CASCADE,
+  recipient_day TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0,
+  accepted_at INTEGER, provider_id TEXT, failure TEXT
+);
+CREATE INDEX IF NOT EXISTS withdrawal_due ON withdrawal_outbox(next_try) WHERE accepted_at IS NULL;
+CREATE INDEX IF NOT EXISTS withdrawal_recipient ON withdrawal_outbox(recipient_day);`;
 
 async function prepare(db){
   if(ready.has(db))return;
@@ -67,10 +93,10 @@ async function prepare(db){
 }
 
 const maxAttempts=6;
-async function deliver(env,id){
+async function deliver(env,id,queue){
   const db=env.DB,now=Date.now();
   // Claim before sending. Concurrent form submissions must not send this ticket twice.
-  const claim=await db.prepare(`UPDATE support_outbox SET attempts=attempts+1,next_try=?
+  const claim=await db.prepare(`UPDATE ${queue} SET attempts=attempts+1,next_try=?
     WHERE message_id=? AND accepted_at IS NULL AND attempts<? AND next_try<=? RETURNING attempts`)
     .bind(now+300000,id,maxAttempts,now).first();
   if(!claim)return false;
@@ -79,8 +105,16 @@ async function deliver(env,id){
   const {topic,name,email,message}=JSON.parse(row.payload);
   let result;
   try{
-    result=await env.SUPPORT_EMAIL.send({
-      from:{email:inbox,name:'Vocal Tuner Support'},to:inbox,replyTo:email,
+    const from={email:inbox,name:'Vocal Tuner Support'};
+    const confirmation={
+      from,to:email,replyTo:inbox,subject:'Vocal Tuner withdrawal request received',
+      text:['Vocal Tuner received a request to withdraw from a Pro subscription.',
+        'Reference: '+id,'Received: '+row.created_at+' (UTC)',
+        'We will review the request and follow up. This email confirms receipt. Any refund or change to your subscription will be confirmed separately.',
+        'If you did not submit this request or need help, reply to '+inbox+'.'].join('\n\n')
+    };
+    result=await env.SUPPORT_EMAIL.send(queue===withdrawalQueue?confirmation:{
+      from,to:inbox,replyTo:email,
       subject:'[Vocal Tuner] '+topics[topic]+' · '+id,
       text:['Vocal Tuner · Contact form',topics[topic],id,row.created_at,'',
         'Reply address (unverified): '+email,name?'Name: '+name:'',
@@ -91,12 +125,12 @@ async function deliver(env,id){
   }catch(err){
     const failure=/^E_[A-Z_]{1,64}$/.test(err?.code)?err.code:'UNCONFIRMED';
     const delay=[10,30,90,240,720,1440][claim.attempts-1]*60000;
-    await db.prepare('UPDATE support_outbox SET failure=?, next_try=? WHERE message_id=? AND attempts=?')
+    await db.prepare(`UPDATE ${queue} SET failure=?, next_try=? WHERE message_id=? AND attempts=?`)
       .bind(failure,now+delay,id,claim.attempts).run();
     console.warn('support-email',id,claim.attempts,failure);
     return false;
   }
-  await db.prepare('UPDATE support_outbox SET provider_id=?,accepted_at=?,failure=NULL WHERE message_id=?')
+  await db.prepare(`UPDATE ${queue} SET provider_id=?,accepted_at=?,failure=NULL WHERE message_id=?`)
     .bind(result.messageId,Date.now(),id).run();
   console.log('support-email',id,'accepted');
   return true;
@@ -105,8 +139,10 @@ async function deliver(env,id){
 export async function retrySupportMail(env){
   if(!enabled(env))return;
   await prepare(env.DB);
-  const {results}=await env.DB.prepare(`SELECT message_id FROM support_outbox
-    WHERE accepted_at IS NULL AND attempts<? AND next_try<=? ORDER BY next_try LIMIT 10`)
-    .bind(maxAttempts,Date.now()).all();
-  for(const row of results)await deliver(env,row.message_id);
+  for(const queue of [supportQueue,withdrawalQueue]){
+    const {results}=await env.DB.prepare(`SELECT message_id FROM ${queue}
+      WHERE accepted_at IS NULL AND attempts<? AND next_try<=? ORDER BY next_try LIMIT 5`)
+      .bind(maxAttempts,Date.now()).all();
+    for(const row of results)await deliver(env,row.message_id,queue);
+  }
 }
