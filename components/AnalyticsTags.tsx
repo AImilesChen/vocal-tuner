@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect, useRef, useState} from "react";
+import {SlidersHorizontal} from "lucide-react";
 import {allowMeasurement, privacySignal} from "@/lib/shipsite-events";
 import config from "@/lib/site-config.json";
 
@@ -55,8 +56,10 @@ function apply(choice: Choice) {
   allowMeasurement(publicPage && choice.counts);
 }
 
-export function CookieButton() {
-  return <button type="button" className="vt-choices" onClick={()=>window.dispatchEvent(new Event('vt-choices'))}>Cookie settings</button>;
+export function CookieButton({withIcon=false}:{withIcon?:boolean}) {
+  return <button type="button" className="vt-choices" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('vt-choices'))}>
+    {withIcon && <SlidersHorizontal size={15} aria-hidden="true"/>}Cookie settings
+  </button>;
 }
 
 export default function AnalyticsTags() {
@@ -65,6 +68,11 @@ export default function AnalyticsTags() {
   const [locked,lock] = useState(false);
   const [notice,notify] = useState('');
   const [ask,prompt] = useState(false);
+  useEffect(()=>{
+    if(notice!=='Cookie choices saved.') return;
+    const timer=window.setTimeout(()=>notify(''),3000);
+    return ()=>window.clearTimeout(timer);
+  },[notice]);
   useEffect(()=>{
     function sync() {
       const signal = privacySignal(), saved = read();
@@ -98,8 +106,8 @@ export default function AnalyticsTags() {
   }
   return <>
     {ask && <aside className="vt-consent" aria-label="Optional cookies">
-      <p>Optional analytics help us improve the tuner. They stay off until you choose. <a href="/cookies/">Details</a></p>
-      <div><button onClick={()=>save(off)}>Reject all</button><button onClick={()=>save({counts:true,google:true})}>Accept all</button><CookieButton/></div>
+      <p>Allow usage counts and Google Analytics cookies? <a href="/cookies/">Learn more</a></p>
+      <div><button type="button" onClick={()=>save(off)}>Reject all</button><button type="button" onClick={()=>save({counts:true,google:true})}>Accept all</button></div>
     </aside>}
     <div className="vt-saved" role="status">{notice}</div>
     <dialog ref={dialog} className="vt-dialog" aria-labelledby="vt-cookie-title">

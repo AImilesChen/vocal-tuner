@@ -907,23 +907,23 @@
       ]
     },
     {
-      "title": "Policies",
+      "title": "Privacy & terms",
       "links": [
         {
-          "label": "Privacy",
+          "label": "Privacy policy",
           "href": "/privacy/"
         },
         {
-          "label": "Terms",
+          "label": "Terms of use",
           "href": "/terms/"
         },
         {
-          "label": "Cookies",
-          "href": "/cookies/"
+          "label": "Refund policy",
+          "href": "/refund/"
         },
         {
-          "label": "Refunds",
-          "href": "/refund/"
+          "label": "Cookie policy",
+          "href": "/cookies/"
         }
       ]
     }

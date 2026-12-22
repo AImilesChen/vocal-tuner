@@ -2,6 +2,7 @@
 import AnalyticsTags,{CookieButton} from '../AnalyticsTags';
 import {AccountArea, useAccount} from '../AccountArea';
 import { Header, Footer } from '@/components/Layout';
+import {Mail} from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import type {Route,SiteConfig} from '@/lib/content';
 import {uiStringsFor} from '@/lib/ui-strings';
@@ -38,19 +39,29 @@ export function SiteHeader({config,currentPath,route}:Props){
 export function SiteFooter({config}:Props){
   const t=uiStringsFor(config.language);
   const info=<>
-    {config.footerNote} <a href="/about/#ownership">mileschen</a> · <CookieButton/> ·{' '}
-    {config.contactEmail && <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>}{' '}
+    <span>© {new Date().getUTCFullYear()} {config.brandName} · Operated by <a href="/about/#ownership">mileschen</a></span>
     <a href="https://shipsite.ai">{t.credit}</a>
   </>;
-  return <>
-    <AnalyticsTags/>
-    <Footer smallprint={info}>
-      <div className="footer-grid"><Brand config={config}/>
-        {config.footerGroups?.map(g=><div key={g.title}>
-          <strong>{g.title}</strong>
-          {g.links.map(l=><a key={l.href} href={l.href}>{l.label}</a>)}
-        </div>)}
+  return <Footer className="vt-footer" smallprint={info}>
+    <nav aria-label="Footer" className="vt-footer-nav">
+      <div className="vt-identity">
+        <Brand config={config}/>
+        <p>{config.footerNote}</p>
+        {config.contactEmail && <a className="vt-email" href={`mailto:${config.contactEmail}`}>
+          <Mail size={16} aria-hidden="true"/>{config.contactEmail}
+        </a>}
       </div>
-    </Footer>
-  </>;
+      {config.footerGroups?.map(group=>{
+        const policies=group.links.some(link=>link.href==='/cookies/');
+        return <div className="vt-link-group" key={group.title}>
+          <strong>{group.title==='Practice'
+            ? <><span className="vt-wide-label">{group.title}</span><span className="vt-small-label">Explore</span></>
+            : group.title}</strong>
+          {group.links.map(link=><a key={link.href} href={link.href}>{link.label}</a>)}
+          {policies && <CookieButton withIcon/>}
+        </div>;
+      })}
+    </nav>
+    <div className="vt-footer-privacy"><AnalyticsTags/></div>
+  </Footer>;
 }

@@ -1,0 +1,99 @@
+.tuner-site .vt-footer {
+  display:block;
+  padding:0;
+  border-top:1px solid #1f303d;
+  background:#0e1720;
+}
+.vt-footer > .ss-container {
+  width:min(1120px,100% - 2 * var(--inset));
+  margin-inline:auto;
+  gap:0;
+}
+.vt-footer .ss-footer-columns,.vt-footer .vt-footer-privacy {display:block}
+.vt-footer .vt-footer-nav {
+  display:grid;
+  grid-auto-flow:row dense;
+  grid-template-columns:36% 22% 23% 19%;
+  align-items:stretch;
+  gap:0;
+  padding:42px 0 34px;
+  font:400 14px/1.5 Inter,sans-serif;
+  color:#bdcddb;
+}
+.vt-identity {grid-column:1;grid-row:1 / span 5;padding-right:24px}
+.vt-identity .ss-brand {
+  margin:0 0 13px -3px;
+  gap:8px;
+  color:var(--text);
+  font-size:28px;
+  line-height:1.1;
+}
+.vt-identity p {max-width:264px;margin:0;line-height:1.6;color:#a2b5c5}
+.vt-email {display:inline-flex;align-items:center;gap:9px;margin-top:10px;min-height:36px}
+.vt-email svg {color:var(--accent)}
+.vt-link-group {display:contents}
+.vt-link-group:nth-child(2) > * {grid-column:2}
+.vt-link-group:nth-child(3) > * {grid-column:3}
+.vt-link-group:nth-child(4) > * {grid-column:4}
+.vt-link-group strong {padding:4px 0 10px;color:var(--text);font-size:16px;font-weight:650}
+.vt-link-group :is(a,button) {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:34px;
+  justify-self:start;
+  text-align:left;
+  padding:0;
+  color:inherit;
+  text-decoration:none;
+}
+.vt-link-group svg {color:#9cb4c4;flex:none}
+.vt-link-group button:hover {color:var(--accent);text-decoration:underline}
+.vt-small-label {display:none}
+/* Refunds sit with support on wide screens and with the other policies on phones. */
+@media(min-width:801px){
+  .vt-footer-nav .vt-link-group a[href="/refund/"] {grid-column:3;grid-row:4}
+}
+.vt-footer .vt-consent {
+  border-top:1px solid #293846;
+  justify-content:space-between;
+  gap:14px;
+  padding:20px 0;
+}
+.vt-consent p {font-size:14px;margin:0;color:#b6c7d4}
+.vt-footer .vt-consent a {white-space:nowrap;color:#d8e3eb}
+.vt-consent > div {gap:12px}
+.vt-consent button:not(.vt-choices) {
+  min-width:114px;
+  border-color:#4a6375;
+  background:#15212d;
+  color:#e6eff6;
+  font-size:14px;
+}
+.vt-footer .ss-footer-small {
+  align-items:center;
+  justify-content:space-between;
+  border-top:1px solid #293846;
+  padding:20px 0;
+  font-size:13px;
+  color:#94aabb;
+}
+@media(max-width:800px){
+  .vt-footer > .ss-container {width:calc(100% - 40px)}
+  .vt-footer .vt-footer-nav {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;padding:26px 0 17px}
+  .vt-identity {grid-column:1/-1;grid-row:1;padding:0 0 12px}
+  .vt-identity .ss-brand {font-size:25px;margin-bottom:8px}
+  .vt-identity p {max-width:none;font-size:13px}
+  .vt-email {margin-top:0;min-height:44px}
+  .vt-link-group:nth-child(2) > *,.vt-link-group:nth-child(3) > * {grid-column:1}
+  .vt-link-group:nth-child(4) > * {grid-column:2}
+  .vt-link-group:nth-child(3) strong,.vt-wide-label {display:none}
+  .vt-small-label {display:inline}
+  .vt-link-group strong {font-size:15px;padding:0 0 4px}
+  .vt-link-group :is(a,button) {min-height:44px}
+  .vt-footer .vt-consent {padding:18px 0}
+  .vt-consent p {font-size:13px;line-height:1.65}
+  .vt-consent > div {width:100%}
+  .vt-consent button {flex:1}
+  .vt-footer .ss-footer-small {flex-direction:column;align-items:start;gap:4px;font-size:12px;padding:16px 0 22px}
+}

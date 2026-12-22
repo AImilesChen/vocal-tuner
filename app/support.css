@@ -1,4 +1,4 @@
-.vt-info,.vt-consent {width:min(1060px,calc(100% - 2 * var(--inset)));margin:auto;overflow-wrap:anywhere}
+.vt-info {width:min(1060px,calc(100% - 2 * var(--inset)));margin:auto;overflow-wrap:anywhere}
 .vt-info {padding:clamp(30px,5vw,64px) 0 72px}
 .vt-info header {border-bottom:1px solid #30404e;padding-bottom:28px;margin-bottom:36px}
 .vt-info h1,.vt-info h2,.vt-dialog h2,.pc-gate .pc-access h1 {font:700 clamp(38px,5vw,56px)/1.04 var(--display);letter-spacing:-.015em;margin:0}
@@ -34,9 +34,7 @@
 .vt-dialog p,.vt-consent p {margin:6px 0;font-size:15px;line-height:1.5}
 .vt-consent,.vt-dialog>div,.vt-consent>div {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .vt-dialog>div {margin-top:20px}
-.vt-consent {border-top:1px solid #30404e;padding:18px 0;justify-content:space-between;font-size:14px}
-.vt-consent p {max-width:62ch}
-.vt-saved:not(:empty) {padding:12px;text-align:center;color:var(--accent)}
+.vt-saved:not(:empty) {padding:12px;text-align:center;color:var(--accent);font-size:14px}
 .vt-cycle {text-align:center;color:#cedbe6;font-size:13px;margin:auto 0 10px;line-height:1.5}
 .vt-cycle span {display:none}
 .price-card .vt-cycle + :is(.price-actions,.price-status) {margin-top:0}
@@ -47,7 +45,7 @@
   .vt-info header {margin-bottom:24px;padding-bottom:20px}
   .vt-info header small {display:block}
   .vt-info header .vt-choices {margin:8px 0 0;padding:0}
-  .vt-info,.vt-consent {width:calc(100% - 36px)}
+  .vt-info {width:calc(100% - 36px)}
   .vt-info p {font-size:15px}
   .vt-cycle span {display:inline}
   .vt-cycle {font-size:12px}
