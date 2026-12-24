@@ -4,6 +4,7 @@
   "brandName": "Vocal Tuner",
   "contactEmail": "support@vocaltuner.net",
   "domain": "vocal-tuner.shipsite-preview.dev",
+  "productionOrigin": "https://vocaltuner.net",
   "language": "en",
   "locales": [],
   "routes": [

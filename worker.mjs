@@ -169,12 +169,13 @@ export function cacheControlFor(pathname, status) {
 export default {
   async fetch(request, env, ctx) {
     const incoming = new URL(request.url);
-    if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
+    if (env.SHIPSITE_ENVIRONMENT === "production" && env.NEXT_PUBLIC_SITE_URL) {
       const canonical = new URL(env.NEXT_PUBLIC_SITE_URL);
-      if (canonical.protocol === "https:" && canonical.hostname !== incoming.hostname) {
+      const isAlias = incoming.hostname === `www.${canonical.hostname}` || incoming.hostname.endsWith(".workers.dev");
+      if (canonical.protocol === "https:" && isAlias && canonical.hostname !== incoming.hostname) {
         canonical.pathname = incoming.pathname;
         canonical.search = incoming.search;
-        return Response.redirect(canonical.href, 301);
+        return Response.redirect(canonical.href, httpsRedirectStatus(request.method));
       }
     }
     const secureUrl = httpsRedirectFor(request.url);

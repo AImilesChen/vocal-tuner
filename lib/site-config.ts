@@ -142,6 +142,7 @@ export type SiteConfig = {
   description: string;
   brandName: string;
   domain: string;
+  productionOrigin: string;
   language: string;
   /** Secondary languages under `/{code}/`; absent or [] renders the exact
    * single-language site with no alternate markup at all. */
@@ -221,6 +222,10 @@ export function findRoute(path: string): Route | undefined {
 }
 
 export function siteOrigin(): string {
+  // Static exports resolve these URLs at build time. Worker variables are only
+  // available at request time, so production metadata uses the site's origin.
+  if (!isPreviewDeployment()) return new URL(siteConfig.productionOrigin).origin;
+
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configured) {
     try {
