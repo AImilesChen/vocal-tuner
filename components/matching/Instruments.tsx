@@ -76,10 +76,11 @@ export function Feedback({target,answer}:{target:number;answer:Answer}){
 }
 
 export function Score({answers,hits}:{answers:(Answer|null)[];hits:number}){
+  const sector=360/answers.length;
   return <div className="pm-score">
     <svg viewBox="0 0 260 260" aria-hidden="true">
       <circle cx="130" cy="130" r="109" stroke="#4b616e" strokeWidth="5" fill="none" pathLength="100" strokeDasharray=".2 .8"/>
-      {answers.map((a,i)=><circle key={i} cx="130" cy="130" r="121" stroke={a?tint(a.cents):'#354657'} fill="none" strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray="18.4 81.6" transform={'rotate('+(i*72-87)+' 130 130)'}/>)}
+      {answers.map((a,i)=><circle key={i} cx="130" cy="130" r="121" stroke={a?tint(a.cents):'#354657'} fill="none" strokeWidth="9" strokeLinecap="round" pathLength="360" strokeDasharray={(sector-6)+" 360"} transform={'rotate('+(i*sector-87)+' 130 130)'}/>)}
     </svg>
     <div><strong>{hits} / {answers.length}</strong>In tune</div>
   </div>

@@ -20,6 +20,25 @@
       ]
     },
     {
+      "id": "sing-back",
+      "title": "How to sing back two or three notes",
+      "body": "Use the [piano exercises](#pitch-exercises) to practice a short melody by ear. Choose a comfortable range and select Listen. When you can hear the pattern in your head, choose Sing back. Let the last piano note fade and wait for “Sing now.”",
+      "items": [
+        {
+          "title": "Match two notes",
+          "body": "In Mid range, listen to G3 followed by A3. Sing “ah” twice, holding each pitch for about half a second. You can leave a brief gap or move directly between them. Avoid sliding slowly through the notes in between."
+        },
+        {
+          "title": "Add the third note",
+          "body": "The three-note exercise adds B3. Sing G3, A3 and B3 in order without waiting for another cue. If the app detects only two notes, try a clearer change of pitch. You need a stable sound for every note to finish the exercise."
+        },
+        {
+          "title": "Compare the intervals",
+          "body": "An interval is the distance between two pitches. If G3 is 4 cents high and A3 is 24 cents low, your first step is 28 cents too narrow. If both pitches are 20 cents low, the distance is right. Start higher and keep the same step."
+        }
+      ]
+    },
+    {
       "id": "matching-trouble",
       "title": "Why can’t I match pitch consistently?",
       "body": "Try to spot when the mismatch happens. Sing a single comfortable note, then repeat it with the first word of a song. Listen for a change at the start, while you hold the vowel, or as you move to the next note.",
@@ -80,11 +99,11 @@
     },
     {
       "question": "How is my pitch matching score calculated?",
-      "answer": "The test takes the median pitch of your first stable half-second and compares it with the target. A difference of −10 through +10 cents counts as a match. A green segment represents one matched note. Each answer counts once."
+      "answer": "The five-note test compares the median pitch of your first stable half-second with the target. Sing back looks for about 0.3 seconds of steady pitch per note, in the order you sing. A difference of −10 through +10 cents counts as a match. A green segment represents one matched note."
     },
     {
       "question": "What does median absolute error mean?",
-      "answer": "Drop the plus and minus signs, then put the five differences in order. For +4, −7, −24, +16 and −3 cents, the sorted values are 3, 4, 7, 16 and 24. The middle value is 7 cents. This shows a typical distance from the target."
+      "answer": "Drop the plus and minus signs, then put the five differences in order. For +4, −7, −24, +16 and −3 cents, the sorted values are 3, 4, 7, 16 and 24. The middle value is 7 cents. This shows a typical distance from the target. For two notes, average the two absolute errors."
     },
     {
       "question": "What is a good score on a singing pitch test?",
@@ -92,7 +111,7 @@
     },
     {
       "question": "Can I try the piano exercises without granting microphone access?",
-      "answer": "Yes. Each Play button sounds the highlighted keys in order. You can listen and sing along without turning on the mic. The short patterns are for practice. Only the five-note test scores your answers."
+      "answer": "Yes. Listen plays the highlighted keys in order without opening your microphone. Select Sing back to use your mic for a single note, a pair or a three-note pattern. The exercise checks pitch and intervals only. Rhythm and tone quality do not affect the score."
     },
     {
       "question": "Should I hum or sing a vowel?",
@@ -120,7 +139,7 @@
     },
     {
       "question": "Is my voice recorded?",
-      "answer": "Audio is processed in your browser and is never uploaded. Your score stays on this page until you start over or leave. When you bring a range across, the two notes are passed temporarily within the same tab."
+      "answer": "Audio is processed in your browser and is never uploaded. Your latest completed piano score for each pattern length stays on this page until you replace it or leave. The five-note test keeps its own results. When you bring a range across, the endpoints are passed temporarily within the same tab."
     }
   ],
   "schema": {

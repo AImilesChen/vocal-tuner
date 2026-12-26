@@ -11,9 +11,9 @@ export const exampleRound:GuideRound={
   answers:[4,-7,-24,16,-3].map((cents,i)=>({cents,pitch:pitches[i]+cents/100})),
 };
 export const exercises=[
-  {name:'Single note',notes:[57],copy:'Listen for A3. Wait for the tone to stop, then hum it back.'},
-  {name:'Two notes',notes:[55,57],copy:'Sing G3, then move up to A3. Keep both notes at the same volume.'},
-  {name:'Three notes',notes:[55,57,59],copy:'Sing all three notes on “ah.” Try to land cleanly on B3 without sliding.'},
+  {name:'Single note',notes:[57],copy:'Match one steady pitch.'},
+  {name:'Two notes',notes:[55,57],copy:'Sing both notes in one breath.'},
+  {name:'Three notes',notes:[55,57,59],copy:'Repeat the full sequence.'},
 ];
 
 export function rankedNotes(answers:(Answer|null)[]){

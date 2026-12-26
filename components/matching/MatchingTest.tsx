@@ -37,7 +37,12 @@ export function MatchingTest({title}:{title:string}){
   const [anchor,setAnchor]=useState<number>();
   const [notice,setNotice]=useState('');
   const [round,setRound]=useState<Round|null>(null);
-  const {stage,stop,play,meter,message,lesson,lessonError,playLesson}=useMatchingAudio();
+  const [mode,setMode]=useState(5);
+  const audio=useMatchingAudio();
+  const {stop,play,lesson,lessonError,pattern}=audio;
+  const stage=pattern?'idle':audio.stage;
+  const meter=pattern?{progress:0,level:0}:audio.meter;
+  const message=pattern?'':audio.message;
   const presetsByName:Record<string,number[]>={...presets,Custom:personal};
   const selected=presetsByName[choice];
   const index=round?.queue[0];
@@ -75,12 +80,13 @@ export function MatchingTest({title}:{title:string}){
     history.replaceState(null,'',location.pathname);
   },[]);
 
-  function reset(){stop();setRound(null)}
+  function reset(){stop();setMode(5);setRound(null)}
   function finish(next:Round){
     setRound(next);
     if(!next.demo&&!next.first&&!next.answers.includes(null))trackVocalAction('matching_complete','pitch-matching-test','microphone');
   }
   function ask(next:Round){
+    setMode(5);
     setRound(next);
     const i=next.queue[0],goal=next.notes[i];
     void play(goal,pitch=>{
@@ -117,14 +123,18 @@ export function MatchingTest({title}:{title:string}){
     answered?'See how closely you matched the target.':failure||retry?'Try the same note again.':live?'Sing the note you just heard.':'Listen first. Wait for the cue to sing.';
   const state=demo?'Demo':stage==='blocked'?'Blocked':failure?'Error':done?missing.length?'Paused':'Complete':live?'Mic on':stage==='listen'?'Playing':'Mic off';
   const mark=done?(5-missing.length)+' of 5':index===undefined?'0 of 5':'Note '+(index+1)+' of 5';
-  // Keep the guide out of the 40 Hz microphone meter render loop.
-  const guide=useMemo(()=><MatchingGuide round={round} audio={{lesson,lessonError,playLesson,busy:!!round&&!answered&&!done}}
+  // Only the active exercise needs microphone meter updates.
+  const guide=useMemo(()=><MatchingGuide round={round} audio={{...audio,busy:!!pattern||!!round&&!answered&&!done}}
+    mode={mode} setMode={setMode} selected={selected} choice={choice}
+    ranges={Object.keys(presetsByName).filter(n=>presetsByName[n].length)}
+    choose={name=>{stop();choose(name)}}
     start={()=>{
+      if(pattern)stop();
       const tool=document.getElementById('matching-test');
       tool?.focus({preventScroll:true});
       tool?.scrollIntoView({block:'start'});
       if(!round)start(false);
-    }}/>,[round,stage,lesson,lessonError,choice,personal,anchor]);
+    }}/>,[round,stage,lesson,lessonError,choice,personal,anchor,mode,pattern,audio.stage,audio.index,pattern?audio.meter:null,audio.message]);
   return <><section tabIndex={-1} id="matching-test" className="pm" data-view={ready?'ready':done?'done':answered?'feedback':'active'}
     data-keep-practice={!!round} aria-label="Pitch matching exercise">
     <div className="pm-top">
@@ -183,7 +193,7 @@ export function MatchingTest({title}:{title:string}){
       <p>{stage==='playback'&&(ready||answered)?message:done&&round&&worst>=0&&!missing.length&&missed.length?
         'Try '+note(round.notes[worst])+' again, '+(round.answers[worst]!.cents<0?'a little higher.':'a little lower.'):
         <><ShieldCheck size={16}/>Audio stays on your device.</>}</p>
-      {done&&round?.answers.some(Boolean)&&<a className="pm-details" href="#pitch-accuracy">Review pitch by note ↓</a>}
+      {done&&round?.answers.some(Boolean)&&<a className="pm-details" href="#pitch-accuracy" onClick={()=>{stop();setMode(5)}}>Review pitch by note ↓</a>}
     </div>
   </section>
   {guide}

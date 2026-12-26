@@ -23,7 +23,7 @@
 .matching-guide .mg-primary {background:var(--accent);color:var(--on-accent);font-weight:670;min-height:52px;border-radius:10px;padding:0 26px;font-size:17px}
 .matching-guide .mg-primary:hover {background:#94ffe0;text-decoration:none}
 .mg-panel {background:#101a25;border:1px solid var(--rule);border-radius:18px}
-.mg-footer,.mg-footer span,.mg-toolbar,.mg-toolbar span,.mg-legend,.mg-legend span,.mg-drills article>div:not(.mg-keyboard),.mg-advice>div,.mg-chart>div:first-child {display:flex;align-items:center;gap:10px}
+.mg-footer,.mg-footer span,.mg-toolbar,.mg-toolbar span,.mg-legend,.mg-legend span,.mg-advice>div,.mg-chart>div:first-child {display:flex;align-items:center;gap:10px}
 .mg-footer {gap:clamp(20px,4vw,65px);padding-top:34px;border-top:1px solid var(--rule);margin-top:48px}
 .mg-footer span {margin-right:auto;color:var(--soft);font-size:16px}
 .mg-footer .mg-primary {min-width:220px}
@@ -40,7 +40,7 @@
 .mg-dial text {font:700 17px var(--display);text-anchor:middle;dominant-baseline:central}
 .mg-dial b {color:var(--flat);font:700 28px var(--display)}
 .mg-scale {margin-top:40px;padding:18px 38px 25px}
-.mg-toolbar,.mg-drills article>div:not(.mg-keyboard),.mg-chart>div:first-child {justify-content:space-between;flex-wrap:wrap}
+.mg-toolbar,.mg-chart>div:first-child {justify-content:space-between;flex-wrap:wrap}
 .mg-toolbar span {color:var(--soft)}
 .mg-toolbar svg,.mg-legend span:nth-child(2) {color:var(--accent)}
 .mg-toolbar b {color:white;font-weight:610}
@@ -95,22 +95,9 @@
 .mg-row i {position:absolute;height:4px;top:-1.5px}
 .mg-row span {position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:inherit;border:2px solid #101a25}
 .mg-chart p {text-align:center;font-size:14px}
-.mg-drills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px}
-.mg-drills article {display:flex;flex-direction:column;padding:32px clamp(16px,1.7vw,26px);min-width:0}
-.mg-drills article b {color:var(--accent);font-size:16px;font-weight:600}
-.mg-drills article p {margin:24px 0 36px}
-.mg-drills article>div:last-child {border-top:1px solid var(--rule);padding-top:30px;margin-top:40px}
-.mg-drills .mg-primary {min-width:134px}
-.mg-keyboard {display:flex;margin-top:auto}
-.mg-keyboard>div {position:relative;flex:1;height:clamp(78px,8vw,106px);background:#dbe6ee;border:1px solid var(--background);border-radius:4px;color:#536579;display:flex;align-items:end;justify-content:center;padding-bottom:9px;font-size:12px}
-.mg-keyboard i {position:absolute;background:#0a1119;width:64%;height:60%;left:70%;top:-1px;border-radius:0 0 3px 3px;z-index:1}
-.mg-keyboard div[data-lit=true] {background:var(--accent);color:var(--on-accent);font-weight:720}
-.mg-keyboard div[data-playing=true] {background:var(--sharp);box-shadow:0 0 18px #ffca6940;transform:translateY(2px)}
+
 @media(max-width:1100px){
-  .mg-drills {gap:12px}
-  .mg-drills .mg-primary {min-width:100px;padding:0 14px}
-  .mg-drills article b,.mg-drills a {font-size:14px}
-  .mg-drills h3 {font-size:23px}
+
   .mg-analysis {grid-template-columns:40% 56%;column-gap:4%}
   .mg-summary .pm-score strong {font-size:46px}
   .mg-advice>div {gap:16px}
@@ -160,7 +147,7 @@
   .mg-ticks i:nth-child(20n+11):not(:nth-child(51)) b {display:none}
   .mg-legend {font-size:14px;justify-content:space-around}
   .mg-legend span {gap:6px}
-  .mg-detail,.mg-analysis,.mg-drills {grid-template-columns:1fr;margin-top:30px;gap:26px}
+  .mg-detail,.mg-analysis {grid-template-columns:1fr;margin-top:30px;gap:26px}
   .mg-table>div,.mg-table button {padding-inline:6px;grid-template-columns:1fr 1.15fr .9fr}
   .mg-table>div {font-size:13px}
   .mg-readout,.mg-advice {border:0;padding:0}
@@ -180,15 +167,7 @@
   .mg-row strong {font-size:14px}
   .mg-row span {width:13px;height:13px}
   .mg-grid i b {font-size:12px;top:calc(100% + 10px)}
-  .mg-drills {gap:16px}
-  .mg-drills article {padding:16px}
-  .mg-drills h3 {font-size:22px}
-  .mg-drills article p {display:none}
-  .mg-keyboard {margin-top:14px}
-  .mg-keyboard>div {height:64px;padding-bottom:4px;font-size:11px}
-  .mg-drills article>div:last-child {border:none;margin-top:14px;padding:0}
-  .mg-drills .mg-primary {min-width:124px}
-  .mg-drills+.mg-footer {margin-top:24px}
+
 }
 @media(max-width:370px){
   .mg-toolbar,.mg-toolbar span,.mg-toolbar button,.mg-legend {font-size:12px}
@@ -198,6 +177,6 @@
   .mg-advice>div {gap:12px}
   .mg-advice .mg-primary {padding:0 16px}
   .mg-steps h3 {font-size:20px}
-  .mg-drills article b {font-size:12px}
+
   .mg-table button {font-size:13px}
 }
