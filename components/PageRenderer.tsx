@@ -291,7 +291,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // was made at all: QA advises on an SVG, and fails a page with no og:image.
   const ogCard = shareCard(content.hero?.src) ?? shareCard(config.ogImage) ?? shareCard(config.brandLogo);
   const ogImage = ogCard?.src ?? config.brandLogo ?? null;
-  const tunerTheme = ['/', '/vocal-range-test', '/pricing', '/account', '/history', '/terms', '/privacy', '/contact', '/cookies', '/refund', '/about'].includes(normalizeRoutePath(route.path));
+  const tunerTheme = ['/', '/pitch-matching-test', '/vocal-range-test', '/pricing', '/account', '/history', '/terms', '/privacy', '/contact', '/cookies', '/refund', '/about'].includes(normalizeRoutePath(route.path));
   const fontLinks = tunerTheme ? [] : config.fontLinks ?? [];
   // The site's recipe as a cached file (scripts/emit-static-assets.mjs,
   // lib/static-assets.ts). Inlined, it rode every page three times: once in

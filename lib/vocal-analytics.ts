@@ -20,8 +20,8 @@ export function analyticsLanding(href: string, referrer: string) {
   return {page_location: clean.href, page_referrer: referrerOrigin};
 }
 
-type Tool = "phrase-monitor" | "vocal-range-test";
-type Action = "mic_click" | "mic_ready" | "mic_error" | "pitch_detected" | "demo_start" | "compare_complete" | "range_complete";
+type Tool = "phrase-monitor" | "vocal-range-test" | "pitch-matching-test";
+type Action = "mic_click" | "mic_ready" | "mic_error" | "pitch_detected" | "demo_start" | "compare_complete" | "range_complete" | "matching_complete";
 type Source = "microphone" | "demo" | "manual";
 
 export function trackVocalAction(name: Action, tool: Tool, source: Source) {

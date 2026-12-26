@@ -62,6 +62,21 @@
       "lastModified": "2026-12-25"
     },
     {
+      "path": "/pitch-matching-test/",
+      "contentKey": "pitch-matching-test",
+      "title": "Pitch Matching Test – Sing Back 5 Notes for Free",
+      "description": "Hear five notes and sing them back into your microphone. Check your pitch accuracy in cents, retry missed notes and practice in your own vocal range.",
+      "index": true,
+      "canonical": "/pitch-matching-test/",
+      "navLabel": "Pitch Matching Test",
+      "role": "tool",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "coverageMode": "direct_screen",
+      "publicExposure": true,
+      "lastModified": "2026-12-25"
+    },
+    {
       "path": "/history/",
       "contentKey": "history",
       "title": "Practice history – Vocal Tuner",
@@ -287,6 +302,10 @@
     {
       "label": "Vocal Range Test",
       "href": "/vocal-range-test/"
+    },
+    {
+      "href": "/pitch-matching-test/",
+      "label": "Pitch Matching Test"
     },
     {
       "label": "Pricing",
@@ -887,6 +906,10 @@
         {
           "label": "Vocal Range Test",
           "href": "/vocal-range-test/"
+        },
+        {
+          "href": "/pitch-matching-test/",
+          "label": "Pitch Matching Test"
         },
         {
           "label": "Pricing",

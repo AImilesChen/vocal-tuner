@@ -1,5 +1,6 @@
 import {ArrowRight, ArrowUp, ArrowUpRight, AudioLines, Bookmark, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, Crosshair, Eye, FileDown, FileText} from 'lucide-react';
 import {SiteHeader, SiteFooter} from '@/components/site/SiteChrome';
+import {MatchingLink} from '../matching/MatchingLink';
 import {Monitor} from '@/components/tuner/Monitor';
 import {uiStringsFor} from '@/lib/ui-strings';
 import type {NativeRouteProps} from './registry';
@@ -86,7 +87,7 @@ export function HomePage({route,content,config}:NativeRouteProps){
         <section id={pitch.id} className="home-tint"><div className="home-wrap home-pair home-reverse">
           <div className="home-copy"><h2>{pitch.title}</h2><p>{pitch.body}</p>
             {pitch.items?.map(item=><p key={item.title}>{item.body}</p>)}
-            <a className="home-jump" href="/vocal-range-test/">Find a comfortable vocal range <ArrowUpRight/></a>
+            <div className="pm-related"><a className="home-jump" href="/vocal-range-test/">Find a comfortable vocal range <ArrowUpRight/></a><MatchingLink/></div>
           </div><PitchMeter/>
         </div></section>
         <section id={takes.id} className="home-wrap home-pair">

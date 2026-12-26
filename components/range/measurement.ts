@@ -27,7 +27,7 @@ export function spanText(distance: number) {
 export function makeHoldTracker() {
   let samples: { time: number; pitch: number }[] = [];
   let locked: number | null = null;
-  return (time: number, pitch: number | null) => {
+  return (time: number, pitch: number | null): {progress:number; held:number|null; median?:number} => {
     const previous = samples.at(-1);
     if (previous && (time <= previous.time || time - previous.time > 0.12)) {
       samples = [];
@@ -52,7 +52,7 @@ export function makeHoldTracker() {
     if (spread > .8) return { progress: 0, held: null };
     // Avoid adding two adjacent notes when a sustained pitch straddles a boundary.
     if (locked === null || Math.abs(median - locked) > .65) locked = Math.round(median);
-    return { progress: 1, held: locked };
+    return { progress: 1, held: locked, median };
   };
 }
 

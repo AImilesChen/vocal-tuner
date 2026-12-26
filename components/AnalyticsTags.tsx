@@ -35,7 +35,7 @@ function clearCookies(google: boolean) {
 
 function apply(choice: Choice) {
   const blocked = privacySignal();
-  const publicPage = /^\/(?:pricing\/?|vocal-range-test\/?|about\/?)?$/.test(location.pathname)
+  const publicPage = /^\/(?:pricing\/?|pitch-matching-test\/?|vocal-range-test\/?|about\/?)?$/.test(location.pathname)
     && !blocked;
   const google = publicPage && choice.google && !automated() && process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
   const w = window as Window & {dataLayer?:unknown[], gtag?:(...args:unknown[])=>void,

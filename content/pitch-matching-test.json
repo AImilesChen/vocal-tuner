@@ -1,0 +1,104 @@
+{
+  "title": "Pitch Matching Test – Sing Back 5 Notes for Free",
+  "description": "Hear five notes and sing them back into your microphone. Check your pitch accuracy in cents, retry missed notes and practice in your own vocal range.",
+  "h1": "Pitch Matching Test",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "how-to",
+      "title": "How to take the pitch matching test",
+      "body": "Can you sing back a note after hearing it once? This free singing pitch test plays one note at a time and checks the first steady pitch you sing after each cue.",
+      "steps": [
+        {
+          "title": "Choose a comfortable range",
+          "body": "Try Preview to hear the middle note. Switch between Low, Mid and High until you can hum the sound easily. You can also [test your vocal range](/vocal-range-test/) and choose Practice in my range."
+        },
+        {
+          "title": "Listen, then sing",
+          "body": "Start the test and allow microphone access. Wait for “Sing now” before singing a steady “ah” for half a second. If you missed the reference, use Replay note."
+        },
+        {
+          "title": "Check your pitch",
+          "body": "Read the difference in cents and listen to the note again if you like. Choose Next note to keep going. You can retry missed notes at the end of the round."
+        }
+      ]
+    },
+    {
+      "id": "pitch-accuracy",
+      "title": "How accurate is my singing pitch?",
+      "body": "The test compares the middle pitch of your first stable half-second with the reference frequency. A semitone is 100 cents. The closer your result is to zero, the closer your note was to the target.",
+      "items": [
+        {
+          "title": "Flat · below the note",
+          "body": "If you sing A3 at 217 Hz instead of 220 Hz, you’re about 24 cents flat. Try singing a little higher. A blue mark shows how far below the reference you landed."
+        },
+        {
+          "title": "In tune · within 10 cents",
+          "body": "A result from −10 to +10 cents counts as a match in this exercise. Three green segments mean you matched three of the five notes. This threshold is a practice guide."
+        },
+        {
+          "title": "Sharp · above the note",
+          "body": "A result of +16 cents means your note was a little high. Play the reference again, then ease down slightly on your next try. The dial stops at 50 cents in either direction. Read the number for larger differences."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "title": "How to improve pitch matching",
+      "body": "Look at your median absolute error after five notes. Ignore the signs and sort the five differences by size. For +4, −7, −24, +16 and −3 cents, the middle value is 7 cents. This shows a typical miss even when one note is far off.",
+      "items": [
+        {
+          "title": "Repeat a missed note",
+          "body": "Choose the arrow beside a result to open the [vocal tuner](/) in a new tab with that note selected. Listen once, stop the tone and sing it back. Compare two takes to see if you start closer on the second try."
+        },
+        {
+          "title": "Check the octave",
+          "body": "A3 and A4 share a letter, but A4 has twice the frequency. If you miss by 1,200 cents, you sang the right note name an octave away. Choose another range if the target feels uncomfortable."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I try the pitch matching test without a microphone?",
+      "answer": "Choose Try demo for a guided example with sample answers. To measure your own singing, start the test and allow access to your microphone."
+    },
+    {
+      "question": "Is pitch matching the same as perfect pitch?",
+      "answer": "Pitch matching asks you to reproduce a sound after hearing it. Perfect pitch involves identifying or producing notes without a reference. You can practice matching without knowing any note names."
+    },
+    {
+      "question": "Why can’t I see the needle while I sing?",
+      "answer": "The ring shows how long you’ve held a steady note. The dial appears after you sing so you can rely on your ear. For continuous visual feedback, use the [live pitch detector](/)."
+    },
+    {
+      "question": "Why didn’t the test hear me?",
+      "answer": "Pause nearby music and try headphones so the microphone picks up your voice clearly. Wait for the green cue, then hold a single vowel. After six seconds without a steady note, you can retry or skip."
+    },
+    {
+      "question": "How do I use the notes from my vocal range test?",
+      "answer": "Measure your range or choose both endpoints in Manual mode on the [vocal range test](/vocal-range-test/). Select Practice in my range. The exercise chooses five notes near the middle of your range within C2 to C6."
+    },
+    {
+      "question": "Can I retry notes without losing my first score?",
+      "answer": "Yes. After you finish five notes, retry just the missed ones. Your original match count stays visible on the results screen for comparison. Finish skipped notes before reviewing a full score."
+    },
+    {
+      "question": "Is my voice recorded?",
+      "answer": "Audio is processed in your browser and is never uploaded. Your score stays on this page until you start over or leave. When you bring a range across, the two notes are passed temporarily within the same tab."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Pitch Matching Test",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web browser",
+    "url": "https://vocaltuner.net/pitch-matching-test/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}

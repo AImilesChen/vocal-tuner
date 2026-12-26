@@ -435,7 +435,8 @@ export function Header({ brand, links, group, actions, menuLabel = "Menu", class
 }) {
   const brandText = words(textOf(brand));
   const all = Children.toArray(links).filter((link) => !repeatsBrand(link, brandText));
-  const row = all.slice(0, HEADER_LINKS_MAX);
+  // Without a group there is no desktop overflow menu. Keep the account control in the row.
+  const row = group ? all.slice(0, HEADER_LINKS_MAX) : all;
   const more = [...all.slice(HEADER_LINKS_MAX), ...Children.toArray(group?.links)];
   return (
     <header className={join("ss-header ss-lines", className)} data-chrome="site">

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Circle, CircleCheck, Copy, Mic, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { hz, note } from '../tuner/pitch';
 import { HIGH, LOW, keyCenter, pitches, spanText, whiteKeys } from './measurement';
+import { MatchingLink } from '../matching/MatchingLink';
 import { VoiceChart } from './VoiceChart';
 import { useRangeAudio } from './useRangeAudio';
 import { trackVocalAction } from '@/lib/vocal-analytics';
@@ -211,7 +212,7 @@ export function RangeTest({title}: {title: string}) {
         {!manual && <p>Audio stays on your device.</p>}
       </div>
     </div>
-    {!busy && !!distance && <a className="range-compare" href="#voice-chart">Compare my range with voice types ↓</a>}
+    {!busy && !!distance && <div className="range-follow"><a className="range-compare" href="#voice-chart">Compare voice types ↓</a><MatchingLink range={[low!,high!]} stop={()=>audio.stop('idle')}/></div>}
   </section>
   <VoiceChart busy={busy} result={!busy && distance ? [low!, high!] : null} playing={playing} play={audio.play}/>
   </>;
