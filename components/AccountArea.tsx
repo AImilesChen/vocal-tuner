@@ -146,7 +146,7 @@ export function AccountArea({auth,path}:{auth:ReturnType<typeof useAccount>;path
   if(state==='loading')return <span aria-hidden="true" className="vt-account pending"/>;
   if(state==='retry')return <div className="vt-account"><button type="button" onClick={()=>void refresh()}>Retry account</button></div>;
   if(state==='guest'){
-    const next=location.pathname.endsWith('/')?location.pathname:path+'/';
+    const next=path==='/singing-practice-tracker/'?'/history/':location.pathname.endsWith('/')?location.pathname:path+'/';
     return <div className="vt-account">
       <a className="vt-google" data-shipsite-google-login href={endpoint+'google/start?next='+encodeURIComponent(next)}
         onClick={e=>{
@@ -156,7 +156,7 @@ export function AccountArea({auth,path}:{auth:ReturnType<typeof useAccount>;path
             window.open(practiceLogin,'_blank','noopener');
             notify('Finish signing in on the new tab. Your practice stays here.');
           }
-        }}><GoogleMark/>Sign in with Google</a>
+        }}><span className="vt-login-short"><UserRound size={17}/>Sign in</span><span className="vt-login-full"><GoogleMark/>Sign in with Google</span></a>
     </div>;
   }
   const beta=state.plan==='pro-beta';

@@ -4,6 +4,7 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 
 import type { PageContent } from "../../lib/content";
 
+import { TrackerPage } from './TrackerPage';
 import { MatchingPage } from './MatchingPage';
 import { RangePage } from "./RangePage";
 import { LibraryPage } from "../practice/LibraryPage";
@@ -28,6 +29,7 @@ export type NativeRouteProps = {
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
+  "/singing-practice-tracker/": TrackerPage,
   "/history/": LibraryPage,
   "/account/": LibraryPage,
   "/vocal-range-test/": RangePage,
@@ -40,4 +42,3 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/refund/": RefundPage,
   "/terms/": TermsPage,
 };
-

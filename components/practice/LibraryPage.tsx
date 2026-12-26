@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {ArrowLeft,ArrowUpDown,ChevronDown,ChevronRight,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
+import {PublicTracker} from '../native/TrackerPage';
 import {SiteHeader,SiteFooter} from '../site/SiteChrome';
 import {useAccount,type Profile} from '../AccountArea';
 import {StripeAccountBilling} from './StripeBilling';
@@ -28,11 +29,12 @@ export function LibraryPage({config,route}:NativeRouteProps){
   },[account]);
   return <>
     <SiteHeader config={config} route={route}/>
-    <main id="main" className="pc-page">
+    <main id="main" className={!sample&&state==='guest'&&location.pathname==='/history/'?'tr-main':'pc-page'}>
       {sample?<SampleHistory/>:state==='loading'?<p role="status">Loading…</p>:
         typeof state==='object'&&account?<Account profile={state}/>:
         typeof state==='object'&&state.plan==='free'?<SampleHistory/>:
         typeof state==='object'?<Library key={state.user.id} owner={state.user.id}/>:
+        state==='guest'&&location.pathname==='/history/'?<PublicTracker guest/>:
         <div className="pc-gate"><Access page={account?'My account':'Practice history'}/></div>}
     </main>
     <SiteFooter config={config} route={route}/>

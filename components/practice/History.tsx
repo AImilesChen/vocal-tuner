@@ -133,7 +133,7 @@ export function SampleHistory(){
   if(view==='#sample')return <Results data={data} sample/>;
   return <div className="ph ph-free">
     <div className="ph-title"><HistoryTitle sample/><a href="/" className="pc-btn ph-wide"><Mic/>Open tuner</a></div>
-    <p className="ph-intro">{location.pathname.split('/')[2]?'You need Pro to open a saved practice.':'Free practices aren’t saved to your account.'} Here’s a sample Pro history.</p>
+    <p className="ph-intro">{location.pathname.split('/')[2]?'You need Pro to open a saved practice.':'Free practices aren’t saved to your account.'} Here’s a sample Pro history. <a className="vt-tracker-link" href="/singing-practice-tracker/">Explore score trends and reports</a></p>
     <Summary/>
     <div className="ph-columns">
       <section>

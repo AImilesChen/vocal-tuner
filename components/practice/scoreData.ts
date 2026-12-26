@@ -32,8 +32,8 @@ export function again(s:Score,notes=s.notes){
     location.assign('/pitch-matching-test/#repeat');
   }catch{location.assign('/pitch-matching-test/')}
 }
-export function since(days:number){
-  const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-days+1);
+export function since(days:number,until=Date.now()){
+  const t=new Date(until);t.setHours(0,0,0,0);t.setDate(t.getDate()-days+1);
   return +t;
 }
 export function progressData(list:Scored[],days:number,metric:Metric){
@@ -50,20 +50,20 @@ export function changeLabel(before:number,after:number,metric:Metric){
 
 export type ScoreReport={
   title:string;range:string;subtitle:string;labels:string[];rows:string[][];headline:string;tip:string;
-  records:Scored[];request:{kind:'single'|'comparison'|'progress';ids:string[];days?:number;metric?:Metric};
+  sampleEnd?:number;records:Scored[];request:{kind:'single'|'comparison'|'progress';ids:string[];days?:number;metric?:Metric};
 };
-export function scoreReport(records:Scored[],days?:number,metric:Metric='pitch'):ScoreReport{
+export function scoreReport(records:Scored[],days?:number,metric:Metric='pitch',sampleEnd?:number):ScoreReport{
   const a=records[0],b=records[records.length-1],s=b.score;
   const first=stats(a.score),last=stats(s);
   const title=records.length===1?b.name:typeName(s);
   const subtitle=pattern(s)+' · '+s.range+' range';
   const ids=records.map(r=>r.id);
-  const base={title,subtitle,records,tip:last.advice};
+  const base={title,subtitle,records,sampleEnd,tip:last.advice};
   if(days){
     const unit=metric==='accuracy'?'%':' cents';
     const vals=records.map(r=>stats(r.score)[metric]);
     const best=metric==='accuracy'?Math.max(...vals):Math.min(...vals);
-    return {...base,request:{kind:'progress',ids,metric,days},title:metrics[metric],range:dateLabel(since(days))+' – '+dateLabel(Date.now()),
+    return {...base,request:{kind:'progress',ids,metric,days},title:metrics[metric],range:dateLabel(since(days,sampleEnd))+' – '+dateLabel(sampleEnd??Date.now()),
       headline:changeLabel(first[metric],last[metric],metric),labels:['Measure','Value'],
       rows:[['Practices',String(ids.length)],['First',format(first[metric])+unit],['Latest',format(last[metric])+unit],['Best',format(best)+unit]]};
   }

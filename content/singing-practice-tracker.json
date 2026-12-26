@@ -1,0 +1,76 @@
+{
+  "title": "Singing Practice Tracker – Track Your Pitch Progress | Vocal Tuner",
+  "description": "Track singing practice, compare pitch accuracy across days and review your progress in cents. Explore sample sessions, piano scores and printable PDF reports.",
+  "h1": "Singing Practice Tracker",
+  "heroText": "Save your scores, compare practice days and see which notes need work.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "how-to",
+      "title": "How to track your singing practice",
+      "steps": [
+        {
+          "title": "Choose an exercise",
+          "body": "Pick a phrase in the tuner or try a five-note pitch test."
+        },
+        {
+          "title": "Sing and check",
+          "body": "Listen to the reference. Sing it back and check each note."
+        },
+        {
+          "title": "Save your result",
+          "body": "With Pro, select Save practice and give the session a name."
+        },
+        {
+          "title": "Compare two days",
+          "body": "Repeat the same targets on another day and compare your scores."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I know if my singing is improving?",
+      "answer": "Repeat the same exercise in a comfortable range. Look for a smaller median pitch error and more notes within ±10 cents of the target. Compare several days so one unusually good take doesn’t skew your impression. A lower pitch error tells you about tuning. It doesn’t measure rhythm, tone or expression."
+    },
+    {
+      "question": "Which practice results can I save?",
+      "answer": "With Pro you can save two takes from the vocal tuner, a completed five-note pitch matching test or a piano exercise with one, two or three notes. Finish skipped notes before saving a test. If you retry missed notes, you can review your original match count alongside the new score. The vocal range test can help you choose targets for a pitch test."
+    },
+    {
+      "question": "How often should I check my progress?",
+      "answer": "Try a short check at the same point in your warm-up on two or three different days. Pick the same notes and keep your microphone distance similar. A seven-day view helps you review this week. Choose 30 or 90 days when you have more saved sessions. Each point on the graph represents one practice, so gaps between points can include days off."
+    },
+    {
+      "question": "Can I compare two different songs?",
+      "answer": "You can sing any phrase in the tuner and compare two takes in the same tab. For a comparison across days, select the same fixed target note for both tuner sessions. For a pitch test, repeat the same five targets. Piano comparisons use the same notes in the same order so each step matches the one you practiced earlier."
+    },
+    {
+      "question": "What does a pitch error of 6 cents mean?",
+      "answer": "A semitone is 100 cents. A reading of +6 cents means a note landed slightly sharp. A reading of −6 means it was equally far below the target. For median pitch error, ignore the signs and sort the distances. If you sang +4, −24 and +6 cents, the middle distance is 6 cents. The second note still deserves attention even though the median is small."
+    },
+    {
+      "question": "Does Vocal Tuner save my voice?",
+      "answer": "Your microphone audio is processed in your browser. When you choose Save practice, your Pro account stores pitch measurements and session details such as the practice name and date. You can play reference notes again, but there is no recording of your voice to replay. The public tracker uses sample data only."
+    },
+    {
+      "question": "How many practices can I keep?",
+      "answer": "Both Pro plans include 30 saves per month and space for 60 practices at a time. Tuner sessions, five-note tests and piano exercises share the allowance. Deleting a practice frees space without restoring a monthly save. Check My account for your next reset date."
+    },
+    {
+      "question": "Can I share a report with my teacher?",
+      "answer": "Yes. Preview a single score, a comparison or a progress chart, then download the PDF and share it yourself. A comparison helps your teacher see which interval needs attention. A progress report shows the pattern over time. Pro includes 10 distinct PDF exports per month. Trying a sample report here uses no export credits."
+    },
+    {
+      "question": "Can I practice without a subscription?",
+      "answer": "Yes. Use the tuner, compare two takes in the same tab, test your vocal range and practice matching notes for free. You can also explore all the sample records on this page without signing in. Pro adds saved practice history, cross-day comparisons, progress trends and personal PDF reports."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Singing Practice Tracker",
+    "description": "Track singing practice, compare pitch accuracy across days and review your progress in cents. Explore sample sessions, piano scores and printable PDF reports.",
+    "url": "https://vocaltuner.net/singing-practice-tracker/"
+  }
+}

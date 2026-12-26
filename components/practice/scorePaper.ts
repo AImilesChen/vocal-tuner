@@ -24,7 +24,7 @@ export function drawScoreChart(c:CanvasRenderingContext2D,data:ScoreReport,w:num
     const metric=request.metric!,values=records.map(r=>stats(r.score)[metric]);
     const peak=metric==='accuracy'?100:Math.max(20,Math.ceil(Math.max(...values)/20)*20);
     const left=37,right=w-22,bottom=h-30;
-    const min=since(request.days!),max=Date.now();
+    const max=data.sampleEnd??Date.now(),min=since(request.days!,max);
     const x=(t:number)=>left+(right-left)*Math.max(0,Math.min(1,(t-min)/Math.max(1,max-min)));
     const y=(v:number)=>bottom-(bottom-25)*v/peak;
     for(let i=0;i<=4;i++){
@@ -43,7 +43,11 @@ export function drawScoreChart(c:CanvasRenderingContext2D,data:ScoreReport,w:num
     c.beginPath();c.moveTo(points[0][0],bottom);points.forEach(([a,b])=>c.lineTo(a,b));c.lineTo(last[0],bottom);c.fillStyle=fill;c.fill();
     points.forEach(([a,b],i)=>{if(i)line(...(points[i-1] as [number,number]),a,b,mint,2.6);dot(a,b,mint)});
     const label=format(values.at(-1)!)+(metric==='accuracy'?'%':' cents');
-    const lx=Math.max(85,Math.min(last[0],w-42)),ly=last[1]<45?last[1]+23:last[1]-22;
+    const lx=Math.max(85,Math.min(last[0],w-42));
+    // Keep the latest label clear of nearby scores on narrow charts.
+    const nearby=points.filter(([x])=>Math.abs(x-lx)<48).map(([,y])=>y);
+    const above=Math.min(...nearby)-23,below=Math.max(...nearby)+23;
+    const ly=above>=12?above:below<bottom-10?below:12;
     c.fillStyle=mint;c.beginPath();c.roundRect(lx-39,ly-11,78,22,5);c.fill();
     text(c,label,lx,ly,fs,print?'white':'#081b19','center',70,true);
     return;
@@ -83,7 +87,7 @@ export function scorePaper(canvas:HTMLCanvasElement,logo:HTMLImageElement,data:S
   c.fillStyle='white';c.fillRect(0,0,612,842);
   const rule=(y:number,color=green)=>{c.fillStyle=color;c.fillRect(36,y,540,1.5)};
   c.drawImage(logo,32,20,36,36);text(c,'Vocal Tuner',75,40,20,ink,'left',210,true);
-  text(c,'Practice report',576,40,15,green,'right');rule(67);
+  text(c,data.sampleEnd?'Sample practice report':'Practice report',576,40,15,green,'right');rule(67);
   text(c,data.title,36,99,25,ink,'left',540,true);
   text(c,data.subtitle+'   ·   '+data.range,36,130,15,ink,'left',540);
   c.fillStyle='#e5f6f1';c.fillRect(36,152,540,50);

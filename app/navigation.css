@@ -1,0 +1,51 @@
+/* Identical layout before and after the account request resolves. */
+body.tuner-site {--mast:72px}
+.tuner-site .vt-header .ss-header-row {width:min(var(--stage),1280px);min-height:var(--mast);border-color:#2f404f}
+.tuner-site .vt-header .ss-brand {font:700 29px/1 var(--display);gap:8px;color:var(--text)}
+.vt-header .ss-brand img {height:35px;width:35px}
+.tuner-site .vt-header .ss-header-nav {display:flex;gap:clamp(20px,2.4vw,35px);font:550 16px/1.3 Inter,sans-serif;white-space:nowrap}
+.vt-header .ss-header-nav>a {display:flex;align-items:center;min-height:calc(var(--mast) - 1px);text-decoration:none}
+.vt-header .ss-header-nav>a>svg,.vt-header .ss-header-nav>a[href="/"],.vt-header .ss-header-menu {display:none}
+.tuner-site .vt-header .ss-header-nav>a:is([aria-current=page],:hover) {text-decoration:none;color:var(--accent)}
+.vt-header .ss-header-nav>a[aria-current=page] {box-shadow:inset 0 -3px var(--accent)}
+.vt-header .ss-header-actions {margin-left:0}
+.vt-header .ss-header-nav .vt-account {width:128px;justify-content:flex-end}
+.tuner-site .vt-header .ss-header-nav .vt-account :is(a.vt-google,button.vt-account-toggle) {width:100%;min-height:42px;font-size:15px;padding:0 10px;border:1px solid #49616e;border-radius:25px;background:#121f2b}
+.vt-login-short,.vt-login-full {align-items:center;gap:8px;display:none}
+.ss-header-nav .vt-login-short,.ss-header-drawer .vt-login-full {display:flex}
+.tuner-site .vt-header .ss-header-drawer .vt-account a.vt-google {background:white;color:#131b27}
+.vt-header .ss-header-drawer {width:min(382px,100cqi);right:0;top:calc(100% + 10px);background:#101b25;border:1px solid #34505a;gap:2px;padding:11px 13px;box-shadow:0 14px 52px #0009}
+.tuner-site .vt-header .ss-header-drawer>a {display:flex;gap:14px;align-items:center;min-height:52px;border-radius:9px;padding:8px 13px;font-weight:590;text-decoration:none}
+.vt-header .ss-header-drawer>a svg {width:21px;height:21px;color:#a9bfce}
+.vt-header .ss-header-drawer>a svg:last-child {width:18px;margin-left:auto}
+.tuner-site .vt-header .ss-header-drawer>a:is(:hover,[aria-current]) {color:var(--accent);background:#123630}
+.vt-header .ss-header-drawer>a[aria-current] svg {color:inherit}
+.vt-header .ss-header-menu[open] summary svg {display:none}
+.vt-header .ss-header-menu[open] summary:before {content:"×";font:400 32px/1 Inter,sans-serif}
+.vt-header .ss-header-menu summary {text-decoration:none}
+.vt-more-tools {grid-column:full;width:min(1220px,var(--stage));display:flex;align-items:center;justify-content:center;gap:8%;margin:auto;padding:20px 0;border-top:1px solid #2a3b49}
+.vt-more-tools a {display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;text-decoration:none;color:var(--text)}
+.vt-more-tools svg,.vt-more-tools a:hover,.pc-page a.vt-tracker-link {color:var(--accent)}
+.vt-more-tools svg:last-child {width:17px;color:#b1c1cf}
+@media(max-width:999px){
+ body.tuner-site {--mast:60px}
+ .tuner-site .vt-header .ss-header-row .ss-brand {font-size:23px}
+ .vt-header .ss-brand img {height:27px;width:27px}
+ .vt-header .ss-header-menu {display:block}
+ .tuner-site .vt-header .ss-header-nav>a {display:none}
+ .tuner-site .vt-header .ss-header-nav {margin-inline-start:auto}
+ .vt-header .ss-header-row .ss-header-actions {margin-left:10px}
+ .tuner-site .vt-header .ss-header-nav .vt-account {width:96px}
+ .tuner-site .vt-header .ss-header-nav .vt-account a.vt-google {font-size:14px;min-height:38px}
+ .vt-header .ss-header-nav .vt-account[data-open],.vt-header:has(.ss-header-menu[open]) .ss-header-nav {display:none}
+ .vt-header .ss-header-row:has(.ss-header-menu[open]) .ss-header-actions {margin-left:auto}
+ .tuner-site .vt-header .ss-header-menu summary {margin-right:0}
+ .vt-more-tools {gap:4%}
+ .vt-more-tools a {font-size:14px}
+}
+@media(max-width:750px){
+ .vt-more-tools {display:none}
+ .vt-header .ss-header-row .ss-header-actions {margin-left:5px}
+ .vt-header .ss-header-row .ss-header-menu summary {margin-right:0}
+}
+@media(max-width:360px){.tuner-site .vt-header .ss-header-nav {display:none}.vt-header .ss-header-row .ss-header-actions {margin-left:auto}}

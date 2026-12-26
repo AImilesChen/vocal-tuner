@@ -77,6 +77,21 @@
       "lastModified": "2026-12-25"
     },
     {
+      "path": "/singing-practice-tracker/",
+      "contentKey": "singing-practice-tracker",
+      "title": "Singing Practice Tracker – Track Your Pitch Progress | Vocal Tuner",
+      "description": "Track singing practice, compare pitch accuracy across days and review your progress in cents. Explore sample sessions, piano scores and printable PDF reports.",
+      "index": true,
+      "canonical": "/singing-practice-tracker/",
+      "navLabel": "History",
+      "role": "tool",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "coverageMode": "direct_screen",
+      "publicExposure": true,
+      "lastModified": "2026-12-26"
+    },
+    {
       "path": "/history/",
       "contentKey": "history",
       "title": "Practice history – Vocal Tuner",
@@ -306,6 +321,10 @@
     {
       "href": "/pitch-matching-test/",
       "label": "Pitch Matching Test"
+    },
+    {
+      "label": "History",
+      "href": "/singing-practice-tracker/"
     },
     {
       "label": "Pricing",
@@ -910,6 +929,10 @@
         {
           "href": "/pitch-matching-test/",
           "label": "Pitch Matching Test"
+        },
+        {
+          "label": "Singing Practice Tracker",
+          "href": "/singing-practice-tracker/"
         },
         {
           "label": "Pricing",
