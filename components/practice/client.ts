@@ -1,8 +1,10 @@
+import type {Answer} from '../matching/round';
 import type {Trace} from '../tuner/pitch';
 
 export type Pair=[Trace,Trace];
 type Packed={points:[number,number|null][];target:string};
-export type RecordItem={id:string;name:string;created:number;seconds:number;takes:Packed[]};
+export type Score={v:1;range:string;notes:number[];answers:Answer[];first?:Answer[]};
+export type RecordItem={score?:Score;id:string;name:string;created:number;seconds:number;takes:Packed[]};
 export function pack(t:Trace):Packed{
   return {target:t.target,points:t.points.map(({t,m})=>[Math.round(t*1000),m===null?null:Math.round(m*100)])};
 }
@@ -21,6 +23,7 @@ const messages:Record<string,string>={
   pro_required:'Saving requires Pro access.',monthly_limit:'Monthly save limit reached. Check My account for the reset date.',
   storage_full:'Your library is full. Delete a saved practice to make room.',
   invalid_name:'Enter a practice name of up to 80 characters.',
+  invalid_score:'Complete the exercise again to save a new score.',
   invalid_practice:'Save two voiced takes of up to five minutes each.',
   deleted:'This practice has already been deleted.',not_found:'This practice is no longer available.',
   invalid_comparison:'Choose two days with the same target note.',

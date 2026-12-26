@@ -1,3 +1,4 @@
+import {SaveScore} from '../practice/SaveScore';
 import {Fragment} from 'react';
 import {ArrowDownRight,ArrowRight,ArrowUpRight,AudioLines,ChartNoAxesColumn,Check,ChevronLeft,CircleCheck,Mic,Play,RotateCcw,ShieldCheck,Square,Volume2} from 'lucide-react';
 import {note} from '../tuner/pitch';
@@ -8,8 +9,8 @@ import {exercises} from './guideData';
 import type {useMatchingAudio} from './useMatchingAudio';
 
 export type Audio=ReturnType<typeof useMatchingAudio>&{busy:boolean};
-export type Attempt={notes:number[];answers:Answer[]};
-export type RangeProps={selected:number[];choice:string;ranges:string[];choose:(value:string)=>void};
+export type Attempt={range:string;seconds:number;notes:number[];answers:Answer[]};
+export type RangeProps={replay?:number[];selected:number[];choice:string;ranges:string[];choose:(value:string)=>void};
 type ExerciseProps=RangeProps&{
   audio:Audio;result?:Attempt;run:(notes:number[])=>void;close:()=>void;review:()=>void;
 };
@@ -26,7 +27,7 @@ function Sequence({notes}:{notes:number[]}){
   return <>{notes.map((n,i)=><Fragment key={n}>{i>0&&<ArrowRight/>}{note(n)}</Fragment>)}</>;
 }
 
-function Piano({notes,active,answers}:{notes:number[];active?:number;answers?:Answer[]}){
+export function Piano({notes,active,answers}:{notes:number[];active?:number;answers?:Answer[]}){
   const keys=keyboard(notes);
   function key(n:number,black=false){
     const i=notes.indexOf(n),playing=n===active,answer=answers?.[i];
@@ -46,7 +47,7 @@ function Listen({audio,notes,id}:{audio:Audio;notes:number[];id:string}){
     <Icon/>{!id.startsWith('key')&&(on?'Stop':'Listen')}</button>;
 }
 
-function Picker({choice,ranges,choose,selected,audio,run}:ExerciseProps){
+function Picker({replay,choice,ranges,choose,selected,audio,run}:ExerciseProps){
   return <>
     <div className="ml-heading">
       <div><h2>Pitch matching exercises</h2><p>Listen first, then sing the notes back in order.</p></div>
@@ -56,7 +57,7 @@ function Picker({choice,ranges,choose,selected,audio,run}:ExerciseProps){
     </div>
     {audio.busy&&<p role="status">Finish your current test note before starting an exercise.</p>}
     <div className="mg-drills">{exercises.map(({name,copy},i)=>{
-      const notes=drillNotes(selected,choice==='Custom',i+1);
+      const notes=replay?.length===i+1?replay:drillNotes(selected,choice==='Custom',i+1);
       return <article key={name} className="mg-panel">
         <div className="ml-line"><h3>{name}</h3><b><Sequence notes={notes}/></b></div>
         <p>{copy}</p>
@@ -137,7 +138,7 @@ function Results({audio,close,review,run,result}:{result:Attempt}&ExerciseProps)
         })}
       </div>
     </div>
-    <div className="ml-actions"><button className="mg-primary" disabled={audio.busy} onClick={()=>run(notes)}><RotateCcw/>Try again</button>
+    <div className="ml-actions"><SaveScore data={result} disabled={audio.busy}/><button disabled={audio.busy} onClick={()=>run(notes)}><RotateCcw/>Try again</button>
       <button disabled={audio.busy} onClick={review}><ChartNoAxesColumn/>View analysis</button></div>
     <a className="ml-link" href={'/?target='+encodeURIComponent(target)+'#tool'} target="_blank" rel="noopener"><ArrowUpRight/>Practice {target} in the tuner</a>
   </>;

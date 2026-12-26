@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
 import {ArrowRight,AudioLines,Bookmark,CalendarDays,ChartNoAxesCombined,ChevronRight,Clock3,Eye,FileDown,Mic,Music2,ShieldCheck} from 'lucide-react';
+import {inTune} from '../matching/round';
 import {Plot} from '../tuner/Plot';
 import {dateLabel,detailPath,duration,label,timeLabel,unpack,type RecordItem} from './client';
 import {compare} from './comparison';
@@ -33,6 +34,8 @@ function Activity({dates}:{dates?:string[]}){
   </svg>;
 }
 export function Summary({items,dates}:{items?:RecordItem[];dates?:string[]}){
+  const scores=items?.flatMap(i=>i.score?.answers??[])??[];
+  const accuracy=scores.length?Math.round(100*scores.filter(a=>inTune(a.cents)).length/scores.length):null;
   const count=items?.length??12,days=dates?.length??7;
   const seconds=items?.reduce((s,i)=>s+i.seconds,0)??1680;
 
@@ -52,6 +55,10 @@ export function Summary({items,dates}:{items?:RecordItem[];dates?:string[]}){
     <div><CalendarDays/><div><strong>{days}</strong>{days===1?'Practice day':'Practice days'}</div>
       <Activity dates={dates}/>
     </div>
+    {items&&<div title="Share of scored notes within ±10 cents. Tuner takes excluded."><Music2/><div><strong>{accuracy===null?'—':accuracy+'%'}</strong>Pitch accuracy</div>
+      <svg viewBox="0 0 54 54" aria-hidden="true" fill="none" strokeWidth="6"><circle cx="27" cy="27" r="23" stroke="#304450"/>
+        <circle cx="27" cy="27" r="23" pathLength="100" stroke="currentColor" strokeLinecap="round" transform="rotate(-90 27 27)" strokeDasharray={(accuracy??0)+' 100'}/></svg>
+    </div>}
   </div>;
 }
 
@@ -94,8 +101,8 @@ export function FirstPractice(){
         <span><Mic/></span>
       </div>
       <h2>Save your first practice</h2>
-      <p>Record two takes in the tuner, then choose <b>Save practice</b>.</p>
-      <a className="pc-btn main" href="/"><Mic/>Start practicing</a>
+      <p>Record two takes or finish a pitch test or piano exercise, then choose <b>Save practice</b>.</p>
+      <a className="pc-btn main" href="/"><Mic/>Open tuner</a><a href="/pitch-matching-test/" className="pc-btn">Pitch matching test</a>
       <div className="ph-secure"><ShieldCheck size={16}/>Only pitch data is saved. No audio.</div>
     </section>
     <ol className="ph-steps">
@@ -138,7 +145,7 @@ export function SampleHistory(){
         <div className="ph-art"><span><Bookmark size={32}/></span></div>
         <h2>Save your progress</h2>
         <p className="ph-small">Save practices, compare days and download reports with Pro.</p>
-        <ul><li><Bookmark/>Save your pitch curves</li><li><ChartNoAxesCombined/>Compare across days</li>
+        <ul><li><Bookmark/>Save pitch curves and scores</li><li><ChartNoAxesCombined/>Compare across days</li>
           <li><FileDown/>Download practice reports</li></ul>
         {explore}<a href="/" className="ph-link ph-small">Open tuner</a>
       </aside>

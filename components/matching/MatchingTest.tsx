@@ -1,4 +1,5 @@
 'use client';
+import {SaveScore} from '../practice/SaveScore';
 import {useEffect,useMemo,useState} from 'react';
 import {ArrowDownRight,ArrowRight,ArrowUpRight,CircleCheck,Mic,Play,RotateCcw,ShieldCheck,SkipForward,Square,Volume2} from 'lucide-react';
 import {note,targets} from '../tuner/pitch';
@@ -8,7 +9,7 @@ import {MatchingGuide} from './MatchingGuide';
 import {useMatchingAudio} from './useMatchingAudio';
 import {Feedback,Keys,Pulse,Score,signed,tint} from './Instruments';
 
-type Round={notes:number[];answers:(Answer|null)[];queue:number[];demo:boolean;first?:Answer[]};
+type Round={seconds:number;range:string;notes:number[];answers:(Answer|null)[];queue:number[];demo:boolean;first?:Answer[]};
 const demoOffsets=[4,-7,-24,16,-3];
 const practice=(n:number)=>'/?target='+encodeURIComponent(note(n))+'#tool';
 
@@ -36,6 +37,7 @@ export function MatchingTest({title}:{title:string}){
   const [personal,setPersonal]=useState<number[]>([]);
   const [anchor,setAnchor]=useState<number>();
   const [notice,setNotice]=useState('');
+  const [replay,setReplay]=useState<number[]>();
   const [round,setRound]=useState<Round|null>(null);
   const [mode,setMode]=useState(5);
   const audio=useMatchingAudio();
@@ -59,6 +61,22 @@ export function MatchingTest({title}:{title:string}){
   const firstHits=round?.first?.filter(a=>inTune(a.cents)).length;
 
   useEffect(()=>{
+    if(location.hash==='#repeat'){
+      try{
+        const item=JSON.parse(sessionStorage.getItem('vt-repeat')||'null');
+        sessionStorage.removeItem('vt-repeat');
+        if(item&&Date.now()-item.time<120000&&['Low','Mid','High','Custom'].includes(item.range)&&
+          Array.isArray(item.notes)&&[1,2,3,5].includes(item.notes.length)&&item.notes.every(n=>Number.isInteger(n)&&n>=36&&n<=84)){
+          const five=item.notes.length===5;
+          if(item.range==='Custom')setPersonal(five?[...item.notes].sort((a,b)=>a-b):customNotes(36,84,item.notes[0]));
+          setReplay(item.notes);choose(item.range);
+          setNotice('Repeat · '+item.notes.map(note).join(' → '));
+          history.replaceState(history.state,'',location.pathname+(five?'#matching-test':'#pitch-exercises'));
+          requestAnimationFrame(()=>document.getElementById(five?'matching-test':'pitch-exercises')?.scrollIntoView());
+          return;
+        }
+      }catch{}
+    }
     const requested=new URLSearchParams(location.search).get('target');
     if(requested&&Object.hasOwn(targets,requested)){
       const n=targets[requested];
@@ -89,16 +107,16 @@ export function MatchingTest({title}:{title:string}){
     setMode(5);
     setRound(next);
     const i=next.queue[0],goal=next.notes[i];
-    void play(goal,pitch=>{
+    void play(goal,(pitch,seconds)=>{
       const answers=next.answers.slice();
       answers[i]={pitch,cents:deviation(pitch,goal)};
-      setRound({...next,answers});
+      setRound({...next,answers,seconds:next.seconds+seconds});
     },next.demo?demoOffsets[i]:undefined);
   }
   function start(example:boolean){
-    const notes=example?[55,59,57,62,60]:sequence(selected,choice==='Custom'?anchor:undefined);
+    const notes=example?[55,59,57,62,60]:replay?.length===5?replay:sequence(selected,choice==='Custom'?anchor:undefined);
     if(example)trackVocalAction('demo_start','pitch-matching-test','demo');
-    ask({notes,queue:[0,1,2,3,4],answers:notes.map(()=>null),demo:example});
+    ask({notes,range:choice,seconds:0,queue:[0,1,2,3,4],answers:notes.map(()=>null),demo:example});
   }
   function advance(){
     if(!round)return;
@@ -125,16 +143,16 @@ export function MatchingTest({title}:{title:string}){
   const mark=done?(5-missing.length)+' of 5':index===undefined?'0 of 5':'Note '+(index+1)+' of 5';
   // Only the active exercise needs microphone meter updates.
   const guide=useMemo(()=><MatchingGuide round={round} audio={{...audio,busy:!!pattern||!!round&&!answered&&!done}}
-    mode={mode} setMode={setMode} selected={selected} choice={choice}
+    replay={replay} mode={mode} setMode={setMode} selected={selected} choice={choice}
     ranges={Object.keys(presetsByName).filter(n=>presetsByName[n].length)}
-    choose={name=>{stop();choose(name)}}
+    choose={name=>{stop();setReplay(undefined);choose(name)}}
     start={()=>{
       if(pattern)stop();
       const tool=document.getElementById('matching-test');
       tool?.focus({preventScroll:true});
       tool?.scrollIntoView({block:'start'});
       if(!round)start(false);
-    }}/>,[round,stage,lesson,lessonError,choice,personal,anchor,mode,pattern,audio.stage,audio.index,pattern?audio.meter:null,audio.message]);
+    }}/>,[round,stage,lesson,lessonError,choice,personal,anchor,replay,mode,pattern,audio.stage,audio.index,pattern?audio.meter:null,audio.message]);
   return <><section tabIndex={-1} id="matching-test" className="pm" data-view={ready?'ready':done?'done':answered?'feedback':'active'}
     data-keep-practice={!!round} aria-label="Pitch matching exercise">
     <div className="pm-top">
@@ -162,14 +180,14 @@ export function MatchingTest({title}:{title:string}){
         <div className="pm-side-title"><h2>Choose your range</h2><b>{note(selected[0])} – {note(selected[4])}</b></div>
         <div className="pm-options" role="group" aria-label="Vocal range">
           {Object.keys(presetsByName).filter(n=>presetsByName[n].length).map(n=><button key={n} aria-pressed={choice===n}
-            onClick={()=>{stop();choose(n)}}>{n}</button>)}
+            onClick={()=>{stop();setReplay(undefined);choose(n)}}>{n}</button>)}
         </div>
         <Keys notes={selected}/>
         <div className="pm-sample">
           <button onClick={()=>preview?stop():play(selected[2])}>{preview?<><Square/>Stop</>:<><Volume2/>Preview</>}</button>
           <a href="/vocal-range-test/">{personal.length?'Retest my range':'Use my vocal range'}<ArrowUpRight/></a>
         </div>
-        {notice&&(choice==='Custom'||!personal.length)&&<p role="status">{notice}</p>}
+        {notice&&(replay||choice==='Custom'||!personal.length)&&<p role="status">{notice}</p>}
       </div>:<Notes round={round} status={live?'Singing':stage==='listen'?'Listening':failure||retry?'Try again':'Starting…'}/>}
       </div>
     </div>
@@ -177,7 +195,8 @@ export function MatchingTest({title}:{title:string}){
       <div className="pm-buttons">
         {ready?<><button className="pm-primary" onClick={()=>start(false)}><Mic/>Start test</button>
           <button onClick={()=>start(true)}><Play/>Try demo</button></>
-        :done&&round?<><button className="pm-primary" onClick={repeat}><RotateCcw/>
+        :done&&round?<>{!demo&&!missing.length&&<SaveScore data={{...round,answers:round.answers as Answer[]}}/>}
+          <button className={demo||missing.length?'pm-primary':''} onClick={repeat}><RotateCcw/>
           {demo?'Try it yourself':missing.length?'Finish skipped notes':missed.length?'Retry '+missed.length+' missed note'+(missed.length===1?'':'s'):'Try again'}</button>
           {worst>=0&&!missing.length&&<a target="_blank" rel="noopener" href={practice(round.notes[worst])}><ArrowUpRight/>Practice {note(round.notes[worst])}</a>}
           {!demo&&(missing.length>0||missed.length>0)&&<button className="pm-sub" onClick={reset}>New test</button>}</>

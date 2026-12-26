@@ -1,3 +1,4 @@
+import {normalizeScore,validReport} from './scores.mjs';
 import {digest,error,identity,json,rate} from './account.mjs';
 import {plan} from './billing.mjs';
 
@@ -37,7 +38,8 @@ function summary({points,target}){
   return {target,points:points.filter((_,i)=>i%skip===0||i===points.length-1)};
 }
 function dto({preview,traces,...row}){
-  return {...row,takes:JSON.parse(traces??preview)};
+  const payload=JSON.parse(traces??preview);
+  return Array.isArray(payload)?{...row,takes:payload}:{...row,takes:[],score:payload};
 }
 async function readBody(req){
   if(!req.body || Number(req.headers.get('Content-Length'))>maxBytes)return null;
@@ -58,27 +60,41 @@ async function readBody(req){
 // the same allowance window is free, even on retries or another device.
 async function exportReceipt(env,owner,access,body){
   const db=env.DB;
-  const pair=body?.pair;
-  if(!Array.isArray(pair)||pair.length!==2||pair.some(p=>typeof p?.id!=='string'||!uuid.test(p.id)||![0,1].includes(p.take))||
-    pair[0].id===pair[1].id||typeof body.zone!=='string'||!body.zone||body.zone.length>100)
-    return error('invalid_comparison',400);
+  const pair=body?.pair, report=body?.report;
+  const invalid=()=>error('invalid_comparison',400);
+  if(typeof body?.zone!=='string'||!body.zone||body.zone.length>100)return invalid();
   let day;
-  try{day=new Intl.DateTimeFormat('en-US',{timeZone:body.zone})}catch{return error('invalid_comparison',400)}
-  const {results}=await db.prepare('SELECT id,created,preview FROM practice_sessions WHERE account_id=? AND id IN (?,?)')
-    .bind(owner,pair[0].id,pair[1].id).all();
-  if(results.length!==2)return error('not_found',404);
-  const notes=pair.map(p=>JSON.parse(results.find(row=>row.id===p.id).preview)[p.take].target);
-  if(notes[0]==='nearest'||notes[0]!==notes[1]||day.format(results[0].created)===day.format(results[1].created))
-    return error('invalid_comparison',400);
+  try{day=new Intl.DateTimeFormat('en-US',{timeZone:body.zone})}catch{return invalid()}
+  if(report){
+    if(!Array.isArray(report.ids)||!report.ids.length||report.ids.length>60||
+       report.ids.some(id=>typeof id!=='string'||!uuid.test(id)))return invalid();
+  }else if(!Array.isArray(pair)||pair.length!==2||
+    pair.some(p=>typeof p?.id!=='string'||!uuid.test(p.id)||![0,1].includes(p.take)))return invalid();
+  const ids=report?report.ids:pair.map(p=>p.id);
+  if(new Set(ids).size!==ids.length)return invalid();
+  const where='account_id=? AND id IN ('+ids.map(()=>'?').join(',')+')';
+  const {results}=await db.prepare('SELECT id,created,preview FROM practice_sessions WHERE '+where)
+    .bind(owner,...ids).all();
+  if(results.length!==ids.length)return error('not_found',404);
+  let key;
+  if(report){
+    if(!validReport(report,results,day))return invalid();
+    key=[report.kind,...(report.kind==='progress'?[report.days,report.metric]:[]),...ids.slice().sort()];
+  }else{
+    const notes=pair.map(p=>JSON.parse(results.find(row=>row.id===p.id).preview)[p.take]?.target);
+    if(!notes[0]||notes[0]==='nearest'||notes[0]!==notes[1]||day.format(results[0].created)===day.format(results[1].created))
+      return invalid();
+    key=pair.map(p=>p.id+':'+p.take).sort();
+  }
   const start=access.window_start;
-  const receipt='pdf_'+await digest(JSON.stringify([owner,start,...pair.map(p=>p.id+':'+p.take).sort()]));
+  const receipt='pdf_'+await digest(JSON.stringify([owner,start,...key]));
   // The monthly check and insertion are atomic. deleted=1 means no stored file.
   const [,found]=await db.batch([
     db.prepare(`INSERT OR IGNORE INTO review_items(account_id,id,kind,window_start,deleted)
       SELECT ?,?,'export',?,1 WHERE
       (SELECT COUNT(*) FROM review_items WHERE account_id=? AND kind='export' AND window_start=?) < ?
-      AND (SELECT COUNT(*) FROM practice_sessions WHERE account_id=? AND id IN (?,?))=2`)
-      .bind(owner,receipt,start,owner,start,access.limits.reports_per_month,owner,pair[0].id,pair[1].id),
+      AND (SELECT COUNT(*) FROM practice_sessions WHERE ${where})=?`)
+      .bind(owner,receipt,start,owner,start,access.limits.reports_per_month,owner,...ids,ids.length),
     db.prepare(`SELECT id FROM review_items WHERE account_id=? AND id=? AND kind='export'`).bind(owner,receipt)
   ]);
   const {remaining}=await plan(owner,env);
@@ -131,10 +147,20 @@ export async function practices(req,env,schema){
       const updated=await db.prepare('UPDATE practice_sessions SET name=? WHERE account_id=? AND id=? RETURNING id').bind(name,owner,id).first();
       return updated?json({name}):error('not_found',404);
     }
-    if(!uuid.test(body.id)||typeof body.id!=='string'||!Array.isArray(body.takes)||body.takes.length!==2||!body.takes.every(traceOk))
-      return error('invalid_practice',400);
-    const takes=body.takes.map(({target,points})=>({target,points}));
-    const seconds=takes.reduce((n,t)=>n+t.points.at(-1)[0]/1000,0);
+    if(typeof body.id!=='string'||!uuid.test(body.id))return error('invalid_practice',400);
+    let seconds,preview,data;
+    if(body.score!==undefined){
+      const score=normalizeScore(body.score);
+      if(!score||body.takes!==undefined||!Number.isFinite(body.seconds)||body.seconds<=0||body.seconds>3600)
+        return error('invalid_score',400);
+      seconds=body.seconds;
+      preview=data=JSON.stringify(score);
+    }else{
+      if(!Array.isArray(body.takes)||body.takes.length!==2||!body.takes.every(traceOk))return error('invalid_practice',400);
+      const takes=body.takes.map(({target,points})=>({target,points}));
+      seconds=takes.reduce((n,t)=>n+t.points.at(-1)[0]/1000,0);
+      preview=JSON.stringify(takes.map(summary));data=JSON.stringify(takes);
+    }
     // D1 executes this batch as one transaction. Quota checks happen inside the insert.
     // Tombstones retain usage and block a lost response from resurrecting a deleted save.
     const [insert,,found]=await db.batch([
@@ -144,7 +170,7 @@ export async function practices(req,env,schema){
         AND (SELECT COUNT(*) FROM review_items WHERE account_id=? AND kind='save' AND window_start=?) < ?
         AND (SELECT COUNT(*) FROM review_items WHERE account_id=? AND kind='save' AND deleted=0) < ?
         ON CONFLICT(account_id,id) DO NOTHING RETURNING id`)
-        .bind(owner,body.id,name,Date.now(),seconds,JSON.stringify(takes.map(summary)),JSON.stringify(takes),
+        .bind(owner,body.id,name,Date.now(),seconds,preview,data,
               owner,body.id,owner,access.window_start,access.limits.saved_comparisons_per_month,owner,access.limits.stored_traces/2),
       db.prepare(`INSERT OR IGNORE INTO review_items(account_id,id,kind,window_start)
         SELECT account_id,id,'save',? FROM practice_sessions WHERE account_id=? AND id=?`).bind(access.window_start,owner,body.id),

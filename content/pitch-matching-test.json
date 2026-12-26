@@ -139,7 +139,7 @@
     },
     {
       "question": "Is my voice recorded?",
-      "answer": "Audio is processed in your browser and is never uploaded. Your latest completed piano score for each pattern length stays on this page until you replace it or leave. The five-note test keeps its own results. When you bring a range across, the endpoints are passed temporarily within the same tab."
+      "answer": "Audio is processed in your browser and is never uploaded. Your latest completed piano score for each pattern length stays on this page until you replace it or leave. The five-note test keeps its own results. With Pro, choose Save practice after a full test or piano exercise to keep pitch data in [History](/history/), compare the same targets across days and export a PDF. When you bring a range across, the endpoints are passed temporarily within the same tab."
     }
   ],
   "schema": {

@@ -6,7 +6,7 @@ import {trackVocalAction} from '@/lib/vocal-analytics';
 
 import {sequenceTracker} from './melody';
 
-type Drill={notes:number[];complete:(pitches:number[])=>void};
+type Drill={notes:number[];complete:(pitches:number[],seconds:number)=>void};
 const step=.82;
 function piano(ctx:AudioContext,notes:readonly number[],start:number){
   notes.forEach((m,i)=>{
@@ -106,7 +106,7 @@ export function useMatchingAudio(){
     }
   }
 
-  async function play(target:number,onAnswer?:(pitch:number)=>void,demoCents?:number,drill?:Drill){
+  async function play(target:number,onAnswer?:(pitch:number,seconds:number)=>void,demoCents?:number,drill?:Drill){
     const test=!!onAnswer||!!drill, mic=test&&demoCents===undefined;
     setPattern(drill?.notes??null);
     setIndex(0);
@@ -195,7 +195,7 @@ export function useMatchingAudio(){
         }
         if(drill){
           const next=collect(time,pitch);
-          if(next.pitches){stop();drill.complete(next.pitches);return}
+          if(next.pitches){stop();drill.complete(next.pitches,time);return}
           if(position!==next.index){position=next.index;setIndex(position)}
           setMeter({progress:(position+next.progress)/drill.notes.length,level});
           return;
@@ -204,7 +204,7 @@ export function useMatchingAudio(){
         setMeter({progress:sample.progress,level});
         if(sample.median!==undefined){
           stop();
-          onAnswer?.(sample.median);
+          onAnswer?.(sample.median,time);
         }
       },25);
     }catch(error){

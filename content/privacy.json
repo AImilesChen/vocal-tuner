@@ -13,7 +13,7 @@
     {
       "id": "practice",
       "title": "Audio and saved practice",
-      "body": "The tuner and range test analyze sound in the browser. You can revoke microphone access in browser settings. Unsaved traces are temporary. Pro saves include your account reference, practice title, dates, timing, notes and pitch measurements so you can reopen and compare takes. Reports are made on your device. We record report usage to enforce plan limits."
+      "body": "The tuner, range test, pitch test and piano exercises analyze sound in the browser. You can revoke microphone access in browser settings. Unsaved traces are temporary. Pro saves include your account reference, practice title, dates, timing, notes, pitch measurements and any saved first-round results so you can reopen and compare takes. Reports are made on your device. We record report usage to enforce plan limits."
     },
     {
       "id": "account",

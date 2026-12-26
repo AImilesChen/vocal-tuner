@@ -29,11 +29,11 @@
         },
         {
           "title": "Pro Monthly",
-          "body": "Save takes, compare days, export PDFs."
+          "body": "Save takes and scores, compare days, export PDFs."
         },
         {
           "title": "Pro Yearly",
-          "body": "Save takes, compare days, export PDFs."
+          "body": "Save takes and scores, compare days, export PDFs."
         }
       ]
     },
@@ -71,7 +71,7 @@
           },
           {
             "cells": [
-              "Save two-take sessions",
+              "Save tuner sessions or scores",
               "—",
               "30 per month"
             ]
@@ -80,12 +80,12 @@
             "cells": [
               "Pitch history",
               "This tab only",
-              "Up to 120 traces"
+              "Up to 60 practices"
             ]
           },
           {
             "cells": [
-              "Compare the same note on different days",
+              "Compare days and track score trends",
               "—",
               "Included"
             ]
@@ -140,15 +140,15 @@
     },
     {
       "question": "How much practice history can I save?",
-      "answer": "You can save 30 two-take sessions per month. Each session uses two of your 120 pitch traces, so you can keep up to 60 sessions at once. Deleting a session frees storage space without restoring a monthly save."
+      "answer": "Save up to 30 practices per month and keep 60 at a time. A two-take tuner session, a completed [pitch matching test](/pitch-matching-test/) or a piano score each count as one practice. Deleting a session frees storage space without restoring a monthly save."
     },
     {
       "question": "How do I compare two practice days?",
-      "answer": "Choose the same fixed target note on both days, such as A4. Save each session, then select one take from each date in History. Free singing takes have no fixed target, so they cannot be used for this comparison."
+      "answer": "For scores, repeat the same notes on a different day and select Compare days in History. Progress shows 7, 30 or 90 days of results. For the tuner, choose the same fixed target note on both days, such as A4. Save each session, then select one take from each date in History. Free singing takes have no fixed target, so they cannot be used for this comparison."
     },
     {
       "question": "What counts toward the PDF report limit?",
-      "answer": "You can export up to 10 different comparisons per month. Downloading a report again for the same pair of takes within that allowance period uses no extra credit."
+      "answer": "You can export up to 10 distinct reports per month. Choose a single score, a comparison or a score trend. Repeating the same export with the same practices, period and metric in that allowance period costs no extra credit."
     },
     {
       "question": "Does Vocal Tuner store my voice?",

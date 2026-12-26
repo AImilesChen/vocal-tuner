@@ -1,10 +1,13 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowLeft,ArrowUpDown,CalendarDays,ChevronDown,ChevronRight,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
+import {ArrowLeft,ArrowUpDown,ChevronDown,ChevronRight,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
 import {SiteHeader,SiteFooter} from '../site/SiteChrome';
 import {useAccount,type Profile} from '../AccountArea';
 import {StripeAccountBilling} from './StripeBilling';
 import {FirstPractice,HistoryRow,HistoryTitle,SampleHistory,Summary,TakeKey} from './History';
+import {ScoreRow,ScoreDetail,ScorePages} from './Scores';
+import {hasScore,since} from './scoreData';
+import {note} from '../tuner/pitch';
 import {Compare} from './Compare';
 import {Plot} from '../tuner/Plot';
 import {cents,ending,hz} from '../tuner/pitch';
@@ -54,7 +57,7 @@ function Account({profile:p}:{profile:Profile}){
       <section><h2>{pro?'Usage':'Free plan'}</h2>
         {pro?<>{[
           ['Monthly saves',p.limits.saved_comparisons_per_month,p.remaining.saves],
-          ['Stored pitch traces',p.limits.stored_traces,p.remaining.trace_slots],
+          ['Stored practices',p.limits.stored_traces/2,p.remaining.trace_slots/2],
           ['Monthly reports',p.limits.reports_per_month,p.remaining.exports]
         ].map(([text,max,left])=><label key={text} className="pc-usage">
           <span>{text}<b>{Number(max)-Number(left)} / {max}</b></span>
@@ -94,23 +97,33 @@ function Library({owner}:{owner:string}){
   return id?<Detail item={data[0]} owner={owner}/>:<List owner={owner} items={data}/>;
 }
 function List({owner,items}:{owner:string;items:RecordItem[]}){
-  const [comparing,change]=useState(()=>location.hash.split('/')[0]==='#compare');
+  const [hash,change]=useState(()=>location.hash);
+  const [mode,setMode]=useState('All practices'),[range,setRange]=useState(''),[size,setSize]=useState('');
+  const [picker,pick]=useState(false);
+  const [page,key]=hash.split('/');
   useEffect(()=>{
-    const sync=()=>change(location.hash.split('/')[0]==='#compare');
+    const sync=()=>{change(location.hash);window.scrollTo(0,0)};
     window.addEventListener('hashchange',sync);
     return ()=>window.removeEventListener('hashchange',sync);
   },[]);
   const [day,setDay]=useState(''),[target,setTarget]=useState(''),[order,setOrder]=useState('new');
   if(!items.length)return <FirstPractice/>;
-  if(comparing)return <Compare owner={owner} items={items}/>;
+  const tuner=items.filter(i=>!i.score);
+  if(page==='#compare')return <Compare owner={owner} items={tuner}/>;
+  if(page==='#scores'||page==='#progress')return <ScorePages key={hash} items={items} owner={owner} id={key} progress={page==='#progress'}/>;
+  const notes=(i:RecordItem)=>i.score?i.score.notes.map(note):i.takes.map(t=>t.target);
+  const type=(i:RecordItem)=>!i.score?'Vocal Tuner':i.score.notes.length===5?'Pitch Test':'Piano';
+  const modes=['All practices','Vocal Tuner','Pitch Test','Piano'];
+  const recent=['7','30','90'].includes(day)?since(Number(day)):0;
   const days=[...new Set(items.map(i=>dateLabel(i.created)))];
-  const targets=[...new Set(items.flatMap(i=>i.takes.map(t=>t.target)))].sort();
+  const targets=[...new Set(items.flatMap(notes))].sort();
   const today=new Date(), yesterday=new Date();
   yesterday.setDate(today.getDate()-1);
   const groups=new Map<string,RecordItem[]>();
   for(const item of order==='new'?items:[...items].reverse()){
     const d=dateLabel(item.created);
-    if((day&&d!==day)||(target&&!item.takes.some(t=>t.target===target)))continue;
+    if((recent?item.created<recent:day&&d!==day)||(target&&!notes(item).includes(target)))continue;
+    if(mode!==modes[0]&&type(item)!==mode||range&&item.score?.range!==range||size&&item.score?.notes.length!==Number(size))continue;
     const list=groups.get(d)??[];
     list.push(item);groups.set(d,list);
   }
@@ -118,16 +131,28 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
     <div className="ph-title">
       <HistoryTitle/>
       <div className="ph-actions">
-        <a href="#compare" className="pc-btn"><ChartNoAxesCombined/>Compare days</a>
-        <a href="/" className="pc-btn main"><Plus/>New practice</a>
+        <a href="#progress" className="pc-btn"><ChartNoAxesCombined/>Progress</a>
+        <button onClick={()=>pick(true)} className="pc-btn main"><Plus/>New practice</button>
+        {picker&&<Sheet title="New practice" close={()=>pick(false)}><div className="pc-body"><h2>New practice</h2>
+          <a href="/" className="pc-btn"><Mic/>Vocal Tuner</a>
+          <a href="/pitch-matching-test/" className="pc-btn main"><Music2/>Pitch Matching Test</a>
+          <a href="/pitch-matching-test/#pitch-exercises" className="pc-btn">Piano practice</a>
+        </div></Sheet>}
       </div>
     </div>
     <Summary items={items} dates={days}/>
-    <div className="pc-filter">
-      <label><CalendarDays/><span>{day||'All dates'}</span><ChevronDown/>
+    <div className="sc-between sc-tools">
+      <div className="sc-tabs">{modes.map(t=><button key={t} aria-pressed={mode===t} onClick={()=>{setMode(t);setRange('');setSize('');setTarget('')}}>{t}</button>)}</div>
+      <div className="sc-filters">
         <select aria-label="Filter by date" value={day} onChange={e=>setDay(e.target.value)}>
-          <option value="">All dates</option>{days.map(d=><option key={d}>{d}</option>)}</select>
-      </label>
+          <option value="">All dates</option>{[7,30,90].map(d=><option key={d} value={d}>Last {d} days</option>)}{days.map(d=><option key={d}>{d}</option>)}</select>
+        {mode==='Piano'&&<select aria-label="Piano pattern" value={size} onChange={e=>setSize(e.target.value)}>
+          <option value="">All patterns</option><option value="1">Single note</option><option value="2">Two notes</option><option value="3">Three notes</option></select>}
+        {mode!=='Vocal Tuner'&&<select aria-label="Filter by range" value={range} onChange={e=>setRange(e.target.value)}>
+          <option value="">All ranges</option>{[...new Set(items.filter(hasScore).map(i=>i.score.range))].map(t=><option key={t} value={t}>{t} range</option>)}</select>}
+      </div>
+    </div>
+    <div className="sc-extra"><div className="pc-filter">
       <label><Music2/><span>{target?label(target):'All notes'}</span><ChevronDown/>
         <select aria-label="Filter by note" value={target} onChange={e=>setTarget(e.target.value)}>
           <option value="">All notes</option>{targets.map(n=><option value={n} key={n}>{label(n)}</option>)}</select>
@@ -137,14 +162,18 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
           <option value="new">Newest first</option><option value="old">Oldest first</option></select>
       </label>
     </div>
+    <div className="sc-links">
+      {mode!=='Vocal Tuner'&&items.some(hasScore)&&<a href={'#scores/'+([...groups.values()].flat().find(hasScore)?.id??'')}>Compare scores <ChevronRight/></a>}
+      {tuner.length>0&&(mode==='Vocal Tuner'||mode===modes[0])&&<a href="#compare">Compare tuner days <ChevronRight/></a>}
+    </div></div>
     {!groups.size&&<div className="pc-empty"><History size={42}/><h2>No matching practices</h2>
-      <button className="pc-btn" onClick={()=>{setDay('');setTarget('')}}>Clear filters</button></div>}
+      <button className="pc-btn" onClick={()=>{setDay('');setTarget('');setRange('');setSize('');setMode(modes[0])}}>Clear filters</button></div>}
     {[...groups].map(([d,rows],i)=><section key={d} className="ph-group">
       <div className="ph-sub">
         <h2>{d===dateLabel(+today)?'Today':d===dateLabel(+yesterday)?'Yesterday':d}</h2>
-        {i===0&&<TakeKey/>}
+        {i===0&&tuner.length>0&&(mode===modes[0]||mode==="Vocal Tuner")&&<TakeKey/>}
       </div>
-      {rows.map(item=><HistoryRow key={item.id} item={item}/>)}
+      {rows.map(item=>hasScore(item)?<ScoreRow key={item.id} item={item}/>:<HistoryRow key={item.id} item={item}/>)}
     </section>)}
   </div>;
 }
@@ -157,7 +186,7 @@ function Detail({item,owner}:{item:RecordItem;owner:string}){
   const lines=takes.map((t,i)=>({key:String(i+1),points:t.points,stopped:true}));
   const pitch=takes.map(t=>ending(t.points));
   const delta=takes.map((t,i)=>pitch[i]===null?null:cents(pitch[i],t.target));
-  const next=takes[hidden===0?1:0].target;
+  const next=takes[hidden===0?1:0]?.target;
   const close=()=>{show(null);fail('')};
   async function update(){
     if(pending)return;
@@ -172,6 +201,22 @@ function Detail({item,owner}:{item:RecordItem;owner:string}){
       }
     }catch(e){fail((e as Error).message)}finally{wait(false)}
   }
+  const dialog=panel&&<Sheet title={panel==='delete'?'Delete practice':'Rename practice'} close={close} busy={pending}>
+      <form className="pc-body" onSubmit={e=>{e.preventDefault();void update()}}>
+        <h2>{panel==='delete'?'Delete practice?':'Rename practice'}</h2>
+        {panel==='delete'?<p>{item.score?'This score':'Both pitch traces'} will be removed permanently. This won’t restore a monthly save.</p>:
+          <label>Practice name<input value={draft} maxLength={80} required onChange={e=>setDraft(e.target.value)}/></label>}
+        {error&&<p role="alert">{error}</p>}
+        <div className="pc-row">
+          <button className="pc-btn" type="button" disabled={pending} onClick={close}>Cancel</button>
+          <button className={'pc-btn '+(panel==='delete'?'danger':'main')} disabled={pending||(panel==='rename'&&!draft.trim())}>
+            {pending?'Working…':panel==='delete'?'Delete':'Save changes'}
+          </button>
+        </div>
+      </form>
+    </Sheet>;
+  if(hasScore(item))return <><ScoreDetail item={{...item,name}} owner={owner} edit={<div className="sc-edit"><button aria-label="Rename practice" onClick={()=>{setDraft(name);show('rename')}}><Pencil/></button>
+      <button aria-label="Delete practice" title="Delete practice" onClick={()=>show('delete')}><Trash2/></button></div>}/>{dialog}</>;
   return <div className="pc-detail">
     <a className="pc-return" href="/history/"><ArrowLeft/>Practice history</a>
     <div className="pc-heading">
@@ -190,19 +235,6 @@ function Detail({item,owner}:{item:RecordItem;owner:string}){
       <tr><th>Deviation</th>{delta.map((v,i)=><td key={i} className={v===0?'on':''}>{v===null?'—':(v>0?'+':'')+v+' cents'}</td>)}</tr>
     </tbody></table>
     <a href={next==='nearest'?'/':'/?target='+encodeURIComponent(next)} className="pc-btn main"><Mic/>Practice again</a>
-    {panel&&<Sheet title={panel==='delete'?'Delete practice':'Rename practice'} close={close} busy={pending}>
-      <form className="pc-body" onSubmit={e=>{e.preventDefault();void update()}}>
-        <h2>{panel==='delete'?'Delete practice?':'Rename practice'}</h2>
-        {panel==='delete'?<p>Both pitch traces will be removed permanently. This won’t restore a monthly save.</p>:
-          <label>Practice name<input value={draft} maxLength={80} required onChange={e=>setDraft(e.target.value)}/></label>}
-        {error&&<p role="alert">{error}</p>}
-        <div className="pc-row">
-          <button className="pc-btn" type="button" disabled={pending} onClick={close}>Cancel</button>
-          <button className={'pc-btn '+(panel==='delete'?'danger':'main')} disabled={pending||(panel==='rename'&&!draft.trim())}>
-            {pending?'Working…':panel==='delete'?'Delete':'Save changes'}
-          </button>
-        </div>
-      </form>
-    </Sheet>}
+    {dialog}
   </div>;
 }

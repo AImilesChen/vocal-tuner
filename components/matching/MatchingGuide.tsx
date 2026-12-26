@@ -201,9 +201,11 @@ export function MatchingGuide({round,audio,start,mode,setMode,...range}:Props){
   function run(notes:number[]){
     if(audio.busy&&!audio.pattern)return;
     show(0);
-    audio.singBack(notes,pitches=>{
+    const prior=saved[notes.length];
+    const source=prior?.notes===notes?prior.range:range.choice;
+    audio.singBack(notes,(pitches,seconds)=>{
       const answers=pitches.map((pitch,i)=>({pitch,cents:deviation(pitch,notes[i])}));
-      save(prev=>({...prev,[notes.length]:{notes,answers}}));
+      save(prev=>({...prev,[notes.length]:{notes,answers,seconds,range:source}}));
       show(notes.length);
       setMode(notes.length);
       jump('pitch-exercises');

@@ -20,6 +20,7 @@ import "./footer.css";
 import "./matching.css";
 import "./matching-guide.css";
 import "./melody.css";
+import "./scores.css";
 
 export const metadata = {
   title: "Shipsite Generated Site",

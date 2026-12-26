@@ -402,3 +402,56 @@ test('a failed withdrawal acknowledgement creates one durable job and can retry 
   assert.equal(db.prepare('SELECT count(*) AS n FROM shipsite_contact_messages').get().n,1);
   assert.equal(jobs.size,1);
 });
+
+test('Pro score history preserves tuner takes, validates pitches and shares save quota',async t=>{
+  const {db,env,api,sample}=await libraryFixture(t);
+  const score={v:1,notes:[55,57,59],range:'Mid',pitches:[55.04,56.76,59.06],audio:'ignore'};
+  const rec={id:crypto.randomUUID(),score,name:'Warm up',seconds:2};
+  assert.equal((await api('POST','',rec,'F')).status,403);
+  assert.equal((await api('POST','',rec,'')).status,401);
+  for(const patch of [{notes:[55,58,59]},{pitches:[55,null,59]},{pitches:[55]},{first:score.pitches},{range:'Other'},{v:2}]){
+    assert.equal((await api('POST','',{...rec,score:{...score,...patch}})).status,400);
+  }
+  assert.equal((await api('POST','',rec)).status,201);
+  assert.equal((await api('POST','',rec)).status,200);
+  assert.equal((await api('POST','',sample())).status,201);
+  assert.equal((await plan('A',env)).remaining.saves,28);
+  assert.equal((await api('GET','/'+rec.id,undefined,'B')).status,404);
+  const {items}=await (await api()).json();
+  assert.equal(items.length,2);
+  assert.ok(items.some(r=>r.takes.length===2));
+  const saved=items.find(r=>r.score);
+  assert.deepEqual(saved.score.answers.map(a=>a.cents),[4,-24,6]);
+  assert.equal(saved.score.audio,undefined);
+  assert.deepEqual(saved.score,(await (await api('GET','/'+rec.id)).json()).score);
+  assert.equal((await api('PATCH','/'+rec.id,{name:'Scale'})).status,200);
+  assert.equal((await api('DELETE','/'+rec.id)).status,200);
+  assert.equal((await plan('A',env)).remaining.saves,28);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM practice_sessions').get().n,1);
+});
+
+test('score reports require matching exercises, ownership and valid date windows',async t=>{
+  const {db,api,sample}=await libraryFixture(t);
+  const make=async(notes,age=0)=>{
+    const id=crypto.randomUUID(),score={v:1,notes,range:'Mid',pitches:notes};
+    if(notes.length===5)score.first=notes.map(n=>n+.2);
+    assert.equal((await api('POST','',{id,score,name:'Test',seconds:3})).status,201);
+    db.prepare('UPDATE practice_sessions SET created=? WHERE id=?').run(Date.now()-age*86400000,id);
+    return id;
+  };
+  const a=await make([55,57,59,60,62]),b=await make([59,57,55,62,60],8);
+  const c=await make([55,57]),d=await make([55,57]),e=await make([57]),old=sample();
+  assert.equal((await api('POST','',old)).status,201);
+  const send=(ids,kind='comparison',days=30,metric='pitch',account='A')=>api('POST','/export',{zone:'UTC',report:{kind,ids,days,metric}},account);
+  assert.equal((await send([a,b],'comparison',30,'pitch','B')).status,404);
+  for(const ids of [[a,a],[a,c],[c,d],[old.id,c],[a,e]])assert.equal((await send(ids)).status,400);
+  assert.equal((await send([a,b],'progress',7)).status,400);
+  assert.equal((await send([a,b],'progress',30,'interval')).status,400);
+  assert.equal((await (await send([a,b])).json()).remaining,9);
+  assert.equal((await (await send([b,a])).json()).remaining,9);
+  assert.equal((await (await send([a,b],'progress')).json()).remaining,8);
+  assert.equal((await (await send([c,d],'progress',7,'interval')).json()).remaining,7);
+  assert.equal((await (await send([e],'single')).json()).remaining,6);
+  await api('DELETE','/'+b);
+  assert.equal((await send([a,b])).status,404);
+});
