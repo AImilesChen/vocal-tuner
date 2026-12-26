@@ -1,41 +1,105 @@
 {
-  "title": "Vocal Range Test – Find Your Lowest & Highest Notes Free",
-  "description": "Take a free vocal range test online. Sing into your microphone or enter two notes to find your lowest note, highest note and range in octaves and semitones.",
+  "title": "Vocal Range Test – Free Online Singing Range Calculator",
+  "description": "Find your lowest and highest singing notes with a microphone or enter them manually. Count octaves and compare your notes on a vocal range chart.",
   "h1": "Vocal Range Test",
-  "toolHint": "Find your lowest and highest notes and your range in octaves.",
-  "heroText": "Free, no sign-up. Microphone audio stays on your device.",
+  "toolHint": "Find your lowest and highest repeatable notes in a quiet room.",
+  "heroText": "Use the [free microphone test](#range-test) or switch to Manual if you already know both notes.",
   "ctas": [],
   "sections": [
     {
       "id": "how-to",
-      "title": "How to test your vocal range",
+      "title": "How to find your vocal range",
       "steps": [
         {
           "title": "Start in the middle",
-          "body": "Choose Microphone and start the test. In a quiet room, sing a comfortable “ah” and hold it steady for half a second."
+          "body": "Select Start range test and allow microphone access. Sing a comfortable “ah” and hold it steady for at least half a second."
         },
         {
-          "title": "Find the low and high notes",
-          "body": "Move down in small steps. Pause for a breath, then work upward from the middle. Use only notes you can repeat comfortably."
+          "title": "Find your lowest and highest notes",
+          "body": "Sing down one step at a time. Return to your starting note, then sing up in small steps. Stop where you can still repeat the note comfortably."
         },
         {
           "title": "Check your result",
-          "body": "Finish the test to see the span. Remove any stray note or continue singing to extend the range. Copy your result before leaving the page."
+          "body": "Choose Finish test. If a stray sound set one of the limits, remove that note and choose Continue test. Use Copy result to keep your range."
+        }
+      ]
+    },
+    {
+      "id": "vocal-range",
+      "title": "What is vocal range?",
+      "body": "Your vocal range is the distance between the lowest and highest notes you can sing. The notes you can use easily throughout a song often cover a smaller area. Singers call that comfortable part of the voice their tessitura.",
+      "items": [
+        {
+          "title": "Read your overlap",
+          "body": "Suppose your result is A2 to E4. On the [voice type chart](#voice-chart), the bass row shares A2 to C4 with you. The baritone row shares your whole interval, and the tenor row shares B2 to E4. You can see why several parts might fit."
+        },
+        {
+          "title": "Find your comfortable notes",
+          "body": "Try a short phrase near the middle of your range. Move it up or down a semitone and repeat it at the same volume. Make a note of where the words still feel easy to sing. Use that smaller span when choosing a key."
         }
       ]
     },
     {
       "id": "understand",
       "title": "How many octaves can I sing?",
-      "body": "Count the semitones between your lowest and highest notes. Twelve semitones make one octave. For example, A2 to E4 spans 19 semitones, or 1 octave and 7 semitones. The display rounds that to 1.58 octaves.",
+      "body": "Count the semitones between your two notes and divide by 12. For example, A2 to E4 spans 19 semitones. The calculator shows 1.58 octaves, or 1 octave plus 7 semitones.",
       "items": [
         {
-          "title": "Read the keyboard",
-          "body": "Each white or black key adds one semitone. The highlighted endpoints mark the notes used in your result. The keys between them show the span, even if you skipped some notes."
+          "title": "Read the piano keys",
+          "body": "Each step to the next key, black or white, adds one semitone. The highlighted keys show the distance between your two notes, including any notes you skipped."
         },
         {
-          "title": "Check a tricky note",
-          "body": "The Hz values show the reference frequency for each note, with A4 at 440 Hz. Open the [Vocal Tuner](/) to see your exact pitch and how many cents sharp or flat you sing."
+          "title": "Check a note by ear",
+          "body": "In this example, A3 sits one octave above A2. [Practice A3 in the vocal tuner](/?target=A3#tool) to hear it at 220 Hz, then pause the tone and start the microphone to check your pitch."
+        }
+      ]
+    },
+    {
+      "id": "good-range",
+      "title": "What is a good vocal range?",
+      "body": "Two octaves can be plenty for a particular song. For example, C3 to C5 covers 24 semitones, yet a melody that starts on B2 still falls below it. The position of your range matters just as much as its size.",
+      "items": [
+        {
+          "title": "For a solo",
+          "body": "Look for the notes you have to sustain and the ones you return to most often. A song with a single high note may be easier than one with a whole verse near the top of your range."
+        },
+        {
+          "title": "For a choir",
+          "body": "Ask to try a few bars from two neighboring parts. If both fit on paper, listen for the one where you can sing softly, pronounce each word clearly and keep a steady pitch alongside other voices."
+        }
+      ]
+    },
+    {
+      "id": "song-range",
+      "title": "Is a song in my vocal range?",
+      "body": "Compare the melody’s lowest and highest notes with your result. For a range of A2 to E4, a melody from C3 to F4 goes one semitone too high. Moving the song down one semitone puts it at B2 to E4.",
+      "items": [
+        {
+          "title": "Check the chorus",
+          "body": "Try the highest phrase twice. Even if you can reach the top note once, a chorus that stays near that note may feel tiring. Try a lower key and check the lowest verse again."
+        },
+        {
+          "title": "Check a held note",
+          "body": "Use the [free vocal tuner](/) to sing the same line twice. Compare the pitch curves to see whether the last note stays steady or drops on the second take."
+        }
+      ]
+    },
+    {
+      "id": "range-practice",
+      "title": "How to improve your vocal range",
+      "body": "Start with the notes you already sing comfortably. Try this short exercise to find out where a note becomes harder to repeat. Keep the volume easy and stop if singing feels strained.",
+      "steps": [
+        {
+          "title": "Pick a starting pitch",
+          "body": "Choose a note near the middle of your range. If [C4 feels comfortable](/?target=C4#tool), play it in the tuner. Stop the tone and hum it back. Check the octave number as well as the letter."
+        },
+        {
+          "title": "Move one step at a time",
+          "body": "Sing the next key up, then return to your starting note. Keep the same relaxed sound on both. Try the key below your starting note as well. Leave any note that takes extra effort for another day."
+        },
+        {
+          "title": "Check what you can repeat",
+          "body": "[Retake the test](#range-test) after the same warm-up on another day. Copy both results into your practice notes. A steadier sound on a familiar note counts as progress even if the number of octaves stays the same."
         }
       ]
     }
@@ -46,8 +110,28 @@
       "answer": "Yes. Switch to Manual, select your low and high notes and play each reference tone. Match the notes you can sing comfortably. Manual mode calculates the interval from your selections."
     },
     {
-      "question": "Does this test tell me my voice type?",
-      "answer": "The result describes the notes you held during this test. Voice type also depends on where your voice feels most comfortable, how it sounds and how it changes across registers."
+      "question": "Can my range tell me if I’m a soprano, alto, tenor or bass?",
+      "answer": "Voice types overlap. Two singers can reach the same notes and still feel comfortable in different parts of that range. This test measures the span you sang or selected. A voice teacher can help you assess tone, register changes and where you sing most comfortably."
+    },
+    {
+      "question": "Why does my vocal range change between tests?",
+      "answer": "Your warm-up, register and how long you hold each note can change the result. For a fair comparison, use the same vowel and register each time and check that you can repeat both end notes."
+    },
+    {
+      "question": "Does the highlighted piano show every note I sang?",
+      "answer": "The piano fills the interval between your two endpoints. If you sing C3 and G3, it also lights the keys between them. Check any uncertain notes separately in the [vocal tuner](/)."
+    },
+    {
+      "question": "What do the numbers after note names mean?",
+      "answer": "The number changes at each C. B3 is one semitone below middle C, written C4. The next C above middle C is C5, one octave higher."
+    },
+    {
+      "question": "Can I use my phone to find my vocal range?",
+      "answer": "Yes. Allow microphone access in your mobile browser, keep the page open and pause any music playing nearby. If the microphone is unavailable, use Manual to try the reference tones."
+    },
+    {
+      "question": "Why is my result different from a vocal range chart I saw elsewhere?",
+      "answer": "Charts may describe choir parts, solo repertoire or cataloging conventions. Check which reference a chart uses and compare the written notes in your actual song with your own result."
     },
     {
       "question": "Why didn’t the test count a note?",

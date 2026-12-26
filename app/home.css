@@ -13,6 +13,7 @@
 .vocal-home .vt-actions button.primary {border-color:transparent}
 .vocal-home .vt-controls p {margin-top:15px;font-size:14px}
 .home-editorial {grid-column:full;color:#f8fafb;--home-rule:#293b4a;--home-tint:#0e1720;--home-muted:#bccad9}
+.vocal-home .home-editorial figcaption {color:var(--home-muted)}
 .home-wrap {width:min(var(--stage),1120px);margin-inline:auto}
 .home-editorial :is(h2,h3,p,ol,ul,figure) {margin:0}
 .home-editorial h2 {font:700 clamp(33px,4vw,45px)/1.09 var(--display);letter-spacing:-.012em;text-wrap:balance}
@@ -183,3 +184,9 @@
   .home-panel {padding-inline:12px}
   .home-legend {font-size:11px}
 }
+
+.home-lessons {border-top:1px solid var(--home-rule);padding-block:clamp(32px,5vw,60px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,82px)}
+.home-lessons h2 {font-size:clamp(30px,3vw,38px)}
+.home-lessons p {margin-top:16px}
+.home-lessons a {color:var(--accent);text-underline-offset:4px}
+@media(max-width:760px){.home-lessons {grid-template-columns:1fr}}

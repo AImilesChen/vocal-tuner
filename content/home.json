@@ -1,48 +1,48 @@
 {
-  "title": "Vocal Tuner Online – Free Singing Pitch Monitor",
-  "description": "Check your singing pitch live with a free online vocal tuner. See notes and cents, hear a reference tone, and compare two takes without signing up.",
+  "title": "Vocal Tuner – Free Online Pitch Detector for Singing",
+  "description": "Find out what note you’re singing and whether you’re in tune. See your pitch live, hear a target note and compare two takes for free. No sign-up needed.",
   "h1": "Vocal Tuner",
-  "heroText": "Check your singing pitch live. Free, no sign-up.",
+  "heroText": "See what note you’re singing. Free, no sign-up.",
   "toolHint": "See your singing pitch live. Sing the same line twice to compare your takes.",
   "ctas": [],
   "sections": [
     {
       "id": "how-to",
-      "title": "How to use the vocal tuner",
+      "title": "How to use the online vocal tuner",
       "steps": [
         {
           "title": "Start the microphone",
-          "body": "Allow microphone access, then sing a steady “ah.” Watch the note and frequency change as you sing."
+          "body": "Choose Start microphone and allow access. Sing a steady “ah” in Free singing mode to see the nearest note."
         },
         {
-          "title": "Choose a target note",
-          "body": "Use Free singing for a melody. For one note, choose a target, play it, then pause the tone before you sing."
+          "title": "Match a target note",
+          "body": "Select Stop mic, then pick a note under Target note. Play it, pause the tone, restart the mic and sing it back."
         },
         {
           "title": "Compare two takes",
-          "body": "Select Start take and sing a short phrase. Stop, then choose Sing again to compare to see both pitch curves."
+          "body": "Select Start take, sing a line and select Stop take. Choose Sing again to compare, repeat the line and stop to see both curves."
         }
       ]
     },
     {
       "id": "what-is-a-vocal-tuner",
-      "title": "What is a vocal tuner?",
-      "body": "A vocal tuner listens to one voice at a time and shows the note you’re singing. It measures pitch in hertz (Hz) and shows how far you are from a note in cents.",
+      "title": "What note am I singing?",
+      "body": "Hold a vowel and read the large note name on the dial. If you see A4, you’re singing the A above middle C. The number tells you which octave you’re in.",
       "items": [
         {
           "title": "Follow the graph",
-          "body": "Sing a little higher or lower and watch the needle move. The graph keeps a short trail, so you can see where a note started and how it ended."
+          "body": "The voice tuner shows frequency in hertz (Hz). A4 is 440 Hz and A3 is 220 Hz. Follow the line on the graph to see whether you hold the note or drift as you run out of breath."
         }
       ]
     },
     {
       "id": "read-the-graph",
-      "title": "Am I singing sharp or flat?",
-      "body": "If you’re flat, sing a little higher. If you’re sharp, ease down. At the center of the dial, your pitch matches the target.",
+      "title": "Am I singing in tune?",
+      "body": "In Free singing mode, the dial compares your pitch with the nearest note. To check a particular note in a song, select it as your target first.",
       "items": [
         {
           "title": "Read the difference",
-          "body": "One semitone is 100 cents. The tuner marks notes within 10 cents of the target as in tune. Watch where the needle settles, especially if you sing with vibrato."
+          "body": "A negative reading means you’re flat, so sing a little higher. A positive reading means you’re sharp, so ease down. This tuner shows “In tune” within 10 cents of the target. One semitone is 100 cents."
         }
       ]
     },
@@ -78,8 +78,30 @@
     },
     {
       "id": "free-vocal-range-test",
-      "title": "Find your vocal range",
-      "body": "Which notes feel comfortable to sing? Use the free Vocal Range Test to find your lowest and highest notes and see your range on a piano keyboard."
+      "title": "Which notes can I sing comfortably?",
+      "body": "The tuner checks one note at a time. To find your vocal range, sing your lowest and highest repeatable notes or select them manually. You’ll see the span on a piano keyboard, in octaves and semitones."
+    },
+    {
+      "id": "singing-flat-or-sharp",
+      "title": "Why am I singing flat or sharp?",
+      "body": "Watch where the pitch moves. A line that starts below the target and rises to meet it suggests you’re sliding into the note. Play the target, pause, then try starting directly on the vowel.",
+      "items": [
+        {
+          "title": "Compare the endings",
+          "body": "If you start in tune and drift sharp near the end, try the same line a little more quietly. If the pitch drops, try a shorter phrase. Change one thing at a time and [compare both takes](#practice) to see what helped."
+        }
+      ]
+    },
+    {
+      "id": "pitch-correction",
+      "title": "Vocal tuner vs. pitch correction",
+      "body": "A vocal tuner shows the pitch you sing. Pitch correction changes the sound of a performance or recording. If you want to hear where you land before any editing, sing into the microphone with effects turned off.",
+      "items": [
+        {
+          "title": "Try it by ear",
+          "body": "Try [A3 at 220 Hz](/?target=A3#tool) if it suits your voice. Listen once, stop the tone and sing it back with your eyes closed. Check the dial after you settle on the note. Repeat and see whether your first pitch gets closer."
+        }
+      ]
     },
     {
       "id": "back-to-tool",

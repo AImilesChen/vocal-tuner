@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Circle, CircleCheck, Copy, Mic, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { hz, note } from '../tuner/pitch';
 import { HIGH, LOW, keyCenter, pitches, spanText, whiteKeys } from './measurement';
+import { VoiceChart } from './VoiceChart';
 import { useRangeAudio } from './useRangeAudio';
 import { trackVocalAction } from '@/lib/vocal-analytics';
 
@@ -147,7 +148,8 @@ export function RangeTest({title}: {title: string}) {
     audio.setNotes(notes.filter(v=>v!==m));
   }}>Remove {note(m)}</button>;
 
-  return <section className="range-tool monitor" data-keep-practice={manual||busy||notes.length>0} data-manual={manual} id="range-test" aria-label="Vocal range calculator"
+  return <>
+  <section className="range-tool monitor" data-keep-practice={manual||busy||notes.length>0} data-manual={manual} id="range-test" aria-label="Vocal range calculator"
     data-state={audio.error||invalid?'error':busy?'working':distance?'success':'idle'}>
     <div className="vt-head">
       <div className="vt-title">
@@ -209,5 +211,8 @@ export function RangeTest({title}: {title: string}) {
         {!manual && <p>Audio stays on your device.</p>}
       </div>
     </div>
-  </section>;
+    {!busy && !!distance && <a className="range-compare" href="#voice-chart">Compare my range with voice types ↓</a>}
+  </section>
+  <VoiceChart busy={busy} result={!busy && distance ? [low!, high!] : null} playing={playing} play={audio.play}/>
+  </>;
 }

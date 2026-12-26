@@ -64,7 +64,7 @@ function Chart({history=false}:{history?:boolean}){
 
 export function HomePage({route,content,config}:NativeRouteProps){
   const t=uiStringsFor(config.language);
-  const [guide,definition,pitch,takes,progress,range,end]=content.sections;
+  const [guide,definition,pitch,takes,progress,range,drift,correction,end]=content.sections;
   return <>
     <SiteHeader route={route} config={config}/>
     <main id="main" className="vocal-home">
@@ -80,12 +80,13 @@ export function HomePage({route,content,config}:NativeRouteProps){
         <section id={definition.id} className="home-wrap home-pair">
           <div className="home-copy"><h2>{definition.title}</h2><p>{definition.body}</p>
             {definition.items?.map(item=><p key={item.title}>{item.body}</p>)}
-            <a className="home-jump" href="#tool">Try a note <ArrowUp/></a>
+            <a className="home-jump" href="#tool">Check my singing pitch <ArrowUp/></a>
           </div><Readout/>
         </section>
         <section id={pitch.id} className="home-tint"><div className="home-wrap home-pair home-reverse">
           <div className="home-copy"><h2>{pitch.title}</h2><p>{pitch.body}</p>
             {pitch.items?.map(item=><p key={item.title}>{item.body}</p>)}
+            <a className="home-jump" href="/vocal-range-test/">Find a comfortable vocal range <ArrowUpRight/></a>
           </div><PitchMeter/>
         </div></section>
         <section id={takes.id} className="home-wrap home-pair">
@@ -110,6 +111,12 @@ export function HomePage({route,content,config}:NativeRouteProps){
             <figcaption><span>Lowest note</span><span>Example range</span><span>Highest note</span></figcaption>
           </figure>
         </section>
+        <div className="home-wrap home-lessons">
+          {[drift,correction].map(part=><section key={part.id} id={part.id}>
+            <h2>{part.title}</h2><p>{part.body}</p>
+            {part.items?.map(item=><p key={item.title}><Text value={item.body}/></p>)}
+          </section>)}
+        </div>
         <section className="home-tint" id="faq"><div className="home-wrap home-questions">
           <div><h2>Vocal tuner FAQ</h2><a href="/contact/" className="home-jump">Contact support <ArrowUpRight/></a></div>
           <div>{content.faq?.map(({question,answer},i)=><details key={question} open={i===0?true:undefined}>

@@ -55,3 +55,14 @@ export function makeHoldTracker() {
     return { progress: 1, held: locked };
   };
 }
+
+// Yale Library's cataloging ranges, transcribed as MIDI endpoints.
+export const voiceRanges = [
+  ['Bass', 40, 60], ['Baritone', 43, 64], ['Tenor', 47, 67],
+  ['Alto', 53, 74], ['Mezzo-soprano', 57, 77], ['Soprano', 60, 81],
+] as const;
+
+export function overlap(low: number, high: number, start: number, end: number) {
+  const from = Math.max(low, start), to = Math.min(high, end);
+  return from <= to ? [from, to] as const : null;
+}

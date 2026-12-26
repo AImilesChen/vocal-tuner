@@ -61,3 +61,17 @@ test('keyboard centers, black-key groups and octave labels from A1 through G6',(
   assert.equal(keyCenter(45),7.5/35); // A2
   assert.equal(keyCenter(64),18.5/35); // E4
 });
+
+test('chart endpoints and inclusive intersections use the piano MIDI scale',async()=>{
+  const {voiceRanges,overlap}=await import('../components/range/measurement.ts');
+  assert.deepEqual(voiceRanges.map(([name,a,b])=>[name,note(a),note(b)]),[
+    ['Bass','E2','C4'],['Baritone','G2','E4'],['Tenor','B2','G4'],
+    ['Alto','F3','D5'],['Mezzo-soprano','A3','F5'],['Soprano','C4','A5']
+  ]);
+  assert.deepEqual(voiceRanges.map(([,a,b])=>overlap(45,64,a,b)),
+    [[45,60],[45,64],[47,64],[53,64],[57,64],[60,64]]);
+  assert.equal(overlap(33,39,40,60),null);
+  assert.deepEqual(overlap(60,61,40,60),[60,60]);
+  assert.deepEqual(overlap(46,63,43,64),[46,63]);
+  assert.equal(overlap(82,91,60,81),null);
+});

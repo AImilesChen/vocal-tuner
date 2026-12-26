@@ -11,8 +11,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Vocal Tuner Online – Free Singing Pitch Monitor",
-      "description": "Check your singing pitch live with a free online vocal tuner. See notes and cents, hear a reference tone, and compare two takes without signing up.",
+      "title": "Vocal Tuner – Free Online Pitch Detector for Singing",
+      "description": "Find out what note you’re singing and whether you’re in tune. See your pitch live, hear a target note and compare two takes for free. No sign-up needed.",
       "index": true,
       "canonical": "/",
       "navLabel": "Vocal Tuner",
@@ -44,13 +44,13 @@
       "copyContractRef": "copy:fa239e8f8599da44e0101aa736eb3b75bcd1ce31a1566b2db49681c8b5e823f7",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-21"
+      "lastModified": "2026-12-25"
     },
     {
       "path": "/vocal-range-test/",
       "contentKey": "vocal-range-test",
-      "title": "Vocal Range Test – Find Your Lowest & Highest Notes Free",
-      "description": "Take a free vocal range test online. Sing into your microphone or enter two notes to find your lowest note, highest note and range in octaves and semitones.",
+      "title": "Vocal Range Test – Free Online Singing Range Calculator",
+      "description": "Find your lowest and highest singing notes with a microphone or enter them manually. Count octaves and compare your notes on a vocal range chart.",
       "index": true,
       "canonical": "/vocal-range-test/",
       "navLabel": "Vocal Range Test",
@@ -59,7 +59,7 @@
       "indexPolicy": "index",
       "coverageMode": "direct_screen",
       "publicExposure": true,
-      "lastModified": "2026-12-21"
+      "lastModified": "2026-12-25"
     },
     {
       "path": "/history/",
