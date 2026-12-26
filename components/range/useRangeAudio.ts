@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { hz, makeDetector } from '../tuner/pitch';
 import { LOW, makeHoldTracker } from './measurement';
 import { track } from '@/lib/shipsite-events';
+import { trackVocalAction } from '@/lib/vocal-analytics';
 
 type Session = { ctx?: AudioContext; stream?: MediaStream; timer?: ReturnType<typeof setInterval> };
 type Phase = 'idle' | 'request' | 'listening' | 'finished' | 'error';
@@ -47,11 +48,13 @@ export function useRangeAudio() {
   }, []);
 
   async function listen() {
+    trackVocalAction('mic_click', 'vocal-range-test', 'microphone');
     stop('request');
     const s: Session = {};
     session.current = s;
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
+        trackVocalAction('mic_error', 'vocal-range-test', 'microphone');
         fail('No microphone access in this browser. Try manual mode.');
         return;
       }
@@ -76,19 +79,28 @@ export function useRangeAudio() {
       const detect = makeDetector(data.length, hz(LOW - .5));
       const measure = makeHoldTracker();
       const found = new Set(notes);
+      let detected = false;
       let previousPaint = -1;
       setPhase('listening');
+      trackVocalAction('mic_ready', 'vocal-range-test', 'microphone');
       track('task_start', {tool:'vocal-range-test',source:'microphone'});
       s.timer = setInterval(() => {
         if (session.current !== s) return;
         analyser.getFloatTimeDomainData(data);
         const pitch = detect(data, ctx.sampleRate);
+        if (pitch !== null && !detected) {
+          detected = true;
+          trackVocalAction('pitch_detected', 'vocal-range-test', 'microphone');
+        }
         const time = ctx.currentTime;
         const {progress, held} = measure(time, pitch);
         if (held !== null && !found.has(held)) {
           found.add(held);
           setNotes([...found].sort((a,b) => a-b));
-          if (found.size === 2) track('task_complete', {tool:'vocal-range-test',source:'microphone'});
+          if (found.size === 2) {
+            track('task_complete', {tool:'vocal-range-test',source:'microphone'});
+            trackVocalAction('range_complete', 'vocal-range-test', 'microphone');
+          }
         }
         if (time - previousPaint >= .065) {
           setLive({pitch, progress});
@@ -97,6 +109,7 @@ export function useRangeAudio() {
       }, 25);
     } catch (e) {
       if (session.current !== s) return;
+      trackVocalAction('mic_error', 'vocal-range-test', 'microphone');
       const name = (e as Error).name;
       fail(name === 'NotAllowedError' ? 'Microphone blocked. Allow access in site settings or try manual mode.'
         : name === 'NotFoundError' ? 'No microphone found. Connect a mic or try manual mode.'

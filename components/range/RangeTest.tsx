@@ -4,6 +4,7 @@ import { Check, Circle, CircleCheck, Copy, Mic, RotateCcw, Square, Volume2 } fro
 import { hz, note } from '../tuner/pitch';
 import { HIGH, LOW, keyCenter, pitches, spanText, whiteKeys } from './measurement';
 import { useRangeAudio } from './useRangeAudio';
+import { trackVocalAction } from '@/lib/vocal-analytics';
 
 type Key = number | null;
 
@@ -87,6 +88,12 @@ export function RangeTest({title}: {title: string}) {
   const high = manual ? last : notes.length > 1 ? notes.at(-1)! : null;
   const invalid = low !== null && high !== null && high <= low;
   const distance = high !== null && low !== null && !invalid ? high-low : 0;
+  const manualComplete = useRef(false);
+  useEffect(() => {
+    const complete = manual && distance > 0;
+    if (complete && !manualComplete.current) trackVocalAction('range_complete', 'vocal-range-test', 'manual');
+    manualComplete.current = complete;
+  }, [manual, distance]);
   const result = distance ? note(low!)+' – '+note(high!)+' · '+spanText(distance) : '';
   const feedback = audio.error || (invalid ? 'Choose a high note above the low note.'
     : phase === 'request' ? 'Allow microphone access to start the test.'

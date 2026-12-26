@@ -1,5 +1,6 @@
 'use client';
 import {track} from '../../lib/shipsite-events';
+import {trackVocalAction} from '../../lib/vocal-analytics';
 import {useState,useRef,useEffect} from 'react';
 import {makeDetector,finishTrace,hz,targets,type Trace,type Sample} from './pitch';
 
@@ -60,10 +61,15 @@ export function useMonitor(){
     // A bounded, temporary history lets the mic preview scroll without saving a take.
     const preview:Sample[]=[];
     let lastPaint=0;
+    let detected=false;
     r.timer=setInterval(()=>{
       if(res.current!==r||!r.ctx)return;
       analyser.getFloatTimeDomainData(data);
       const m=detect(data,r.ctx.sampleRate)??onset(short,r.ctx.sampleRate);
+      if(r.stream && m!==null && !detected){
+        detected=true;
+        trackVocalAction('pitch_detected','phrase-monitor','microphone');
+      }
       const current=captureRef.current, now=r.ctx.currentTime;
       if(current)current.samples.push({t:now-current.start,m});
       if(now-lastPaint<0.05)return;
@@ -79,10 +85,14 @@ export function useMonitor(){
   }
   // A plain start previews only. A repeat or explicit retake captures directly.
   async function microphone(recordTo?:string){
+    trackVocalAction('mic_click','phrase-monitor','microphone');
     reset();setMode('permission');
     let r:AudioSession|undefined;
     try{
-      if(!navigator.mediaDevices?.getUserMedia){fail('unavailable');return}
+      if(!navigator.mediaDevices?.getUserMedia){
+        trackVocalAction('mic_error','phrase-monitor','microphone');
+        fail('unavailable');return;
+      }
       r=session();
       const ctx=r.ctx!;
       await ctx.resume();
@@ -94,10 +104,12 @@ export function useMonitor(){
       const analyser=ctx.createAnalyser();
       ctx.createMediaStreamSource(stream).connect(analyser);
       observe(r,analyser);
+      trackVocalAction('mic_ready','phrase-monitor','microphone');
       if(recordTo)capture(false,recordTo);
       else setMode('ready');
     }catch(e){
       if(r&&res.current!==r)return;
+      trackVocalAction('mic_error','phrase-monitor','microphone');
       const n=(e as Error).name;
       fail(n==='NotAllowedError'?'blocked':n==='NotFoundError'?'noDevice':'busy');
     }
@@ -123,10 +135,14 @@ export function useMonitor(){
     if(!trace.points.length){setError('silent');setMode('error');return}
     const previous=traces[current.take]?current.take:Object.keys(traces)[0];
     setUndo(previous?{traces,take:previous}:null);
-    setTraces({...traces,[current.take]:trace});
+    const next={...traces,[current.take]:trace};
+    setTraces(next);
     setTake(current.take);
     setMode('stopped');
     track('task_complete',{tool:'phrase-monitor',source:'microphone'});
+    if(Object.keys(next).length > 1 && Object.keys(traces).length < 2){
+      trackVocalAction('compare_complete','phrase-monitor','microphone');
+    }
     if(!firstTraceReported.current){
       firstTraceReported.current=true;
       track('first_trace',{tool:'phrase-monitor'});
@@ -149,6 +165,7 @@ export function useMonitor(){
       src.buffer=audio;src.connect(analyser);analyser.connect(ctx.destination);
       r.source=src;src.onended=stop;
       observe(r,analyser);src.start();capture(true);
+      trackVocalAction('demo_start','phrase-monitor','demo');
     }catch{if(!r||res.current===r)fail('exampleError')}
   }
   async function reference(){

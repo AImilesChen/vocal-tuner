@@ -2,7 +2,8 @@
 
 import {useEffect, useRef, useState} from "react";
 import {SlidersHorizontal} from "lucide-react";
-import {allowMeasurement, privacySignal} from "@/lib/shipsite-events";
+import {allowMeasurement, automated, privacySignal} from "@/lib/shipsite-events";
+import {analyticsLanding} from "@/lib/vocal-analytics";
 import config from "@/lib/site-config.json";
 
 const key = 'vt-privacy-1';
@@ -33,12 +34,15 @@ function clearCookies(google: boolean) {
 }
 
 function apply(choice: Choice) {
+  const blocked = privacySignal();
   const publicPage = /^\/(?:pricing\/?|vocal-range-test\/?|about\/?)?$/.test(location.pathname)
-    && !location.search && !location.hash && !privacySignal();
-  const google = publicPage && choice.google && process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
-  const w = window as Window & {dataLayer?:unknown[], gtag?:(...args:unknown[])=>void};
+    && !blocked;
+  const google = publicPage && choice.google && !automated() && process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
+  const w = window as Window & {dataLayer?:unknown[], gtag?:(...args:unknown[])=>void,
+    vocalAnalytics?:(name:string, props:object)=>void};
   Reflect.set(w,'ga-disable-'+id,!google);
-  clearCookies(!choice.google || privacySignal());
+  w.vocalAnalytics = google ? (name, props) => w.gtag?.('event', name, props) : undefined;
+  clearCookies(!choice.google || blocked);
   if (google && !installed) {
     installed = true;
     const layer = (w.dataLayer = w.dataLayer || []);
@@ -47,7 +51,7 @@ function apply(choice: Choice) {
     w.gtag('js', new Date());
     w.gtag('config',id,{cookie_expires:lifetime/1000, cookie_update:false,
       allow_google_signals:false, allow_ad_personalization_signals:false,
-      page_location:location.origin+location.pathname, page_referrer:''});
+      ...analyticsLanding(location.href, document.referrer)});
     const tag = document.createElement('script');
     tag.src = 'https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
     tag.async = true;

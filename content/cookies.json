@@ -18,7 +18,7 @@
     {
       "id": "optional",
       "title": "Optional measurements",
-      "body": "Site usage counts report page views and tool actions to Vocal Tuner without a visitor cookie. Separately, Google Analytics can use _ga and _ga_* cookies for up to 180 days to measure visits and usage. Google may receive browser and device information, network address and page path. We disable advertising signals and exclude account, history and contact pages."
+      "body": "Site usage counts report page views and tool actions to Vocal Tuner without a visitor cookie. Separately, Google Analytics can use _ga and _ga_* cookies for up to 180 days to measure visits and usage. Analytics may include the referring site and campaign tags. Google may also receive browser and device information, network address and page path. Tool events record actions like starting the microphone or getting a result. They contain no audio or pitch readings. We disable advertising signals and exclude account, history and contact pages."
     },
     {
       "id": "change",
