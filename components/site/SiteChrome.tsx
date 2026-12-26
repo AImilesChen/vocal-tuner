@@ -2,12 +2,31 @@
 import AnalyticsTags,{CookieButton} from '../AnalyticsTags';
 import {AccountArea, useAccount} from '../AccountArea';
 import { Header, Footer } from '@/components/Layout';
-import {Mail,Mic,AudioLines,Headphones,History,Tag,Check,ChevronRight} from 'lucide-react';
+import {Mail,Mic,ArrowRight,AudioLines,Headphones,History,Tag,Check,ChevronRight} from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import type {Route,SiteConfig} from '@/lib/content';
 import {uiStringsFor} from '@/lib/ui-strings';
 type Props={config:SiteConfig;route?:Route;currentPath?:string};
 function Brand({config}:{config:SiteConfig}){return <a className="ss-brand" href="/"><img src={config.brandLogo ?? undefined} width="34" height="34" alt=""/>{config.brandName}</a>}
+const historyHref=(signedIn:boolean)=>signedIn?'/history/':'/singing-practice-tracker/';
+
+function keepPractice(event:React.MouseEvent<HTMLAnchorElement>){
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  if(document.querySelector('[data-keep-practice="true"]')){
+    event.preventDefault();
+    window.open(event.currentTarget.href,'_blank','noopener');
+  }
+}
+
+export function PracticeShortcuts(){
+  const {state}=useAccount();
+  return <nav aria-label="More practice tools" className="vt-more-tools">
+    <a href="/vocal-range-test/" onClick={keepPractice}><AudioLines/><span>Vocal Range <span>Test</span></span><ArrowRight/></a>
+    <a href="/pitch-matching-test/" onClick={keepPractice}><Headphones/><span>Pitch Matching <span>Test</span></span><ArrowRight/></a>
+    <a href={historyHref(typeof state==='object')} onClick={keepPractice}><History/><span>Practice <span>history</span></span><ArrowRight/></a>
+  </nav>;
+}
+
 export function SiteHeader({config,currentPath,route}:Props){
   const pathname=usePathname();
   const path=currentPath ?? pathname ?? route?.path ?? '/';
@@ -16,16 +35,11 @@ export function SiteHeader({config,currentPath,route}:Props){
   const historyPage=path.startsWith('/history')||path==='/singing-practice-tracker/';
   const entry=(link:{href:string;label:string})=>{
     const history=link.href==='/singing-practice-tracker/';
-    const href=history&&typeof auth.state==='object'?'/history/':link.href;
+    const href=history?historyHref(typeof auth.state==='object'):link.href;
     const Icon=history?History:href==='/'?Mic:href==='/pricing/'?Tag:href==='/vocal-range-test/'?AudioLines:Headphones;
     const current=history?historyPage:href.replace(/\/$/,'')===path.replace(/\/$/,'');
     return <a key={href} href={href} aria-current={current?'page':undefined}
-      onClick={event=>{
-        if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&document.querySelector('[data-keep-practice="true"]')){
-          event.preventDefault();
-          window.open(href,'_blank','noopener');
-        }
-      }}>
+      onClick={keepPractice}>
       <Icon aria-hidden="true"/>{link.label}{current?<Check aria-hidden="true"/>:<ChevronRight aria-hidden="true"/>}
     </a>;
   };

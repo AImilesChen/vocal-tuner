@@ -1,5 +1,5 @@
-import {Headphones,History,ArrowRight, ArrowUp, ArrowUpRight, AudioLines, Bookmark, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, Crosshair, Eye, FileDown, FileText} from 'lucide-react';
-import {SiteHeader, SiteFooter} from '@/components/site/SiteChrome';
+import {ArrowRight, ArrowUp, ArrowUpRight, AudioLines, Bookmark, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, Crosshair, Eye, FileDown, FileText} from 'lucide-react';
+import {SiteHeader, SiteFooter, PracticeShortcuts} from '@/components/site/SiteChrome';
 import {MatchingLink} from '../matching/MatchingLink';
 import {Monitor} from '@/components/tuner/Monitor';
 import {uiStringsFor} from '@/lib/ui-strings';
@@ -70,11 +70,7 @@ export function HomePage({route,content,config}:NativeRouteProps){
     <SiteHeader route={route} config={config}/>
     <main id="main" className="vocal-home">
       <Monitor t={t} title={content.h1} intro={content.heroText}/>
-      <nav aria-label="More practice tools" className="vt-more-tools">
-        <a href="/vocal-range-test/"><AudioLines/>Vocal Range Test<ArrowRight/></a>
-        <a href="/pitch-matching-test/"><Headphones/>Pitch Matching Test<ArrowRight/></a>
-        <a href="/singing-practice-tracker/"><History/>Practice history<ArrowRight/></a>
-      </nav>
+      <PracticeShortcuts/>
       <div className="home-editorial">
         <section id={guide.id} className="home-tint"><div className="home-wrap home-guide">
           <h2>{guide.title}</h2>
