@@ -1,4 +1,4 @@
-import {memo} from 'react';
+import {memo,useId} from 'react';
 import {AudioLines,Headphones,Mic,MicOff,Volume2} from 'lucide-react';
 import {note,hz} from '../tuner/pitch';
 import type {Answer} from './round';
@@ -26,11 +26,12 @@ const Wave=memo(function Wave({side,quiet}:{side:number;quiet:boolean}){
 
 const ticks=seq(96).map(i=><line key={i} transform={'rotate('+i*3.75+' 370 130)'} x1="370" x2="370" y1="16" y2={i%4?22:29} stroke={i%4?'#405968':'currentColor'} strokeWidth="1.7"/>);
 export function Pulse({mode,progress,level}:{mode:string;progress:number;level:number}){
+  const glow=useId();
   const sing=mode==='sing',listen=mode==='listen'||mode==='preview',blocked=mode==='blocked'||mode==='device',retry=mode==='retry';
   const Icon=sing?Mic:blocked?MicOff:listen?Volume2:retry?AudioLines:Headphones;
   return <svg aria-hidden="true" viewBox="0 0 740 260" className="pm-pulse" style={{color:blocked?'var(--sharp)':listen||retry?'var(--flat)':'var(--accent)'}}>
-    <defs><radialGradient id="pm-glow"><stop stopColor="currentColor" stopOpacity=".19"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient></defs>
-    <circle cx="370" cy="130" r="172" fill="url(#pm-glow)"/>
+    <defs><radialGradient id={glow}><stop stopColor="currentColor" stopOpacity=".19"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient></defs>
+    <circle cx="370" cy="130" r="172" fill={'url(#'+glow+')'}/>
     {[-1,1].map(side=><g key={side} className={side<0?'pm-left':'pm-right'}>{sing?<g>{seq(42).map(i=>{
       const x=370+side*(130+i*5.7);
       const h=2+level*(12+68*Math.sin(i*.074+.55)**2)*(.38+.62*Math.abs(Math.sin(i*1.94+side*.6)));
@@ -40,18 +41,13 @@ export function Pulse({mode,progress,level}:{mode:string;progress:number;level:n
     <circle cx="370" cy="130" r="119" fill="none" stroke="#334956"/>
     <circle cx="370" cy="130" r="119" fill="none" pathLength="1" stroke="currentColor" strokeWidth="3" strokeDasharray={progress+' 1'} transform="rotate(-90 370 130)"/>
     <circle cx="370" cy="130" r="83" fill="#11242e" stroke="currentColor" strokeOpacity=".32"/>
-    <circle cx="370" cy="130" r="82" fill="url(#pm-glow)"/>
+    <circle cx="370" cy="130" r="82" fill={'url(#'+glow+')'}/>
     <Icon x="333" y="93" width="74" height="74" strokeWidth={1.55}/>
   </svg>
 }
 
-export function Feedback({target,answer}:{target:number;answer:Answer}){
-  const d=answer.cents, octave=Math.abs(Math.abs(d)-1200)<=10;
-  const title=octave?'One octave '+(d<0?'low':'high'):inTune(d)?'In tune':Math.abs(d)+' cents '+(d<0?'flat':'sharp');
-  const hint=octave?'Match the octave as well as the note.':inTune(d)?signed(d)+' cents from the target.':
-    'Sing '+(Math.abs(d)<50?'a little ':'')+(d<0?'higher':'lower')+' next time.';
-  return <div className="pm-feedback">
-    <svg viewBox="0 0 400 226" aria-hidden="true">
+export function Gauge({d}:{d:number}){
+  return <svg viewBox="0 0 400 226" aria-hidden="true">
       {seq(101).map(i=>{
         const k=i-50,a=k*2.016;
         const x=fixed(200+176*Math.sin(a*Math.PI/180)),y=fixed(185-176*Math.cos(a*Math.PI/180));
@@ -64,7 +60,16 @@ export function Feedback({target,answer}:{target:number;answer:Answer}){
         <path d="M200 185V33"/><circle cx="200" cy="33" r="4" fill={tint(d)}/>
         <circle cx="200" cy="185" r="7" fill="var(--background)"/>
       </g>
-    </svg>
+    </svg>;
+}
+
+export function Feedback({target,answer}:{target:number;answer:Answer}){
+  const d=answer.cents, octave=Math.abs(Math.abs(d)-1200)<=10;
+  const title=octave?'One octave '+(d<0?'low':'high'):inTune(d)?'In tune':Math.abs(d)+' cents '+(d<0?'flat':'sharp');
+  const hint=octave?'Match the octave as well as the note.':inTune(d)?signed(d)+' cents from the target.':
+    'Sing '+(Math.abs(d)<50?'a little ':'')+(d<0?'higher':'lower')+' next time.';
+  return <div className="pm-feedback">
+    <Gauge d={d}/>
     <h2 style={{color:tint(d)}}>{title}</h2><p>{hint}</p>
     <div className="pm-values">{[target,answer.pitch].map((n,i)=><div key={i}>{i?'You sang':'Target'} <b>{note(n)} · {+hz(n).toFixed(1)} Hz</b></div>)}</div>
   </div>

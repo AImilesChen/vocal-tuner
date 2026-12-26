@@ -9,6 +9,8 @@ type Session={context?:AudioContext;stream?:MediaStream;timer?:number;limit?:num
 const silent={progress:0,level:0};
 export function useMatchingAudio(){
   const ref=useRef<Session>({});
+  const [lesson,setLesson]=useState<{id:string;key:number}|null>(null);
+  const [lessonError,setLessonError]=useState('');
   const [stage,setStage]=useState<Stage>('idle');
   const [meter,setMeter]=useState(silent);
   const [message,setMessage]=useState('');
@@ -23,6 +25,7 @@ export function useMatchingAudio(){
   }
   function stop(next:Stage='idle',reason=''){
     release();
+    setLesson(null);setLessonError('');
     setStage(next);setMeter(silent);setMessage(reason);
   }
   useEffect(()=>{
@@ -36,6 +39,51 @@ export function useMatchingAudio(){
       document.removeEventListener('visibilitychange',visibility);
     };
   },[]);
+
+  // Reference examples and the test share one audio session. Never mix a
+  // tutorial tone into a live answer or open the microphone for a lesson.
+  async function playLesson(id:string,notes:readonly number[]){
+    if(ref.current.test)return;
+    const same=lesson?.id===id;
+    stop();
+    if(same)return;
+    const s:Session={};
+    ref.current=s;
+    setLesson({id,key:notes[0]});
+    try{
+      const ctx=s.context=new AudioContext();
+      await ctx.resume();
+      if(ref.current!==s)return;
+      const start=ctx.currentTime, step=.82;
+      notes.forEach((m,i)=>{
+        const time=start+i*step;
+        const gain=ctx.createGain();
+        // A soft attack and fading overtones give the keys a plucked sound.
+        gain.gain.setValueAtTime(0,time);
+        gain.gain.linearRampToValueAtTime(.115,time+.012);
+        gain.gain.exponentialRampToValueAtTime(.018,time+.55);
+        gain.gain.linearRampToValueAtTime(0,time+.76);
+        gain.connect(ctx.destination);
+        for(const h of [1,2,3]){
+          const tone=ctx.createOscillator(),partial=ctx.createGain();
+          tone.frequency.value=hz(m)*h;
+          partial.gain.value=1/(h*h);
+          tone.connect(partial).connect(gain);
+          tone.start(time);tone.stop(time+.76);
+        }
+      });
+      let index=0;
+      s.timer=window.setInterval(()=>{
+        if(ref.current!==s)return;
+        const i=Math.floor((ctx.currentTime-start)/step);
+        if(i>=notes.length){stop();return}
+        if(i>index){index=i;setLesson({id,key:notes[i]})}
+      },25);
+      s.limit=window.setTimeout(()=>{if(ref.current===s)stop()},(notes.length*step+1)*1000);
+    }catch{
+      if(ref.current===s){stop();setLessonError(id)}
+    }
+  }
 
   async function play(target:number,onAnswer?:(pitch:number)=>void,demoCents?:number){
     const test=!!onAnswer, mic=test&&demoCents===undefined;
@@ -133,5 +181,5 @@ export function useMatchingAudio(){
       }else unavailable();
     }
   }
-  return {stage,play,stop,meter,message};
+  return {stage,play,stop,meter,message,lesson,lessonError,playLesson};
 }

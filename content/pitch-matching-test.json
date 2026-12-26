@@ -5,47 +5,43 @@
   "ctas": [],
   "sections": [
     {
-      "id": "how-to",
-      "title": "How to take the pitch matching test",
-      "body": "Can you sing back a note after hearing it once? This free singing pitch test plays one note at a time and checks the first steady pitch you sing after each cue.",
-      "steps": [
+      "id": "pitch-matching",
+      "title": "What is pitch matching?",
+      "body": "Pitch matching means hearing a note and singing it back at the same pitch. A friend hums a note and you copy it. A pianist plays the first note of a song and you come in on that sound. Both are examples of matching pitch by ear.",
+      "items": [
         {
-          "title": "Choose a comfortable range",
-          "body": "Try Preview to hear the middle note. Switch between Low, Mid and High until you can hum the sound easily. You can also [test your vocal range](/vocal-range-test/) and choose Practice in my range."
+          "title": "Hearing a difference",
+          "body": "Play A3 and listen until it fades. Hum the sound you remember. Play A3 again while you hold your hum. Does the reference sound higher or lower than your voice? Make a small adjustment, then try again without the reference playing."
         },
         {
-          "title": "Listen, then sing",
-          "body": "Start the test and allow microphone access. Wait for “Sing now” before singing a steady “ah” for half a second. If you missed the reference, use Replay note."
-        },
-        {
-          "title": "Check your pitch",
-          "body": "Read the difference in cents and listen to the note again if you like. Choose Next note to keep going. You can retry missed notes at the end of the round."
+          "title": "Starting on the note",
+          "body": "You may be able to slide onto a pitch once you hear both sounds together. For the [five-note test](#matching-test), let the reference finish first. The short silence gives you a chance to recall the note and start singing it on your own."
         }
       ]
     },
     {
-      "id": "pitch-accuracy",
-      "title": "How accurate is my singing pitch?",
-      "body": "The test compares the middle pitch of your first stable half-second with the reference frequency. A semitone is 100 cents. The closer your result is to zero, the closer your note was to the target.",
+      "id": "matching-trouble",
+      "title": "Why can’t I match pitch consistently?",
+      "body": "Try to spot when the mismatch happens. Sing a single comfortable note, then repeat it with the first word of a song. Listen for a change at the start, while you hold the vowel, or as you move to the next note.",
       "items": [
         {
-          "title": "Flat · below the note",
-          "body": "If you sing A3 at 217 Hz instead of 220 Hz, you’re about 24 cents flat. Try singing a little higher. A blue mark shows how far below the reference you landed."
+          "title": "I land on the note late",
+          "body": "If you start low and slide up, pause after the reference and imagine singing the first instant of the note. Start with a gentle hum. Open the hum into “ah” without changing pitch. Use the [online vocal tuner](/) to see the start of the line."
         },
         {
-          "title": "In tune · within 10 cents",
-          "body": "A result from −10 to +10 cents counts as a match in this exercise. Three green segments mean you matched three of the five notes. This threshold is a practice guide."
+          "title": "I drift on long notes",
+          "body": "A short match can sound right even when the end of a phrase falls flat. Compare a short vowel with a longer one on the same pitch. Check the final second of each take. For this exercise, keep your volume as even as you can."
         },
         {
-          "title": "Sharp · above the note",
-          "body": "A result of +16 cents means your note was a little high. Play the reference again, then ease down slightly on your next try. The dial stops at 50 cents in either direction. Read the number for larger differences."
+          "title": "I miss the second note",
+          "body": "Return to the [two-note exercise](#pitch-exercises). Sing just the first note, then listen again and sing only the second. When you can repeat each one, try the pair. Leave a small space between the notes if you tend to slide."
         }
       ]
     },
     {
       "id": "practice",
       "title": "How to improve pitch matching",
-      "body": "Look at your median absolute error after five notes. Ignore the signs and sort the five differences by size. For +4, −7, −24, +16 and −3 cents, the middle value is 7 cents. This shows a typical miss even when one note is far off.",
+      "body": "Start with your [pitch by note chart](#pitch-analysis). If your misses cluster on one side of zero, practice the direction of the adjustment. If one note stands out, work on it separately before you repeat the full test.",
       "items": [
         {
           "title": "Repeat a missed note",
@@ -54,6 +50,25 @@
         {
           "title": "Check the octave",
           "body": "A3 and A4 share a letter, but A4 has twice the frequency. If you miss by 1,200 cents, you sang the right note name an octave away. Choose another range if the target feels uncomfortable."
+        },
+        {
+          "title": "Compare your next attempt",
+          "body": "Use Retry missed notes for another pass at just the notes outside the green band. The updated score includes the notes you already matched. To check whether the improvement carries over to a fresh set, choose New test or Try again."
+        }
+      ]
+    },
+    {
+      "id": "perfect-pitch",
+      "title": "Pitch matching vs. perfect pitch",
+      "body": "You can match a note by ear without knowing its name. Perfect pitch, also called absolute pitch, involves identifying or producing a named note without hearing a reference first. This singing test gives you a reference every time.",
+      "items": [
+        {
+          "title": "Pitch matching",
+          "body": "You hear a tone, then sing it back. The test measures the gap between the two sounds. You could reproduce A3 accurately without knowing it was an A."
+        },
+        {
+          "title": "Perfect pitch",
+          "body": "Someone asks you to sing A3 without playing it first, or plays a note and asks you to name it. A score of five out of five on this page tells you how well you copied those five tones. It cannot establish perfect pitch."
         }
       ]
     }
@@ -64,8 +79,28 @@
       "answer": "Choose Try demo for a guided example with sample answers. To measure your own singing, start the test and allow access to your microphone."
     },
     {
-      "question": "Is pitch matching the same as perfect pitch?",
-      "answer": "Pitch matching asks you to reproduce a sound after hearing it. Perfect pitch involves identifying or producing notes without a reference. You can practice matching without knowing any note names."
+      "question": "How is my pitch matching score calculated?",
+      "answer": "The test takes the median pitch of your first stable half-second and compares it with the target. A difference of −10 through +10 cents counts as a match. A green segment represents one matched note. Each answer counts once."
+    },
+    {
+      "question": "What does median absolute error mean?",
+      "answer": "Drop the plus and minus signs, then put the five differences in order. For +4, −7, −24, +16 and −3 cents, the sorted values are 3, 4, 7, 16 and 24. The middle value is 7 cents. This shows a typical distance from the target."
+    },
+    {
+      "question": "What is a good score on a singing pitch test?",
+      "answer": "Use your first full round as a starting point. A score of three out of five means three notes were within this exercise’s tolerance. Check how far away the other two were. A miss of 11 cents calls for a much smaller change than a miss of 90."
+    },
+    {
+      "question": "Can I try the piano exercises without granting microphone access?",
+      "answer": "Yes. Each Play button sounds the highlighted keys in order. You can listen and sing along without turning on the mic. The short patterns are for practice. Only the five-note test scores your answers."
+    },
+    {
+      "question": "Should I hum or sing a vowel?",
+      "answer": "Either works. Pick one sound for the whole round so you can compare attempts. If it is easier to hear the note while humming, start there and try the same pitch on a vowel afterward."
+    },
+    {
+      "question": "Why does the number go beyond the end of the scale?",
+      "answer": "The close-up ruler shows 50 cents on either side of the target. For a larger miss, the pointer stops at the edge and the label gives the full difference. The five-note chart expands to show the whole distance."
     },
     {
       "question": "Why can’t I see the needle while I sing?",

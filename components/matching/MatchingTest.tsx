@@ -1,9 +1,10 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {ArrowDownRight,ArrowRight,ArrowUpRight,CircleCheck,Mic,Play,RotateCcw,ShieldCheck,SkipForward,Square,Volume2} from 'lucide-react';
 import {note,targets} from '../tuner/pitch';
 import {trackVocalAction} from '@/lib/vocal-analytics';
 import {customNotes,deviation,inTune,presets,sequence,summary,transferKey,type Answer} from './round';
+import {MatchingGuide} from './MatchingGuide';
 import {useMatchingAudio} from './useMatchingAudio';
 import {Feedback,Keys,Pulse,Score,signed,tint} from './Instruments';
 
@@ -36,7 +37,7 @@ export function MatchingTest({title}:{title:string}){
   const [anchor,setAnchor]=useState<number>();
   const [notice,setNotice]=useState('');
   const [round,setRound]=useState<Round|null>(null);
-  const {stage,stop,play,meter,message}=useMatchingAudio();
+  const {stage,stop,play,meter,message,lesson,lessonError,playLesson}=useMatchingAudio();
   const presetsByName:Record<string,number[]>={...presets,Custom:personal};
   const selected=presetsByName[choice];
   const index=round?.queue[0];
@@ -116,7 +117,15 @@ export function MatchingTest({title}:{title:string}){
     answered?'See how closely you matched the target.':failure||retry?'Try the same note again.':live?'Sing the note you just heard.':'Listen first. Wait for the cue to sing.';
   const state=demo?'Demo':stage==='blocked'?'Blocked':failure?'Error':done?missing.length?'Paused':'Complete':live?'Mic on':stage==='listen'?'Playing':'Mic off';
   const mark=done?(5-missing.length)+' of 5':index===undefined?'0 of 5':'Note '+(index+1)+' of 5';
-  return <section id="matching-test" className="pm" data-view={ready?'ready':done?'done':answered?'feedback':'active'}
+  // Keep the guide out of the 40 Hz microphone meter render loop.
+  const guide=useMemo(()=><MatchingGuide round={round} audio={{lesson,lessonError,playLesson,busy:!!round&&!answered&&!done}}
+    start={()=>{
+      const tool=document.getElementById('matching-test');
+      tool?.focus({preventScroll:true});
+      tool?.scrollIntoView({block:'start'});
+      if(!round)start(false);
+    }}/>,[round,stage,lesson,lessonError,choice,personal,anchor]);
+  return <><section tabIndex={-1} id="matching-test" className="pm" data-view={ready?'ready':done?'done':answered?'feedback':'active'}
     data-keep-practice={!!round} aria-label="Pitch matching exercise">
     <div className="pm-top">
       <div><div className="pm-title"><h1>{title}</h1><span className={failure?'warn':live||done?'on':''}>{state}</span></div>
@@ -174,6 +183,9 @@ export function MatchingTest({title}:{title:string}){
       <p>{stage==='playback'&&(ready||answered)?message:done&&round&&worst>=0&&!missing.length&&missed.length?
         'Try '+note(round.notes[worst])+' again, '+(round.answers[worst]!.cents<0?'a little higher.':'a little lower.'):
         <><ShieldCheck size={16}/>Audio stays on your device.</>}</p>
+      {done&&round?.answers.some(Boolean)&&<a className="pm-details" href="#pitch-accuracy">Review pitch by note ↓</a>}
     </div>
   </section>
+  {guide}
+  </>;
 }
