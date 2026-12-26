@@ -48,7 +48,7 @@ function CompareTable({data}:{data:ScoreReport}){
 }
 
 function moveTop(){requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}))}
-function ScorePreview({data,owner,close}:{data:ScoreReport;owner:string;close:()=>void}){
+export function ScorePreview({data,owner,close}:{data:ScoreReport;owner:string;close:()=>void}){
   const [selected,select]=useState(-1);
   const kind=data.request.kind;
   const labels={single:'Single practice',comparison:'Comparison report',progress:'Progress report'};

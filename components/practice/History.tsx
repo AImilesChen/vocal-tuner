@@ -88,9 +88,10 @@ export function HistoryRow({item,preview}:{item:RecordItem;preview?:()=>void}){
     <a className="ph-record" href={detailPath(item.id)}>{contents}</a>;
 }
 
-export function FirstPractice(){
+export function FirstPractice({children}:{children:React.ReactNode}){
   return <div className="ph">
     <HistoryTitle/>
+    {children}
     <section className="ph-empty">
       <div className="ph-hero" aria-hidden="true">
         <svg viewBox="0 0 250 250" fill="none" stroke="currentColor">
@@ -102,7 +103,11 @@ export function FirstPractice(){
       </div>
       <h2>Save your first practice</h2>
       <p>Record two takes or finish a pitch test or piano exercise, then choose <b>Save practice</b>.</p>
-      <a className="pc-btn main" href="/"><Mic/>Open tuner</a><a href="/pitch-matching-test/" className="pc-btn">Pitch matching test</a>
+      <div className="ph-start">
+        <a className="pc-btn main" href="/"><Mic/>Open tuner</a>
+        <a href="/pitch-matching-test/" className="pc-btn">Pitch matching test</a>
+        <a href="/pitch-matching-test/#pitch-exercises" className="pc-btn">Piano practice</a>
+      </div>
       <div className="ph-secure"><ShieldCheck size={16}/>Only pitch data is saved. No audio.</div>
     </section>
     <ol className="ph-steps">

@@ -1,13 +1,14 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {ArrowLeft,ArrowUpDown,ChevronDown,ChevronRight,History,LogOut,Mic,Music2,Pencil,ChartNoAxesCombined,Plus,ShieldCheck,Trash2} from 'lucide-react';
-import {PublicTracker} from '../native/TrackerPage';
+import {SavedInsights} from './SavedInsights';
+import {PublicTracker,TrackerSummary} from '../native/TrackerPage';
 import {SiteHeader,SiteFooter} from '../site/SiteChrome';
 import {useAccount,type Profile} from '../AccountArea';
 import {StripeAccountBilling} from './StripeBilling';
-import {FirstPractice,HistoryRow,HistoryTitle,SampleHistory,Summary,TakeKey} from './History';
-import {ScoreRow,ScoreDetail,ScorePages} from './Scores';
-import {hasScore,since} from './scoreData';
+import {FirstPractice,HistoryRow,HistoryTitle,SampleHistory,TakeKey} from './History';
+import {ScoreRow,ScoreDetail,ScorePages,ScorePreview} from './Scores';
+import {hasScore,since,type ScoreReport} from './scoreData';
 import {note} from '../tuner/pitch';
 import {Compare} from './Compare';
 import {Plot} from '../tuner/Plot';
@@ -27,14 +28,16 @@ export function LibraryPage({config,route}:NativeRouteProps){
     window.addEventListener('hashchange',sync);
     return ()=>window.removeEventListener('hashchange',sync);
   },[account]);
+  const root=!account&&!sample&&(state==='guest'||typeof state==='object')&&location.pathname==='/history/';
+  const tracker=root&&(state==='guest'||typeof state==='object'&&state.plan==='free');
   return <>
     <SiteHeader config={config} route={route}/>
-    <main id="main" className={!sample&&state==='guest'&&location.pathname==='/history/'?'tr-main':'pc-page'}>
+    <main id="main" className={tracker?'tr-main':'pc-page'}>
       {sample?<SampleHistory/>:state==='loading'?<p role="status">Loading…</p>:
         typeof state==='object'&&account?<Account profile={state}/>:
+        tracker?<PublicTracker guest={state==='guest'} member={state!=='guest'}/>:
         typeof state==='object'&&state.plan==='free'?<SampleHistory/>:
         typeof state==='object'?<Library key={state.user.id} owner={state.user.id}/>:
-        state==='guest'&&location.pathname==='/history/'?<PublicTracker guest/>:
         <div className="pc-gate"><Access page={account?'My account':'Practice history'}/></div>}
     </main>
     <SiteFooter config={config} route={route}/>
@@ -102,14 +105,16 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
   const [hash,change]=useState(()=>location.hash);
   const [mode,setMode]=useState('All practices'),[range,setRange]=useState(''),[size,setSize]=useState('');
   const [picker,pick]=useState(false);
+  const [expanded,expand]=useState(false);
+  const [report,preview]=useState<ScoreReport>();
   const [page,key]=hash.split('/');
   useEffect(()=>{
-    const sync=()=>{change(location.hash);window.scrollTo(0,0)};
+    const sync=()=>{preview(undefined);change(location.hash);window.scrollTo(0,0)};
     window.addEventListener('hashchange',sync);
     return ()=>window.removeEventListener('hashchange',sync);
   },[]);
   const [day,setDay]=useState(''),[target,setTarget]=useState(''),[order,setOrder]=useState('new');
-  if(!items.length)return <FirstPractice/>;
+  if(!items.length)return <FirstPractice><div className="tracker"><TrackerSummary items={[]} end={Date.now()}/></div></FirstPractice>;
   const tuner=items.filter(i=>!i.score);
   if(page==='#compare')return <Compare owner={owner} items={tuner}/>;
   if(page==='#scores'||page==='#progress')return <ScorePages key={hash} items={items} owner={owner} id={key} progress={page==='#progress'}/>;
@@ -129,7 +134,14 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
     const list=groups.get(d)??[];
     list.push(item);groups.set(d,list);
   }
-  return <div className="ph ph-library">
+  const filtered=[...groups.values()].flat();
+  const shown=expanded?filtered:filtered.slice(0,5);
+  return <>
+    {report&&<ScorePreview data={report} owner={owner} close={()=>{
+      preview(undefined);
+      requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.tr-report-copy .tr-btn')?.focus());
+    }}/>}
+    <div className="ph ph-library" hidden={!!report}>
     <div className="ph-title">
       <HistoryTitle/>
       <div className="ph-actions">
@@ -142,7 +154,7 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
         </div></Sheet>}
       </div>
     </div>
-    <Summary items={items} dates={days}/>
+    <div className="tracker tr-overview"><TrackerSummary items={filtered} end={Date.now()}/></div>
     <div className="sc-between sc-tools">
       <div className="sc-tabs">{modes.map(t=><button key={t} aria-pressed={mode===t} onClick={()=>{setMode(t);setRange('');setSize('');setTarget('')}}>{t}</button>)}</div>
       <div className="sc-filters">
@@ -165,19 +177,29 @@ function List({owner,items}:{owner:string;items:RecordItem[]}){
       </label>
     </div>
     <div className="sc-links">
-      {mode!=='Vocal Tuner'&&items.some(hasScore)&&<a href={'#scores/'+([...groups.values()].flat().find(hasScore)?.id??'')}>Compare scores <ChevronRight/></a>}
+      {mode!=='Vocal Tuner'&&filtered.some(hasScore)&&<a href={'#scores/'+(filtered.find(hasScore)?.id??'')}>Compare scores <ChevronRight/></a>}
       {tuner.length>0&&(mode==='Vocal Tuner'||mode===modes[0])&&<a href="#compare">Compare tuner days <ChevronRight/></a>}
     </div></div>
     {!groups.size&&<div className="pc-empty"><History size={42}/><h2>No matching practices</h2>
       <button className="pc-btn" onClick={()=>{setDay('');setTarget('');setRange('');setSize('');setMode(modes[0])}}>Clear filters</button></div>}
-    {[...groups].map(([d,rows],i)=><section key={d} className="ph-group">
+    {[...groups].map(([d,rows],i)=>shown.includes(rows[0])&&<section key={d} className="ph-group">
       <div className="ph-sub">
         <h2>{d===dateLabel(+today)?'Today':d===dateLabel(+yesterday)?'Yesterday':d}</h2>
         {i===0&&tuner.length>0&&(mode===modes[0]||mode==="Vocal Tuner")&&<TakeKey/>}
       </div>
-      {rows.map(item=>hasScore(item)?<ScoreRow key={item.id} item={item}/>:<HistoryRow key={item.id} item={item}/>)}
+      {rows.filter(r=>shown.includes(r)).map(item=>hasScore(item)?<ScoreRow key={item.id} item={item}/>:<HistoryRow key={item.id} item={item}/>)}
     </section>)}
-  </div>;
+    <div className="tracker tr-private">
+      {filtered.length>5&&<div className="tr-actions tr-browse">
+        <button aria-expanded={expanded} onClick={()=>expand(v=>!v)}>{expanded?'Show less':'Show all '+filtered.length}</button>
+      </div>}
+      {filtered.length>0&&<SavedInsights key={[mode,range,size,day,target].join('|')} items={filtered} preview={data=>{
+        preview(data);
+        requestAnimationFrame(()=>document.querySelector<HTMLElement>('.cmp-intro h1')?.focus());
+      }}/>}
+    </div>
+    </div>
+  </>;
 }
 function Detail({item,owner}:{item:RecordItem;owner:string}){
   const [name,setName]=useState(item.name),[draft,setDraft]=useState(item.name);

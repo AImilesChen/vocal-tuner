@@ -73,8 +73,11 @@ export function drawScoreChart(c:CanvasRenderingContext2D,data:ScoreReport,w:num
       const color=deltas.length===1?(Math.abs(v)<=10?mint:v<0?blue:print?'#91620c':'#ffca69'):old?blue:mint;
       const close=deltas.length===2&&Math.abs(x(deltas[0])-x(deltas[1]))<14;
       dot(x(v),y+(close?(old?-6:6):0),color,old);
-      const offset=Math.min((bottom/score.notes.length)/2-6,close?21:17);
-      text(c,signed(v),x(v),y+(old?-offset:offset),fs,color,'center',44,true);
+      const tight=close&&bottom/score.notes.length<55;
+      const offset=tight?8:Math.min((bottom/score.notes.length)/2-7,close?21:17);
+      const side=x(v)>right-48?-1:1;
+      text(c,signed(v),x(v)+(tight?side*10:0),y+(old?-offset:offset),fs,color,
+        tight?(side<0?'right':'left'):'center',44,true);
     });
   });
 }

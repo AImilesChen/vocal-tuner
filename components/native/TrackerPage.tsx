@@ -7,7 +7,7 @@ import {Piano as Keyboard} from '../matching/MelodyExercises';
 import {Score,signed} from '../matching/Instruments';
 import {Chips} from '../practice/SaveScore';
 import {Sheet} from '../practice/Sheet';
-import {dateLabel,duration,timeLabel,type RecordItem} from '../practice/client';
+import {detailPath,dateLabel,duration,timeLabel,type RecordItem} from '../practice/client';
 import {again,hasScore,pattern,scoreReport,since,stats,typeName,type ScoreReport} from '../practice/scoreData';
 import {drawScoreChart,scorePaper,scorePDF} from '../practice/scorePaper';
 import {library,series,latest,tests,tuner,sampleEnd} from '../practice/trackerSample';
@@ -52,7 +52,7 @@ function Traces({item,axes=false}:{item:RecordItem;axes?:boolean}){
       points={t.points.map(([ms,m])=>10+280*ms/t.points.at(-1)![0]+','+(height/2-((m??6900)-6900)*height/110)).join(' ')}/>)}
   </svg>;
 }
-function Summary({items}:{items:RecordItem[]}){
+export function TrackerSummary({items,end=sampleEnd}:{items:RecordItem[];end?:number}){
   const answers=items.flatMap(i=>i.score?.answers??[]);
   const days=new Set(items.map(r=>dateLabel(r.created)));
   const percent=answers.length?Math.round(100*answers.filter(a=>Math.abs(a.cents)<=10).length/answers.length):null;
@@ -60,17 +60,22 @@ function Summary({items}:{items:RecordItem[]}){
   return <div className="tr-totals">
     <div><div><b>{items.length}</b>Practices</div><div className="tr-sound" aria-hidden="true">{Array.from({length:31},(_,i)=><i key={i} style={{height:5+Math.abs(Math.sin(i*1.87))*28*Math.sin(i*.099)}}/>)}</div></div>
     <div><div><b>{secs>=60?Math.round(secs/60):Math.round(secs)} <small>{secs>=60?'min':'sec'}</small></b>Practice time</div><Clock3/></div>
-    <div><div><b>{days.size}</b>Practice days</div><div className="tr-heat" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} className={days.has(dateLabel(since(30-i,sampleEnd)))?'lit':''}/>)}</div></div>
+    <div><div><b>{days.size}</b>Practice days</div><div className="tr-heat" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} className={days.has(dateLabel(since(30-i,end)))?'lit':''}/>)}</div></div>
     <div title="Scored notes within ±10 cents. Tuner takes excluded."><div><b>{percent===null?'—':percent+'%'}</b>Pitch accuracy</div>
       <div className="tr-circle" style={{background:'conic-gradient(var(--accent) '+(percent??0)+'%, #304452 0)'}}/></div>
   </div>;
 }
-function Samples({open}:{open:(r:RecordItem)=>void}){
+function Samples({member,open}:{member:boolean;open:(r:RecordItem)=>void}){
   const [tool,pick]=useState(0),[range,select]=useState(0),[period,set]=useState(30),[limit,expand]=useState(3);
   const visible=library.filter(r=>(!tool||tool===toolOf(r))&&(!range||r.score?.range===ranges[range])&&r.created>=since(period,sampleEnd));
   return <section className="tr-library">
-    <div className="tr-line"><h2>Practice history</h2>{demo}</div>
-    <Summary items={visible}/>
+    {member?<div className="tr-member-head">
+      <div><div className="tr-line"><h1>Practice history</h1>{demo}</div>
+        <p>These scores are examples. Pro saves your own practices and tracks progress over time.</p></div>
+      <div className="tr-actions"><a className="tr-btn" href="/pricing/">Explore Pro</a>
+        <a className="tr-btn main" href="/"><Mic/>Open tuner</a></div>
+    </div>:<div className="tr-line"><h2>Practice history</h2>{demo}</div>}
+    <TrackerSummary items={visible}/>
     <div className="tr-between tr-filters">
       <Tabs options={tools} label="Sample tool" value={tool} set={i=>{pick(i);select(0);expand(3)}}/>
       <div className="tr-line">
@@ -99,7 +104,7 @@ function Samples({open}:{open:(r:RecordItem)=>void}){
     </div>
   </section>;
 }
-function SampleChart({data}:{data:ScoreReport}){
+function ScoreChart({data}:{data:ScoreReport}){
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const el=ref.current!;
@@ -126,8 +131,8 @@ function ReportImage({data,large=false}:{data:ScoreReport;large?:boolean}){
     }).catch(()=>{if(active)fail(true)});
     return ()=>{active=false};
   },[data,large]);
-  return error?<p role="alert">Sample preview unavailable. Reload to try again.</p>:
-    <canvas width="612" height="842" ref={canvas} className="tr-paper" aria-label={'Sample report · '+data.headline} role="img"/>;
+  return error?<p role="alert">Report preview unavailable. Reload to try again.</p>:
+    <canvas width="612" height="842" ref={canvas} className="tr-paper" aria-label={(data.sampleEnd?'Sample report · ':'Report · ')+data.headline} role="img"/>;
 }
 const reportTypes=['Single practice','Comparison','Progress'];
 function ReportDialog({data,close}:{data:ScoreReport;close:()=>void}){
@@ -152,12 +157,10 @@ function ReportDialog({data,close}:{data:ScoreReport;close:()=>void}){
     </div>
   </Sheet>;
 }
-function Tools({reports,preview}:{reports:ScoreReport[];preview:(d:ScoreReport)=>void}){
-  const [type,choose]=useState(1);
+function Tools({member,reports,preview}:{member:boolean;reports:ScoreReport[];preview:(d:ScoreReport)=>void}){
   const score=tests[0].score,s=latest.score;
-  const descriptions=['Review every note in one exercise.','See what changed between two dates.','Follow a trend over 7, 30 or 90 days.'];
   return <section className="tr-section" id="tools">
-    <h2>What can you track?</h2>
+    {!member&&<><h2>What can you track?</h2>
     <div className="tr-tools">
       <article><h3>Vocal Tuner</h3><p>Compare two takes of the same phrase and see where the pitch drifts.</p>
         <div><Traces item={tuner[0]} axes/></div><a href="/">Open tuner <ArrowRight/></a></article>
@@ -166,25 +169,35 @@ function Tools({reports,preview}:{reports:ScoreReport[];preview:(d:ScoreReport)=
         <a href="/pitch-matching-test/">Take the test <ArrowRight/></a></article>
       <article><h3>Piano practice</h3><p>Repeat one, two or three notes and check the space between them.</p>
         <div><Keyboard notes={s.notes} answers={s.answers}/></div><a href="/pitch-matching-test/#pitch-exercises">Try piano practice <ArrowRight/></a></article>
-    </div>
+    </div></>}
+    <TrackerReports reports={reports} preview={preview} sample/>
+  </section>;
+}
+export function TrackerReports({reports,preview,sample=false}:{reports:ScoreReport[];preview:(data:ScoreReport)=>void;sample?:boolean}){
+  const [selected,choose]=useState<ScoreReport['request']['kind']>('comparison');
+  const current=reports.find(r=>r.request.kind===selected)??reports[0];
+  const kinds=['single','comparison','progress'];
+  const descriptions=['Review every note in one exercise.','See what changed between two dates.','Follow a trend over 7, 30 or 90 days.'];
+  return (
     <div className="tr-report" id="reports">
-      <div className="tr-book"><ReportImage data={reports[type]}/></div>
+      <div className="tr-book"><ReportImage data={current}/></div>
       <div className="tr-report-copy">
         <h2>Download your singing practice report</h2><p>Keep a PDF for your next lesson or share it with your vocal coach. Choose the view that fits your goal.</p>
-        <label className="tr-type">Report type<select value={type} onChange={e=>choose(+e.target.value)}>
-          {reportTypes.map((t,i)=><option key={t} value={i}>{t}</option>)}</select></label>
-        <div className="tr-kinds">{reportTypes.map((t,i)=>{
+        <label className="tr-type">Report type<select value={current.request.kind} onChange={e=>choose(e.target.value as typeof selected)}>
+          {reports.map(({request:{kind}})=><option key={kind} value={kind}>{reportTypes[kinds.indexOf(kind)]}</option>)}</select></label>
+        <div className="tr-kinds">{reports.map(({request:{kind}})=>{
+          const i=kinds.indexOf(kind),t=reportTypes[i];
           const Icon=[FileMusic,GitCompareArrows,ChartNoAxesCombined][i];
-          return <button key={t} aria-pressed={type===i} onClick={()=>choose(i)}><span className="tr-icon"><Icon/></span>
-            <span><b>{t}</b><small>{descriptions[i]}</small></span>{type===i&&<Check/>}</button>;
+          return <button key={t} aria-pressed={current.request.kind===kind} onClick={()=>choose(kind)}><span className="tr-icon"><Icon/></span>
+            <span><b>{t}</b><small>{descriptions[i]}</small></span>{current.request.kind===kind&&<Check/>}</button>;
         })}</div>
-        <button className="tr-btn main" onClick={()=>preview(reports[type])}><FileText/>View sample report</button>
+        <button className="tr-btn main" onClick={()=>preview(current)}><FileText/>{sample?'View sample report':'View report'}</button>
         <small><ShieldCheck/>Pitch data only. No audio.</small>
       </div>
     </div>
-  </section>;
+  );
 }
-function Progress({preview}:{preview:(d:ScoreReport)=>void}){
+function Progress({member,preview}:{member:boolean;preview:(d:ScoreReport)=>void}){
   const [period,change]=useState(1),[range,setRange]=useState('Mid'),[count,size]=useState(3);
   const [first,earlier]=useState(''),[last,later]=useState('');
   const days=[7,30,90][period];
@@ -193,9 +206,6 @@ function Progress({preview}:{preview:(d:ScoreReport)=>void}){
   const after=items.find(r=>r.id===last&&r.created>before.created)??items.at(-1)!;
   const trend=useMemo(()=>scoreReport(items,days,'pitch',sampleEnd),[items,days]);
   const pair=useMemo(()=>scoreReport([before,after],undefined,'pitch',sampleEnd),[before,after]);
-  const a=stats(before.score),b=stats(after.score),gaps=b.intervals;
-  const pos=Math.abs(gaps[1])>Math.abs(gaps[0])?1:0;
-  const interval=after.score.notes.slice(pos,pos+2);
   const reset=()=>{earlier('');later('')};
   return <>
     <section className="tr-section" id="progress">
@@ -208,41 +218,59 @@ function Progress({preview}:{preview:(d:ScoreReport)=>void}){
         </select></div>
         <Tabs label="Trend period" options={['7 days','30 days','90 days']} value={period} set={n=>{change(n);reset()}}/>
       </div>
-      <div className="tr-panel">
-        <div className="tr-between"><h3>Median pitch error</h3><small>Lower is better</small></div>
-        <div className="tr-stats">{[2,1,0].map(i=><div key={i}><b>{trend.rows[i][1]}</b><small>{trend.rows[i][0]}</small></div>)}
-          <strong aria-live="polite"><TrendingDown/>{trend.headline}</strong></div>
-        <SampleChart data={trend}/>
-        <div className="tr-between tr-caption"><small><Piano/>{pattern(after.score)}</small><small>One point per practice</small></div>
-        <details><summary>See {items.length} sample scores</summary>
-          {items.map(r=><div className="tr-between" key={r.id}>{day(r)}<span>{stats(r.score).pitch} cents</span></div>)}
-        </details>
-      </div>
+      <TrackerTrend trend={trend}/>
       <div className="tr-between tr-compare" id="compare"><h2>Compare two practice days</h2>
         <div className="tr-line"><select aria-label="Earlier day" value={before.id} onChange={e=>earlier(e.target.value)}>
           {items.slice(0,-1).map(r=><option key={r.id} value={r.id}>{day(r)}</option>)}</select><ArrowRight/>
         <select aria-label="Later day" value={after.id} onChange={e=>later(e.target.value)}>
           {items.filter(r=>r.created>before.created).map(r=><option key={r.id} value={r.id}>{day(r)}</option>)}</select></div>
       </div>
-      <div className="tr-analysis">
+      <TrackerPair pair={pair}/>
+    </section>
+    <Tools member={member} reports={[scoreReport([after],undefined,'pitch',sampleEnd),pair,trend]} preview={preview}/>
+  </>;
+}
+export function TrackerTrend({trend}:{trend:ScoreReport}){
+  const items=trend.records,after=items.at(-1)!;
+  const Direction=stats(after.score).pitch>stats(items[0].score).pitch?TrendingUp:TrendingDown;
+  return (
+      <div className="tr-panel">
+        <div className="tr-between"><h3>Median pitch error</h3><small>Lower is better</small></div>
+        <div className="tr-stats">{[2,1,0].map(i=><div key={i}><b>{trend.rows[i][1]}</b><small>{trend.rows[i][0]}</small></div>)}
+          <strong aria-live="polite"><Direction/>{trend.headline}</strong></div>
+        <ScoreChart data={trend}/>
+        <div className="tr-between tr-caption"><small><Piano/>{pattern(after.score)}</small><small>One point per practice</small></div>
+        <details><summary>See {items.length} {trend.sampleEnd?'sample':'saved'} scores</summary>
+          {items.map(r=><div className="tr-between" key={r.id}>{trend.sampleEnd?day(r):<a href={detailPath(r.id)}>{dateLabel(r.created)} · {timeLabel(r.created)}</a>}<span>{stats(r.score).pitch} cents</span></div>)}
+        </details>
+      </div>
+  );
+}
+export function TrackerPair({pair}:{pair:ScoreReport}){
+  const [before,after]=pair.records;
+  const a=stats(before.score),b=stats(after.score),gaps=b.intervals;
+  const pos=Math.abs(gaps[1])>Math.abs(gaps[0])?1:0;
+  const interval=after.score.notes.slice(pos,pos+2);
+  return (
+      <div className="tr-analysis" data-notes={after.score.notes.length}>
         <div className="tr-panel">
-          <div className="tr-between"><h3>Pitch by note</h3><small className="tr-legend"><span>○ {day(before)}</span> ● {day(after)}</small></div>
-          <SampleChart data={pair}/><small>Cents from target</small>
-          <span className="sr-practice">{after.score.notes.map((n,i)=>note(n)+' '+signed(before.score.answers[i].cents)+' to '+signed(after.score.answers[i].cents)+' cents').join(', ')}</span>
+          <div className="tr-between"><h3>Pitch by note</h3><small className="tr-legend"><span>○ {pair.labels[1]}</span> ● {pair.labels[2]}</small></div>
+          <ScoreChart data={pair}/><small>Cents from target</small>
+          <span className="sr-practice">{after.score.notes.map((n,i)=>note(n)+' '+signed(before.score.answers[before.score.notes.indexOf(n)].cents)+' to '+signed(after.score.answers[i].cents)+' cents').join(', ')}</span>
         </div>
         <div className="tr-story" aria-live="polite">
           <h3>{b.pitch<=a.pitch?<TrendingUp/>:<TrendingDown/>}{pair.headline}</h3>
           <p>Median pitch error went from {a.pitch} to {b.pitch} cents.</p>
           <table><thead><tr>{pair.labels.map(t=><th key={t}>{t}</th>)}</tr></thead>
           <tbody>{pair.rows.slice(0,2).map(([l,x,y])=><tr key={l}><th>{l}</th><td>{x}</td><td>{y}</td></tr>)}</tbody></table>
-          <div className="tr-between tr-try"><div><h3>Practice {interval.map(note).join(' → ')}</h3>
+          <div className="tr-between tr-try">{gaps.length?<><div><h3>Practice {interval.map(note).join(' → ')}</h3>
             <p>{Math.abs(gaps[pos])<=10?'This step was on target. Repeat it to check consistency.':'This step was '+Math.abs(gaps[pos])+' cents too '+(gaps[pos]>0?'wide.':'narrow.')}</p></div>
-            <button className="tr-btn main" onClick={()=>again(after.score,interval)}><Piano/>Try this pair</button></div>
+            <button className="tr-btn main" onClick={()=>again(after.score,interval)}><Piano/>Try this pair</button></>:<>
+            <div><h3>Next practice</h3><p>{pair.tip}</p></div>
+            <button className="tr-btn main" onClick={()=>again(after.score)}><Mic/>Repeat exercise</button></>}</div>
         </div>
       </div>
-    </section>
-    <Tools reports={[scoreReport([after],undefined,'pitch',sampleEnd),pair,trend]} preview={preview}/>
-  </>;
+  );
 }
 function Guide(){
   const guide=copy.sections[0];
@@ -264,17 +292,17 @@ function Guide(){
   </>;
 }
 
-export function PublicTracker({guest=false}:{guest?:boolean}){
+export function PublicTracker({guest=false,member=false}:{guest?:boolean;member?:boolean}){
   const [record,pick]=useState<RecordItem>();
   const [report,preview]=useState<ScoreReport>();
-  return <div className="tracker">
-    <section className="tr-intro"><Waves/><h1>{copy.h1}</h1><p>{copy.heroText}</p>
+  return <div className={member?"tracker tr-member":"tracker"}>
+    {!member&&<section className="tr-intro"><Waves/><h1>{copy.h1}</h1><p>{copy.heroText}</p>
       <Actions/>
       {guest&&<p className="tr-sign"><a href={signInPath('/history/')}>Sign in with Google</a> to open your saved practices.</p>}
-    </section>
-    <Samples open={r=>hasScore(r)?preview(scoreReport([r],undefined,'pitch',sampleEnd)):pick(r)}/>
-    <Progress preview={preview}/>
-    <Guide/>
+    </section>}
+    <Samples member={member} open={r=>hasScore(r)?preview(scoreReport([r],undefined,'pitch',sampleEnd)):pick(r)}/>
+    <Progress preview={preview} member={member}/>
+    {member?<div className="tr-actions tr-member-end"><a href="/pricing/">Save your own progress with Pro →</a></div>:<Guide/>}
     {report&&<ReportDialog data={report} close={()=>preview(undefined)}/>}
     {record&&<Sheet title="Sample tuner session" close={()=>pick(undefined)}>
       <div className="pc-body tr-modal"><h2>{record.name}</h2><p>Sample practice · {dateLabel(record.created)} · {duration(record.seconds)}</p>
